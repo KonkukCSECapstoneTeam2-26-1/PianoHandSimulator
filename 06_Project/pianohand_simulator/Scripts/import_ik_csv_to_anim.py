@@ -57,6 +57,10 @@ THUMB_RETARGET = globals().get('IK_THUMB_RETARGET', True)
 # in a plane they cannot bend in (looked broken). Only the CMC (thumb_01, a saddle joint with two degrees of freedom)
 # is aimed with the hand axes; MCP / IP (thumb_02 / 03) are hinges and keep bending about their own axis (local yaw).
 THUMB_RETARGET_BONES = globals().get('IK_THUMB_RETARGET_BONES', ('thumb_01_r',))
+# Wrist rotation (IK 2026-11-29, 000f671): wrist.csv yaw / roll are ANATOMICAL - yaw + = the hand turns toward the pinky,
+# roll + = the thumb side lifts (IK_Handoff_Format.md item 4). True = rotate hand_r about the hand's palm normal (yaw) and
+# along-the-fingers axis (roll), signs picked by trying them on the reference pose. False = old raw local Rotator.
+WRIST_RETARGET = globals().get('IK_WRIST_RETARGET', True)
 # The IK program's axes (x = depth, y = height, z = left-right) are not UE's, and how the wrist is placed (bone offset
 # vs component move) is undecided - so wrist TRANSLATION stays off until both are settled. Wrist rotation is applied.
 APPLY_WRIST_TRANSLATION = globals().get('IK_APPLY_WRIST_TRANSLATION', False)
@@ -136,6 +140,44 @@ class ThumbRetarget(object):
         g = ML.compose_transforms(unreal.Transform(local.translation, rot, local.scale3d), self.glob(b.parent_index))
         moved = ML.compose_transforms(self.by_name[child].local_transform, g).translation
         return moved - self.glob(self.by_name[child].index).translation
+
+    def descendant_move(self, bone, desc, delta_rot):
+        """how far `desc` (any descendant of `bone`) moves when `bone` gets a local delta rotation"""
+        chain = []
+        i = self.by_name[desc].index
+        top = self.by_name[bone].index
+        while i != top:
+            chain.append(i)
+            i = self.by_index[i].parent_index
+            if i < 0:
+                raise RuntimeError('%s is not under %s' % (desc, bone))
+        b = self.by_name[bone]
+        local = b.local_transform
+        rot = ML.compose_rotators(delta_rot, local.rotation.rotator())
+        g = ML.compose_transforms(unreal.Transform(local.translation, rot, local.scale3d), self.glob(b.parent_index))
+        for j in reversed(chain):
+            g = ML.compose_transforms(self.by_index[j].local_transform, g)
+        return g.translation - self.glob(self.by_name[desc].index).translation
+
+    def wrist_axes(self):
+        normal = ML.cross_vector_vector(self.fwd, self.lat)
+        up = self.palm * -1.0
+        try_ = lambda axis, desc, toward: ML.dot_vector_vector(
+            self.descendant_move('hand_r', desc, self.axis_rot('hand_r', axis, 10.0)), toward) > 0.0
+        self.yaw_axis = normal if try_(normal, 'middle_01_r', self.lat) else normal * -1.0
+        self.roll_axis = self.fwd if try_(self.fwd, 'index_01_r', up) else self.fwd * -1.0
+
+    def wrist_delta(self, yaw, roll):
+        return ML.compose_rotators(self.axis_rot('hand_r', self.roll_axis, roll), self.axis_rot('hand_r', self.yaw_axis, yaw))
+
+    def wrist_report(self):
+        up = self.palm * -1.0
+        for label, rot, desc, axis, name in (
+                ('yaw +10', self.wrist_delta(10.0, 0.0), 'middle_01_r', self.lat, 'toward the pinky'),
+                ('roll +10', self.wrist_delta(0.0, 10.0), 'index_01_r', up, 'up (back of the hand)'),
+                ('roll +10', self.wrist_delta(0.0, 10.0), 'pinky_01_r', up, 'up (back of the hand)')):
+            d = self.descendant_move('hand_r', desc, rot)
+            unreal.log('[IK import] wrist %s: %s moves %.2f cm %s' % (label, desc, ML.dot_vector_vector(d, axis), name))
 
     def axis_rot(self, bone, axis_c, deg):
         """local delta rotator = rotation by deg about the component-space axis, expressed in the bone's frame"""
@@ -226,9 +268,13 @@ def run():
     n_keys = len(next(iter(tracks.values())))
 
     thumb = None
-    if THUMB_RETARGET:
+    if THUMB_RETARGET or (wrist and WRIST_RETARGET):
         thumb = ThumbRetarget()
-        thumb.report()
+        if THUMB_RETARGET:
+            thumb.report()
+        if wrist and WRIST_RETARGET:
+            thumb.wrist_axes()
+            thumb.wrist_report()
     anim = create_anim()
     ctrl = anim.get_editor_property('controller')
     ctrl.open_bracket('import IK csv')
@@ -243,14 +289,17 @@ def run():
         for i in range(n_keys):
             if bone == 'hand_r':
                 x, y, z, yaw, pitch, roll = wrist[i]
-                delta = unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw)
+                if WRIST_RETARGET:
+                    delta = thumb.wrist_delta(yaw, roll)
+                else:
+                    delta = unreal.Rotator(roll=roll, pitch=pitch, yaw=yaw)
                 if APPLY_WRIST_TRANSLATION:
                     pos.append(ref.translation + unreal.Vector(x, y, z))   # offset in the parent bone's space (cm)
                 else:
                     pos.append(ref.translation)
             else:
                 flex, abd, twist = tracks[bone][i]
-                if thumb is not None and bone in THUMB_RETARGET_BONES:
+                if THUMB_RETARGET and bone in THUMB_RETARGET_BONES:
                     delta = thumb.delta(bone, flex, abd, twist)
                 else:
                     abd_sign = THUMB_ABD_SIGN if bone.startswith('thumb') else SIGN['abd']
