@@ -142,6 +142,10 @@ struct NoteEvent {
     // 손가락이 실제로 건반을 누르는 시간. 페달로 늘어난 소리 길이(duration_ms)와 달리
     // 손가락은 이 시점에 건반에서 떨어지므로, 눌림 판정은 반드시 이 값을 기준으로 한다.
     float key_hold_ms;
+    // 운지법이 화음(온셋)마다 낸 손목 회전 목표(도, 두 손 공통 해부학 부호, 14_Wrist_Handoff_Request.md 3절).
+    // yaw + = 새끼손가락 쪽으로 돌림, roll + = 엄지 쪽을 들어 올림. 계단 모양 값이라 IK 가 보간한다.
+    float wrist_yaw_deg = 0.0f;
+    float wrist_roll_deg = 0.0f;
 };
 
 // 흰 건반 폭 0.45 = 실제 2.3 cm 로 IK 단위를 정함 (1 단위 = 약 5.1 cm). 손가락 마디 길이도 이 단위로 환산한다(kSegmentCm).
@@ -164,6 +168,46 @@ const float kSegmentCm[5][3] = {
 // 엄지 뿌리(CMC)가 다른 손가락 뿌리(MCP 줄 = 손목 x)보다 손목 쪽으로 물러난 거리(cm). 해부학 추정값, thumb_01 실측 전.
 // 뿌리만 빼면 엄지가 건반에 닿지 않으므로(오차 1 cm 이상 26% -> 72%) 엄지 타건 지점을 앞으로 당긴다(getFingerPressPosition).
 const float kThumbRootBackCm = 4.5f;
+
+// 비교 측정용 스위치. 환경 변수를 "0" 으로 주면 끈다 (기본은 켬). 셋 다 끄면 손바닥·손목 회전 도입 전과 같은 결과가 나온다.
+//   PH_PALM=0        손바닥 길이 0 (손가락 뿌리가 손목 위치에 붙음)
+//   PH_WRIST_ROT=0   운지법 yaw/roll 을 읽지 않음
+//   PH_WRIST_DEPTH=0 손목 앞뒤 이동을 예전 비율(검은 건반 깊이의 30%)로 되돌림
+static bool envFlagOn(const char* name) {
+    const char* v = std::getenv(name);
+    return !(v && std::string(v) == "0");
+}
+const bool gUsePalm = envFlagOn("PH_PALM");
+const bool gUseWristRotation = envFlagOn("PH_WRIST_ROT");
+const bool gUseWristDepth = envFlagOn("PH_WRIST_DEPTH");
+
+// 손바닥: 손목(MetaHuman hand_r) -> 손가락 뿌리 줄(MCP) 거리(cm). 실측 7.2~8.1 cm(dump_hand_proportions.py)의 중간값.
+// 손바닥이 없으면 손목을 돌려도 손가락 뿌리가 제자리에서 돌기만 해서, 회전이 손 전체 위치에 영향을 주지 못한다.
+const float kPalmCm = 7.6f;
+const float kPalmUnits = gUsePalm ? kPalmCm * kIkUnitPerCm : 0.0f;
+
+// 손목 회전 목표의 IK 쪽 한계. 운지법 출력 범위(yaw ±35, roll ±20)는 힌트이고, 최종 판단은 IK 가 한다(14번 문서 7절).
+// 실제 손목 요측/척측 편위는 약 20/30도라 yaw 는 ±25 로 둔다.
+const float kWristYawLimitDeg = 25.0f;
+const float kWristRollLimitDeg = 20.0f;
+// roll 은 절반만 반영한다. 손을 기울이면 손가락 굽힘 평면도 기울어 굽힐 때 손끝이 옆으로 밀리므로, 롤을 다 쓰면
+// 검지~약지 오차가 커진다(deb_clai 오른손: 롤 1.0 손끝 평균 0.59 cm / 엄지-흑건 0.50, 0.5 -> 0.56 / 0.56, 0 -> 0.55 / 0.62).
+const float kWristRollGain = 0.5f;
+
+// 검은 건반(안쪽 X)을 누를 때 손목이 따라 들어가는 비율. 예전 0.3 은 손목 앞뒤 이동이 0~0.8 cm 뿐이라
+// 검은 건반 깊이 차이를 손가락이 거의 다 뻗어서 메웠다. 0.5 / 0.7 / 1.0 비교에서 0.7 이 엄지·전체 오차 균형이 가장 좋았다.
+const float kWristDepthGain = gUseWristDepth ? 0.7f : 0.3f;
+
+// 손목 회전(손 좌표계 -> IK 월드). IK 축: x = 건반 안쪽(손가락 방향), y = 위, z = 좌우(오른손 새끼 쪽이 +z).
+// yaw 는 세로(y)축, roll 은 팔뚝(x)축 회전이며 yaw 를 먼저(바깥에) 적용한다.
+//   오른손: 손가락이 +z(새끼 쪽)로 향하려면 y축 -회전, 엄지(-z) 쪽이 들리려면 x축 +회전
+//   왼손:   새끼가 -z 쪽이라 둘 다 부호가 반대
+glm::mat3 wristRotation(int hand, float yawDeg, float rollDeg) {
+    const float s = (hand == 1) ? 1.0f : -1.0f;
+    glm::mat4 r = glm::rotate(glm::mat4(1.0f), -s * glm::radians(yawDeg), glm::vec3(0.0f, 1.0f, 0.0f));
+    r = glm::rotate(r, s * glm::radians(rollDeg), glm::vec3(1.0f, 0.0f, 0.0f));
+    return glm::mat3(r);
+}
 
 struct KeyLayout {
     bool isBlack;
@@ -255,7 +299,8 @@ void updateSongInfo() {
 
 // 01_Fingering 의 UE5 DataTable CSV 를 읽어 parsedMidiData 를 채움
 // 열 순서: Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,WristPosNormalized,WristYawDeg,WristRollDeg,
-//          KeyHoldMs,PedalDown,TargetXMm,TargetYMm,TargetZMm,BoneName,FrameIndex,ReleaseFrameIndex
+//          KeyHoldMs,PedalDown,TargetXMm,TargetYMm,TargetZMm,WristXMm,BoneName,FrameIndex,ReleaseFrameIndex
+// (0부터 센 인덱스로 11 = WristYawDeg, 12 = WristRollDeg, 13 = KeyHoldMs)
 bool loadFingeringCsv(const std::string& path) {
     std::ifstream file(path);
     if (!file.is_open()) {
@@ -285,6 +330,8 @@ bool loadFingeringCsv(const std::string& path) {
             note.hand = (cols[4] == "Left") ? 0 : 1;
             note.finger = std::stoi(cols[6]);
             note.velocity = static_cast<int>(std::round(std::stof(cols[7]) * 127.0f));
+            note.wrist_yaw_deg = std::stof(cols[11]);
+            note.wrist_roll_deg = std::stof(cols[12]);
             note.key_hold_ms = std::stof(cols[13]);
 
             // 6음 이상 화음에서 운지 엔진이 손가락을 배정하지 못한 음(finger=0)은 제외
@@ -448,9 +495,22 @@ private:
     uint32_t pianoKeyVertexOffset = 0;
     uint32_t pianoKeyVertexCount = 0;
 
+    uint32_t palmVertexOffset = 0;                   // 손바닥 윤곽선(손마다 7점 line strip)
+
     // 카메라가 따라갈 두 손목의 중간 Z (updateJacobianKinematics 에서 갱신)
     float wristCenterZ = 0.0f;
-    glm::vec3 exportRightWrist = glm::vec3(0.0f);   // 내보내기용: 오른손목 위치(IK 단위)
+
+    // 손목 상태 [0] = 왼손, [1] = 오른손. 위치는 진짜 손목(hand_r) 위치(IK 단위), 회전은 도.
+    bool wristInitialized = false;
+    glm::vec3 wristTargetPos[2] = { glm::vec3(-kPalmUnits, 0.3f, -1.2f), glm::vec3(-kPalmUnits, 0.3f, 1.2f) };
+    glm::vec3 wristPos[2] = {};
+    float wristBlackBias[2] = {};                    // 검은 건반 보정도 위치처럼 유지해 음 사이 틈에 손목이 꺼지지 않게 함
+    float wristYawTargetDeg[2] = {}, wristRollTargetDeg[2] = {};
+    float wristYawDeg[2] = {}, wristRollDeg[2] = {};
+    glm::mat3 wristRot[2] = { glm::mat3(1.0f), glm::mat3(1.0f) };
+
+    // 손가락별 IK 풀이 횟수와 40회 안에 수렴하지 못한 횟수 (내보내기 통계용)
+    long ikSolveCount[10] = {}, ikFailCount[10] = {};
 
     VkBuffer vertexBuffer;
     VkDeviceMemory vertexBufferMemory;
@@ -553,7 +613,9 @@ private:
                     hand[i].joints[1].limits = deg2rad(60.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[2].limits = deg2rad(32.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f); // IP(끝마디)는 요청대로 좁게 유지
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    hand[i].rootOffset = glm::vec3(-kThumbRootBackCm * kIkUnitPerCm, -0.2f, zOff);
+                    // rootOffset 은 손 좌표계(손목 = 원점)에서 잰다. 손가락 뿌리 줄은 손목에서 손바닥 길이만큼 앞이고,
+                    // 엄지 CMC 는 그 줄에서 kThumbRootBackCm 만큼 다시 손목 쪽이다.
+                    hand[i].rootOffset = glm::vec3(kPalmUnits - kThumbRootBackCm * kIkUnitPerCm, -0.2f, zOff);
                 }
                 else {
                     // [일반 손가락] 마찬가지로 신전 여유를 넓히고, DIP(joint2) 굽힘 범위를 좁힘.
@@ -563,7 +625,7 @@ private:
                     hand[i].joints[1].limits = deg2rad(110.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[2].limits = deg2rad(32.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    hand[i].rootOffset = glm::vec3(0.0f, 0.0f, zOff);
+                    hand[i].rootOffset = glm::vec3(kPalmUnits, 0.0f, zOff);
                 }
             }
         }
@@ -621,6 +683,10 @@ private:
         }
 
         pianoKeyVertexCount = static_cast<uint32_t>(vertices.size()) - pianoKeyVertexOffset;
+
+        // 손바닥 윤곽선 자리: 손목 -> 엄지 CMC -> 검지~소지 MCP -> 손목 (손마다 7점, 위치는 매 프레임 갱신)
+        palmVertexOffset = static_cast<uint32_t>(vertices.size());
+        vertices.resize(vertices.size() + 14, Vertex{ glm::vec3(0.0f), glm::vec3(0.75f) });
     }
 
     void initVulkan() {
@@ -1478,6 +1544,11 @@ private:
             vkCmdDraw(commandBuffer, 4, 1, i * 4, 0);
         }
 
+        // 1-1. 손바닥 윤곽선 2개
+        for (int h = 0; h < 2; h++) {
+            vkCmdDraw(commandBuffer, 7, 1, palmVertexOffset + h * 7, 0);
+        }
+
         // 2. 타겟 십자선 10개 그리기 (손가락 개수만큼 타겟 렌더링)
         for (int i = 0; i < 10; i++) {
             uint32_t targetBaseIndex = 40 + (i * 4);
@@ -1645,94 +1716,106 @@ private:
         float dt = glm::clamp(time - lastTime, 0.0f, 0.1f);
         lastTime = time;
 
-        // --- [손목 트래킹 로직 (포물선 움직임 추가)] ---
-        static glm::vec3 targetLeftWrist = glm::vec3(0.0f, 0.3f, -1.2f);
-        static glm::vec3 targetRightWrist = glm::vec3(0.0f, 0.3f, 1.2f);
-        // 검은 건반 보정도 X/Z 타겟처럼 유지하여, 음 사이 짧은 틈에 손목이 꺼졌다 올라오지 않게 함
-        static float leftBlackBias = 0.0f;
-        static float rightBlackBias = 0.0f;
-
-        float leftXSum = 0.0f, rightXSum = 0.0f;
-        float leftZSum = 0.0f, rightZSum = 0.0f;
-        float leftYSum = 0.0f, rightYSum = 0.0f;
-        int leftCount = 0, rightCount = 0;
-
+        // --- [손목 자세: 회전(yaw/roll) + 위치(x 앞뒤, y 높이, z 좌우)] ---
+        // 손목(wristPos)은 진짜 손목(hand_r)이고, 손가락 뿌리는 손 좌표계에서 손바닥 길이만큼 앞(rootOffset)에 있다.
+        // 손목이 돌면 손바닥이 지렛대가 되어 뿌리가 함께 옮겨가므로, 손목 위치는 "현재 회전에서 맡은 손가락의
+        // 뿌리가 건반 위에 오는 위치"를 회전을 거꾸로 풀어서 구한다.
+        float latestOnsetMs[2] = { -1.0f, -1.0f };
+        float keyYSum[2] = { 0.0f, 0.0f };
+        int noteCount[2] = { 0, 0 };
         for (const auto& note : activeNotes) {
-            glm::vec3 keyPos = getKeyPosition(note.pitch);
-
-            // 손목을 건반 중앙이 아니라 "이 손가락의 뿌리가 건반 바로 위에 오는 위치"에 둠.
-            // (건반 Z 평균에 두면 해당 손가락이 자기 rootOffset(최대 0.8)만큼 옆으로 뻗어야 했음)
-            float rootOffsetZ = 0.0f;
-            if (note.finger >= 1 && note.finger <= 5) {
-                int fingerIdx = (note.hand * 5) + (note.finger - 1);
-                rootOffsetZ = hand[fingerIdx].rootOffset.z;
+            if (note.finger < 1 || note.finger > 5) continue;
+            const int h = note.hand;
+            keyYSum[h] += getKeyPosition(note.pitch).y;
+            noteCount[h]++;
+            // 운지법 값은 화음(온셋) 단위다. 지속음이 겹치면 가장 최근에 시작한 화음의 목표를 따른다.
+            if (gUseWristRotation && note.time_ms > latestOnsetMs[h]) {
+                latestOnsetMs[h] = note.time_ms;
+                wristYawTargetDeg[h] = std::clamp(note.wrist_yaw_deg, -kWristYawLimitDeg, kWristYawLimitDeg);
+                wristRollTargetDeg[h] = std::clamp(kWristRollGain * note.wrist_roll_deg, -kWristRollLimitDeg, kWristRollLimitDeg);
             }
-            float wristZForThisFinger = keyPos.z - rootOffsetZ;
+        }
+        // 누르는 음이 없으면 회전 목표도 위치 목표처럼 마지막 값을 유지한다.
 
-            if (note.hand == 0) { leftXSum += keyPos.x; leftZSum += wristZForThisFinger; leftYSum += keyPos.y; leftCount++; }
-            else { rightXSum += keyPos.x; rightZSum += wristZForThisFinger; rightYSum += keyPos.y; rightCount++; }
+        // 1. 회전 보간: roll 이 0 / ±12 계단이라 그대로 쓰면 튄다(14번 문서 4절). 위치와 같은 지수 감쇠에
+        //    최대 각속도 제한을 더해, 큰 계단(예: yaw 15 -> -15)에서도 손가락 각도가 한 프레임에 크게 뛰지 않게 한다.
+        const float wristTurnRate = 7.7f;
+        const float wristTurnMaxDegPerSec = 120.0f;
+        const float turnAlpha = 1.0f - std::exp(-wristTurnRate * dt);
+        auto approachDeg = [&](float current, float target) {
+            const float limit = wristTurnMaxDegPerSec * dt;
+            return current + std::clamp((target - current) * turnAlpha, -limit, limit);
+        };
+        for (int h = 0; h < 2; h++) {
+            if (!wristInitialized) {
+                wristYawDeg[h] = wristYawTargetDeg[h];
+                wristRollDeg[h] = wristRollTargetDeg[h];
+            }
+            wristYawDeg[h] = approachDeg(wristYawDeg[h], wristYawTargetDeg[h]);
+            wristRollDeg[h] = approachDeg(wristRollDeg[h], wristRollTargetDeg[h]);
+            wristRot[h] = wristRotation(h, wristYawDeg[h], wristRollDeg[h]);
         }
 
-        // 손목이 누르는 건반 쪽으로 미리 다가가야 손가락이 거의 다 펴지지 않고 자연스럽게 굽혀짐
-        // (손가락에게는 wristReachMargin 만큼의 거리만 남겨서 뻗도록 함)
-        // 검은 건반은 더 안쪽(X+)에 있지만, 음마다 손목 전체가 0.5씩 앞뒤로 튀지 않도록
-        // 흰 건반 기준 위치 대비 차이의 일부만 손목에 반영하고 나머지는 손가락이 뻗어서 처리
-        const float wristReachMargin = 0.8f; // 손목이 건반에 너무 붙어 보이지 않도록 여유를 늘림
+        // 2. 위치 목표. 손목이 누르는 건반 쪽으로 미리 다가가야 손가락이 거의 다 펴지지 않고 자연스럽게 굽혀짐
+        // (손가락 뿌리에서 wristReachMargin 만큼 앞에 건반이 오게 함). 검은 건반은 더 안쪽(X+)이라 그 깊이 차이의
+        // kWristDepthGain 만큼 손목이 따라 들어가고, 나머지는 손가락이 뻗어서 처리한다.
+        const float wristReachMargin = 0.8f;
         const float whiteKeyPressX = 0.8f;
-        const float blackKeyWristReach = 0.3f;
-        auto wristXFromAvgKeyX = [&](float avgKeyX) {
-            return whiteKeyPressX + (avgKeyX - whiteKeyPressX) * blackKeyWristReach - wristReachMargin;
-        };
-        if (leftCount > 0) targetLeftWrist.x = wristXFromAvgKeyX(leftXSum / leftCount);
-        if (rightCount > 0) targetRightWrist.x = wristXFromAvgKeyX(rightXSum / rightCount);
+        glm::vec2 wristXZSum[2] = { glm::vec2(0.0f), glm::vec2(0.0f) };
+        for (const auto& note : activeNotes) {
+            if (note.finger < 1 || note.finger > 5) continue;
+            const int h = note.hand;
+            const int fingerIdx = h * 5 + (note.finger - 1);
+            glm::vec3 key = getKeyPosition(note.pitch);
+            key.x = whiteKeyPressX + (key.x - whiteKeyPressX) * kWristDepthGain;
+            // 손 좌표계에서 이 손가락의 "건반을 누를 자리": 손가락 뿌리 줄 앞 wristReachMargin, 좌우는 이 손가락 줄.
+            // (엄지도 뿌리 줄 기준으로 잡는다. 엄지가 짧은 것은 getFingerPressPosition 의 타건 지점이 맡는다.)
+            const glm::vec3 lane(kPalmUnits + wristReachMargin, 0.0f, hand[fingerIdx].rootOffset.z);
+            const glm::vec3 w = key - wristRot[h] * lane;
+            wristXZSum[h] += glm::vec2(w.x, w.z);
+        }
+        for (int h = 0; h < 2; h++) {
+            if (noteCount[h] == 0) continue;
+            wristTargetPos[h].x = wristXZSum[h].x / noteCount[h];
+            wristTargetPos[h].z = wristXZSum[h].y / noteCount[h];
+            // 검은 건반 비중이 높을수록 손목을 아주 살짝 들어올리는 작은 보정치 (건반 높이차 0.15의 30%만 반영)
+            const float whiteKeyPressY = -0.5f;
+            const float blackKeyWristLift = 0.3f;
+            wristBlackBias[h] = (keyYSum[h] / noteCount[h] - whiteKeyPressY) * blackKeyWristLift;
+        }
 
-        if (leftCount > 0) targetLeftWrist.z = (leftZSum / leftCount);
-        if (rightCount > 0) targetRightWrist.z = (rightZSum / rightCount);
+        if (!wristInitialized) {
+            for (int h = 0; h < 2; h++) wristPos[h] = wristTargetPos[h];
+            wristInitialized = true;
+        }
 
-        // 검은 건반 비중이 높을수록 손목을 아주 살짝 들어올리는 작은 보정치
-        // (getKeyPosition의 흰 건반 기준 pressY 대비 얼마나 높은 위치인지로 계산)
-        const float whiteKeyPressY = -0.5f;
-        const float blackKeyWristLift = 0.3f; // 작은 오프셋 가중치 (건반 높이차 0.15의 30%만 반영)
-        if (leftCount > 0) leftBlackBias = (leftYSum / leftCount - whiteKeyPressY) * blackKeyWristLift;
-        if (rightCount > 0) rightBlackBias = (rightYSum / rightCount - whiteKeyPressY) * blackKeyWristLift;
-
-        static glm::vec3 currentLeftWrist = targetLeftWrist;
-        static glm::vec3 currentRightWrist = targetRightWrist;
-
-        // 지수 감쇠 보간: alpha = 1 - exp(-rate * dt)
+        // 3. 위치 보간: 지수 감쇠 alpha = 1 - exp(-rate * dt)
         // (rate 값은 기존 60FPS 기준 프레임당 0.12 / 0.15 와 같은 체감 속도가 되도록 맞춤)
         const float wristMoveRate = 7.7f;
         const float wristLiftRate = 9.75f;
-        float wristMoveAlpha = 1.0f - std::exp(-wristMoveRate * dt);
-        float wristLiftAlpha = 1.0f - std::exp(-wristLiftRate * dt);
+        const float wristMoveAlpha = 1.0f - std::exp(-wristMoveRate * dt);
+        const float wristLiftAlpha = 1.0f - std::exp(-wristLiftRate * dt);
+        const float baseWristY = 0.1f;     // 건반 위로 손목이 과하게 뜨지 않도록 낮춤 (기존 0.3f)
+        const float arcMultiplier = 0.2f;  // 이동 중 손목이 들리는 높이 가중치
+        for (int h = 0; h < 2; h++) {
+            glm::vec3& cur = wristPos[h];
+            const glm::vec3& target = wristTargetPos[h];
+            cur.x = glm::mix(cur.x, target.x, wristMoveAlpha);
+            cur.z = glm::mix(cur.z, target.z, wristMoveAlpha);
+            // Y축(상하) 아치형 곡선 + 검은 건반 보정: 남은 이동 거리(XZ)가 멀수록, 검은 건반을 누를수록 손목을 들어올림
+            const float remainingTravel = glm::length(glm::vec2(target.x - cur.x, target.z - cur.z));
+            const float targetY = baseWristY + remainingTravel * arcMultiplier + wristBlackBias[h];
+            cur.y = glm::mix(cur.y, targetY, wristLiftAlpha);
+        }
 
-        // 1. X축(앞뒤 뻗는 방향) / Z축(좌우) 이동 보간
-        currentLeftWrist.x = glm::mix(currentLeftWrist.x, targetLeftWrist.x, wristMoveAlpha);
-        currentRightWrist.x = glm::mix(currentRightWrist.x, targetRightWrist.x, wristMoveAlpha);
-        currentLeftWrist.z = glm::mix(currentLeftWrist.z, targetLeftWrist.z, wristMoveAlpha);
-        currentRightWrist.z = glm::mix(currentRightWrist.z, targetRightWrist.z, wristMoveAlpha);
+        wristCenterZ = (wristPos[0].z + wristPos[1].z) * 0.5f;
 
-        // 2. Y축(상하) 아치형 곡선 + 검은 건반 보정: 타겟과의 거리가 멀수록, 검은 건반을 누를수록 손목을 위로 들어올림
-        // (좌우 이동뿐 아니라 앞뒤 이동 중에도 들리도록 XZ 평면 거리를 사용)
-        float baseWristY = 0.1f; // 건반 위로 손목이 과하게 뜨지 않도록 낮춤 (기존 0.3f)
-        float arcMultiplier = 0.2f; // 손목이 들리는 높이 가중치
-        auto remainingTravel = [](const glm::vec3& target, const glm::vec3& current) {
-            return glm::length(glm::vec2(target.x - current.x, target.z - current.z));
-        };
-        float targetY_L = baseWristY + remainingTravel(targetLeftWrist, currentLeftWrist) * arcMultiplier + leftBlackBias;
-        float targetY_R = baseWristY + remainingTravel(targetRightWrist, currentRightWrist) * arcMultiplier + rightBlackBias;
-
-        currentLeftWrist.y = glm::mix(currentLeftWrist.y, targetY_L, wristLiftAlpha);
-        currentRightWrist.y = glm::mix(currentRightWrist.y, targetY_R, wristLiftAlpha);
-
-        wristCenterZ = (currentLeftWrist.z + currentRightWrist.z) * 0.5f;
-        exportRightWrist = currentRightWrist;       // currentRightWrist 는 함수 안 static 이라 밖에서 못 본다
-
-
-        // --- [FK 계산 람다] ---
+        // --- [FK 계산 람다] --- 손목 위치 -> 손목 회전 -> 손바닥(rootOffset) -> 손가락 관절
+        // 관절 각도는 손 좌표계 기준이라 손목 회전과 분리되어 그대로 UE 손가락 뼈에 들어간다.
         auto computeFK = [&](int fingerIdx) {
-            glm::vec3 wristPos = (fingerIdx < 5) ? currentLeftWrist : currentRightWrist;
-            glm::mat4 globalTransform = glm::translate(glm::mat4(1.0f), wristPos + hand[fingerIdx].rootOffset);
+            const int h = (fingerIdx < 5) ? 0 : 1;
+            glm::mat4 globalTransform = glm::translate(glm::mat4(1.0f), wristPos[h]) * glm::mat4(wristRot[h]) *
+                                        glm::translate(glm::mat4(1.0f), hand[fingerIdx].rootOffset);
 
             hand[fingerIdx].joints[0].pos = glm::vec3(globalTransform[3]);
             hand[fingerIdx].joints[0].globalTransform = globalTransform;
@@ -1750,7 +1833,6 @@ private:
                 hand[fingerIdx].joints[i + 1].globalTransform = globalTransform;
             }
             };
-
         // 2. 각 손가락별 C코드와 F코드 타겟 위치 정의
         // glm::vec3 targetsC[5];
         // glm::vec3 targetsF[5];
@@ -1806,9 +1888,10 @@ private:
         // 바로 위에 대기시켜 누를 때와 비슷한 자세(-12/34/28도)로 쉬게 한다.
         const glm::vec3 thumbRestOffset(1.5f, -0.35f, 0.0f);
         for (int i = 0; i < 10; i++) {
-            glm::vec3 wristPos = (i < 5) ? currentLeftWrist : currentRightWrist;
+            const int h = (i < 5) ? 0 : 1;
             const bool isThumb = (i % 5 == 0);
-            desiredTargets[i] = wristPos + hand[i].rootOffset + (isThumb ? thumbRestOffset : restOffset);
+            // 대기 자세도 손 좌표계에서 정하므로 손목 회전을 따라 돈다
+            desiredTargets[i] = wristPos[h] + wristRot[h] * (hand[i].rootOffset + (isThumb ? thumbRestOffset : restOffset));
         }
 
         // 2. 활성화된 Note 위치로 덮어쓰기
@@ -1854,13 +1937,14 @@ private:
             int iterationLimit = 40;
             float tolerance = 0.01f;
             glm::vec3 targetPos = smoothedTargets[fingerIdx]; // 개별 손가락 타겟 적용
+            bool converged = false;
             for (int iter = 0; iter < iterationLimit; iter++) {
                 computeFK(fingerIdx);
 
                 glm::vec3 endEffector = hand[fingerIdx].joints[3].pos;
                 glm::vec3 error = targetPos - endEffector;
 
-                if (glm::length(error) < tolerance) break;
+                if (glm::length(error) < tolerance) { converged = true; break; }
 
                 glm::vec3 J_cols[9];
                 int dofIndex = 0;
@@ -1992,6 +2076,8 @@ private:
                 }
             }
             computeFK(fingerIdx);
+            ikSolveCount[fingerIdx]++;
+            if (!converged) ikFailCount[fingerIdx]++;
         }
 
         // 4. 렌더링용 Vertex 배열 데이터 매핑 
@@ -2002,6 +2088,14 @@ private:
                 if (fingerIdx == 0 || fingerIdx == 5) vertices[vIdx].color = glm::vec3(0.0f, 1.0f, 0.0f);
                 else vertices[vIdx].color = (fingerIdx < 5) ? glm::vec3(1.0f, 0.5f, 0.0f) : glm::vec3(0.0f, 0.5f, 1.0f);
             }
+        }
+
+        // 4-1. 손바닥 윤곽선: 손목 -> 엄지 CMC -> 검지 -> 중지 -> 약지 -> 소지 MCP -> 손목
+        for (int h = 0; h < 2; h++) {
+            const uint32_t base = palmVertexOffset + h * 7;
+            vertices[base].pos = wristPos[h];
+            for (int f = 0; f < 5; f++) vertices[base + 1 + f].pos = hand[h * 5 + f].joints[0].pos;
+            vertices[base + 6].pos = wristPos[h];
         }
 
         // 5. 타겟 십자선 5개 모두 정점 업데이트
@@ -2023,7 +2117,7 @@ private:
         memcpy(vertexBufferMapped, vertices.data(), sizeof(Vertex) * vertices.size());
     }
 
-    // 오른손 관절 각도와 손목 위치를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md)
+    // 오른손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md)
     void exportJointAnglesCsv(const std::string& jointsPath, const std::string& wristPath, float fps = 30.0f) {
         const float cmPerUnit = 2.3f / kWhiteKeyWidth;        // 흰 건반 폭: IK 0.45 = 실제 2.3 cm
         static const char* fingerNames[5] = { "thumb", "index", "middle", "ring", "pinky" };
@@ -2036,11 +2130,20 @@ private:
         jf << std::fixed << std::setprecision(4);
         wf << std::fixed << std::setprecision(4);
 
+        std::cout << "[Export] palm " << (gUsePalm ? "on" : "off") << ", wrist rotation " << (gUseWristRotation ? "on" : "off")
+                  << ", wrist depth gain " << kWristDepthGain << std::endl;
+
         const float innerHz = 60.0f;                                   // 화면에서 보이는 움직임과 같은 갱신 속도
         const int subSteps = static_cast<int>(innerHz / fps);          // 30 FPS 기록이면 2
         const int frames = static_cast<int>(std::ceil(songLengthMs / 1000.0f * fps));
         long pressCount[5] = {}, missCount[5] = {};                    // 오른손 손가락별 손끝 정확도 (누른 프레임 기준)
         double errSumCm[5] = {};
+        double errMaxCm = 0.0;
+        long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
+        for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
+        float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
+        float maxAngleStepDeg = 0.0f; long angleStepsOver20 = 0;
+        float wristXMin = 1e9f, wristXMax = -1e9f, yawMin = 1e9f, yawMax = -1e9f, rollMin = 1e9f, rollMax = -1e9f;
         std::cout << "[Export] start: " << frames + 1 << " frames (Debug build is slow, use Release)" << std::endl;
         for (int frame = 0; frame <= frames; ++frame) {
             if (frame % 30 == 0) glfwPollEvents();                     // 계산 중에도 창이 "응답 없음"이 되지 않게 한다
@@ -2062,30 +2165,65 @@ private:
                 ++pressCount[f];
                 if (errCm >= 1.0f) ++missCount[f];
                 errSumCm[f] += errCm;
+                errMaxCm = std::max(errMaxCm, (double)errCm);
+                if (f == 0 && getKeyLayout(note.pitch).isBlack) { ++thumbBlackCount; thumbBlackErrSumCm += errCm; }
             }
 
             for (int f = 0; f < 5; ++f) {
                 const Finger& finger = hand[5 + f];            // 5~9 = 오른손 (엄지 -> 소지)
                 for (int j = 0; j < 3; ++j) {                  // joints[3] 은 손가락 끝이라 각도가 없다
                     const glm::vec3& a = finger.joints[j].angle;   // 라디안
+                    const float deg[3] = { -glm::degrees(a.x), glm::degrees(a.y), glm::degrees(a.z) };
                     jf << frame << ',' << timeMs << ',' << fingerNames[f] << '_' << jointSuffix[j] << "_r,"
-                       << -glm::degrees(a.x) << ','            // IK 는 굴곡을 음수로 저장 -> 닫힘이 + 가 되게 부호 반전
-                       << glm::degrees(a.y) << ','
-                       << glm::degrees(a.z) << '\n';
+                       << deg[0] << ','                        // IK 는 굴곡을 음수로 저장 -> 닫힘이 + 가 되게 부호 반전
+                       << deg[1] << ','
+                       << deg[2] << '\n';
+                    for (int k = 0; k < 3; ++k) {
+                        if (havePrev) {
+                            const float step = std::abs(deg[k] - prevAngles[f][j][k]);
+                            maxAngleStepDeg = std::max(maxAngleStepDeg, step);
+                            if (step > 20.0f) ++angleStepsOver20;
+                        }
+                        prevAngles[f][j][k] = deg[k];
+                    }
                 }
             }
+            havePrev = true;
+
+            // 손목: 진짜 손목(hand_r) 위치와 회전. 회전은 운지법과 같은 해부학 부호(yaw + = 새끼 쪽, roll + = 엄지 쪽 들림),
+            // pitch 는 아직 없다. IK 축(x 앞뒤, y 높이, z 좌우) 그대로이며 UE 축 변환은 임포터 몫이다.
+            const glm::vec3& w = wristPos[1];
             wf << frame << ',' << timeMs << ','
-               << exportRightWrist.x * cmPerUnit << ','        // x: 앞뒤, y: 높이, z: 좌우 (IK 축 그대로)
-               << exportRightWrist.y * cmPerUnit << ','
-               << exportRightWrist.z * cmPerUnit << ",0,0,0\n";   // IK 에는 손목 회전이 없다
+               << w.x * cmPerUnit << ','
+               << w.y * cmPerUnit << ','
+               << w.z * cmPerUnit << ','
+               << wristYawDeg[1] << ",0," << wristRollDeg[1] << '\n';
+            wristXMin = std::min(wristXMin, w.x); wristXMax = std::max(wristXMax, w.x);
+            yawMin = std::min(yawMin, wristYawDeg[1]); yawMax = std::max(yawMax, wristYawDeg[1]);
+            rollMin = std::min(rollMin, wristRollDeg[1]); rollMax = std::max(rollMax, wristRollDeg[1]);
         }
         std::cout << "[Export] wrote " << frames + 1 << " frames to " << jointsPath << std::endl;
+        long pressAll = 0; double errAll = 0.0;
         for (int f = 0; f < 5; ++f) {
             if (pressCount[f] == 0) continue;
+            pressAll += pressCount[f]; errAll += errSumCm[f];
             std::cout << std::fixed << "[Export] " << fingerNames[f] << ": tip error >= 1 cm "
                       << std::setprecision(1) << 100.0 * missCount[f] / pressCount[f] << "% , mean "
                       << std::setprecision(2) << errSumCm[f] / pressCount[f] << " cm (" << pressCount[f] << " pressed frames)" << std::endl;
         }
+        long solves = 0, fails = 0;
+        for (int f = 5; f < 10; ++f) { solves += ikSolveCount[f]; fails += ikFailCount[f]; }
+        std::cout << std::fixed << std::setprecision(2)
+                  << "[Export] tip error all fingers: mean " << (pressAll ? errAll / pressAll : 0.0) << " cm, max " << errMaxCm << " cm\n"
+                  << "[Export] thumb on black key: mean " << (thumbBlackCount ? thumbBlackErrSumCm / thumbBlackCount : 0.0)
+                  << " cm (" << thumbBlackCount << " frames)\n"
+                  << "[Export] IK not converged in 40 iterations: " << std::setprecision(1) << (solves ? 100.0 * fails / solves : 0.0)
+                  << "% of " << solves << " right-hand solves\n"
+                  << "[Export] max joint angle change between frames: " << maxAngleStepDeg << " deg (" << angleStepsOver20 << " steps > 20 deg)\n"
+                  << std::setprecision(2)
+                  << "[Export] wrist x (depth) range: " << wristXMin * cmPerUnit << " ~ " << wristXMax * cmPerUnit << " cm ("
+                  << (wristXMax - wristXMin) * cmPerUnit << " cm), yaw " << yawMin << " ~ " << yawMax << ", roll " << rollMin << " ~ " << rollMax << " deg"
+                  << std::endl;
     }
 
     void drawFrame() {
