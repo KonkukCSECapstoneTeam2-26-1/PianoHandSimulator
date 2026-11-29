@@ -78,6 +78,12 @@ class NoteEvent:
         self.pedal_down = False          # 타건 시점에 Sustain 페달(CC64)이 눌려 있었는지
         self.required_hold_ms = duration_ms  # 페달을 고려한 최소 필수 점유 (운지와 무관)
         self.dropped = False             # 순간 단위 충돌 해소에서 제외된 음표
+        # 버려진 단계 이름. 어떤 성부가 어느 단계에서 유실되는지 집계하기 위한
+        # 기록용이며 운지 결정에는 쓰이지 않는다. (tools/measure_drops.py)
+        self.drop_stage = None
+        # 타격 시점에 울리던 음 중 최고음인가 (mark_top_voice 가 채운다).
+        # 폐기 우선순위에서 낡을 수 있는 role 태그보다 먼저 본다.
+        self.is_top_voice = False
 
     def to_dict(self):
         # 건반 중심 X / 타건 접점 Y / 누름 깊이 반영 Z (공유 모듈 위임)
@@ -106,12 +112,30 @@ class NoteEvent:
 
 # --- 1. MIDI Parser with Voice Tagging ---
 def _detect_hand_from_track_name(name: str):
-    """트랙 이름에서 왼손/오른손 힌트 추출. 0=Left, 1=Right, None=불명확"""
+    """트랙 이름에서 왼손/오른손 힌트 추출. 0=Left, 1=Right, None=불명확
+
+    두 가지를 일부러 힌트로 보지 않는다. 둘 다 실곡 측정에서 손 배정을 틀리게
+    만든 것이 확인되었다 (15번 문서 4.2.4).
+
+    **한 글자 `l` · `r` 은 쓰지 않는다.** 게임 MIDI 에서 `Marinba-R`/`Marinba-L`,
+    `Light Bell-R`/`Light Bell-L`, `R_Harmonica`/`L_Harmonica` 처럼 쓰이는
+    한 글자 L/R 은 피아노의 왼손·오른손이 아니라 **스테레오 채널 쌍**이다.
+    `Light Bell-L`(음역 84~88)이 왼손으로 가는 식의 오배정이 생긴다.
+    왼손·오른손을 실제로 뜻할 때는 `Piano left` 처럼 온전한 단어를 쓴다.
+
+    **양쪽 단어가 함께 있으면 불명확으로 본다.** 기존 코드는 왼손을 먼저 검사해서
+    `Bass and Lead`(음역 68~90, 선율 트랙)를 조용히 왼손으로 보냈다. 이 한 건이
+    `nds-mkds-titlescreen` 선율 유실 36건의 원인이었다.
+    """
     import re
     words = set(re.split(r'[_\s\-]', name.lower()))
-    if words & {'left', 'lh', 'l', 'bass', 'lower'}:
+    left = bool(words & {'left', 'lh', 'bass', 'lower'})
+    right = bool(words & {'right', 'rh', 'treble', 'upper', 'melody', 'lead'})
+    if left and right:
+        return None
+    if left:
         return 0
-    if words & {'right', 'rh', 'r', 'treble', 'upper', 'melody', 'lead'}:
+    if right:
         return 1
     return None
 
@@ -595,6 +619,51 @@ def is_chord_playable(chord, hand_id):
             return True
     return False
 
+def mark_top_voice(hand_chords):
+    """각 음표가 '타격 시점에 울리던 음 중 최고음'인지 표시한다.
+
+    왜 필요한가. `role` 태그(MELODY / BASS / INNER)는 파싱 시점에 **원래 화음·한 손
+    기준**으로 붙고, 이후 화음 병합·손 사이 이동에서 갱신되지 않는다. 그래서
+    왼손 화음에 속한 음은 전체 최고음이어도 MELODY 가 될 수 없고, 병합으로 구성이
+    바뀌어도 옛 서열이 남는다. 실측(15번 문서 4.2.2)에서 `hand_split` 이 버린
+    707개가 태그상 전부 INNER 였는데 그중 48개가 실제로는 그 순간의 최고음이었다.
+
+    여기서 계산하는 값은 태그와 무관하게 **양손 전체**를 보고, 폐기 우선순위를
+    정할 때 태그보다 먼저 본다. 선율은 대개 최상성부이므로 이것이 선율 보존의
+    직접 기준이 된다.
+
+    '울리고 있다' 의 기준은 소리(duration_ms)다. 손가락 점유가 아니라 소리로 보는
+    이유는, 선율선의 연속성은 들리는 음으로 판단해야 하기 때문이다.
+    """
+    notes = [n for h in (0, 1) for chord in hand_chords[h] for n in chord]
+    for n in notes:
+        n.is_top_voice = False
+    if not notes:
+        return
+
+    # 시작 시각 순으로 훑으며 '아직 울리는 음'을 최대 힙으로 유지한다 (O(n log n)).
+    # 같은 시각에 시작하는 음은 모두 넣은 뒤에 판정해야 서로를 볼 수 있다.
+    import heapq
+    notes.sort(key=lambda n: n.start_ms)
+    live = []          # (-pitch, end_ms)
+    i, total = 0, len(notes)
+    while i < total:
+        t = notes[i].start_ms
+        j = i
+        while j < total and notes[j].start_ms == t:
+            heapq.heappush(live, (-notes[j].pitch,
+                                  notes[j].start_ms + max(notes[j].duration_ms, 1e-9)))
+            j += 1
+        # 이미 끝난 음은 버린다 (지연 삭제)
+        while live and live[0][1] <= t:
+            heapq.heappop(live)
+        if live:
+            top_pitch = -live[0][0]
+            for k in range(i, j):
+                if notes[k].pitch == top_pitch:
+                    notes[k].is_top_voice = True
+        i = j
+
 def split_wide_chords_between_hands(hand_chords, max_span=17, max_iter=50, report=None):
     """report: dict 를 넘기면 버려진 음표 수/예시를 기록한다."""
     dropped = []
@@ -650,9 +719,14 @@ def split_wide_chords_between_hands(hand_chords, max_span=17, max_iter=50, repor
                         hand_chords[other].append(move)
                     else:
                         # 통째로 버리지 않고 최대한 살린다.
-                        # 1) 반대 손에 성부 중요도 순으로 한 음씩 넣어 본다
+                        # 1) 반대 손에 중요도 순으로 한 음씩 넣어 본다.
+                        #    최고음(선율선)을 role 태그보다 먼저 본다. 태그는 병합 뒤
+                        #    갱신되지 않아 실제 선율을 INNER 로 표시하는 일이 있다
+                        #    (15번 문서 4.2.2).
                         order = {"MELODY": 0, "BASS": 1, "INNER": 2}
-                        ranked = sorted(move, key=lambda n: (order.get(n.role, 2), -n.velocity))
+                        ranked = sorted(move, key=lambda n: (0 if n.is_top_voice else 1,
+                                                             order.get(n.role, 2),
+                                                             -n.velocity))
                         accepted = []
                         for note in ranked:
                             if _fits(_dedupe_chord(existing + accepted + [note]), other):
@@ -674,12 +748,16 @@ def split_wide_chords_between_hands(hand_chords, max_span=17, max_iter=50, repor
                             keep.sort(key=lambda n: n.pitch)
 
                         # 3) 그래도 남으면 버린다 (편곡이 두 손 연주 범위를 넘는 경우)
-                        dropped.extend(n for n in leftover if n not in returned)
+                        for n in leftover:
+                            if n not in returned:
+                                n.drop_stage = "hand_split"
+                                dropped.append(n)
 
             hand_chords[h] = sorted(new_chords, key=_chord_time)
 
     if report is not None:
         report["dropped"] = len(dropped)
+        report["dropped_notes"] = dropped
         report["examples"] = [
             f"t={n.start_ms:.0f}ms pitch={n.pitch} ({n.role})" for n in dropped[:5]]
     return hand_chords
@@ -691,6 +769,8 @@ def _trim_chord(chord, hand_id):
         return chord
     priority = {"MELODY": 0, "BASS": 1, "INNER": 2}
     sorted_chord = sorted(chord, key=lambda n: (priority[n.role], n.pitch if hand_id == 0 else -n.pitch))
+    for n in sorted_chord[5:]:
+        n.drop_stage = "chord_trim"
     return sorted(sorted_chord[:5], key=lambda n: n.pitch)
 
 # --- 순간 단위(점유 기반) 제약 파라미터 -----------------------------------
@@ -710,8 +790,16 @@ OCCUPANCY_ORDER_PENALTY = 1500   # pitch 순 ↔ 손가락 순 어긋남
 #   "max"     : 경로에서 가장 큰 한 번의 위반을 먼저 비교하고, 같으면 선호도 합으로 비교
 #   "product" : 전이마다 실현 가능성 f = 1 / (1 + 위반 / PRODUCT_VIOLATION_SCALE) 를 곱하고,
 #               선호도 합 + PRODUCT_VIOLATION_CEILING × (1 − Π f) 로 평가 (위반 비용이 상한에서 포화)
+#   "lex"     : (위반한 전이의 개수, 선호도 합) 을 사전식으로 비교
+#   "lex_sum" : (위반 크기의 합, 선호도 합) 을 사전식으로 비교
+#
+# lex · lex_sum 은 2차 발표에서 지도교수가 제시한 순서 — "제약을 가해서 (연주가) 터지는
+# 경우를 거르고, 그 다음 코스트로 선택" — 를 그대로 옮긴 것이다. 위반과 선호도를 같은
+# 축에 올리지 않으므로, 선호도가 아무리 싸져도 위반 하나를 살 수 없다.
+# max · product 와 다른 점은 **위반이 누적된다**는 것이다(6.3절 참조).
+#
 # 환경 변수 PH_COST_COMBINE 이나 모듈 속성(engine.COST_COMBINE = "max")으로 바꾼다.
-COST_COMBINE_MODES = ("add", "max", "product")
+COST_COMBINE_MODES = ("add", "max", "product", "lex", "lex_sum")
 COST_COMBINE = os.environ.get("PH_COST_COMBINE", "add")
 PRODUCT_VIOLATION_SCALE = 1000.0    # 위반 1000 = 실현 가능성 1/2
 PRODUCT_VIOLATION_CEILING = 5000.0  # 위반 비용 상한 (화음 span 위반 1건과 같은 수준)
@@ -978,34 +1066,41 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
 
         return wrist_move * 2.0 + note_penalty + penalty + role_penalty, hard
 
-    # 경로 누적값 acc = (전체 비용 합, 위반 합, 한 전이의 최대 위반, 실현 가능성 곱).
+    # 경로 누적값 acc = (전체 비용 합, 위반 합, 한 전이의 최대 위반, 실현 가능성 곱,
+    #                    위반한 전이의 개수).
     # DP 상태값은 (비교 키, 이전 상태, acc) 이고, 비교 키는 결합 방식에 따라 정해진다.
     mode = COST_COMBINE
     if mode not in COST_COMBINE_MODES:
         raise ValueError(f"COST_COMBINE must be one of {COST_COMBINE_MODES}, got {mode!r}")
 
     def path_key(acc):
-        total, hard_sum, hard_max, feas = acc
+        total, hard_sum, hard_max, feas, hard_count = acc
         if mode == "add":
             return total
         pref = total - hard_sum
         if mode == "max":
             return (hard_max, pref)
+        if mode == "lex":
+            return (hard_count, pref)
+        if mode == "lex_sum":
+            return (hard_sum, pref)
         return pref + PRODUCT_VIOLATION_CEILING * (1.0 - feas)
 
     def extend(acc, transition, occ):
         """경로 누적값에 전이 하나를 더한다. occ(순간 점유 위반)는 전부 하드 제약 위반이다."""
-        total, hard_sum, hard_max, feas = acc
+        total, hard_sum, hard_max, feas, hard_count = acc
         trans_total, trans_hard = transition
         step_hard = trans_hard + occ
         if step_hard:
             feas *= 1.0 / (1.0 + step_hard / PRODUCT_VIOLATION_SCALE)
+            hard_count += 1
         # 합산 순서는 기존 식 (이전 비용 + 전이 비용) + 점유 위반 그대로 — add 모드 결과를 비트 단위로 보존
-        return ((total + trans_total) + occ, hard_sum + step_hard, max(hard_max, step_hard), feas)
+        return ((total + trans_total) + occ, hard_sum + step_hard,
+                max(hard_max, step_hard), feas, hard_count)
 
     # 첫 화음 상태도 같은 형식으로 바꾼다 (첫 화음은 span 위반 조합을 이미 걸렀으므로 위반 0)
     dp[0] = {s: (path_key(acc), None, acc)
-             for s, (c, _) in dp[0].items() for acc in [(c, 0, 0, 1.0)]}
+             for s, (c, _) in dp[0].items() for acc in [(c, 0, 0, 1.0, 0)]}
 
     for c_idx in range(1, len(chord_sequence)):
         curr_chord, prev_chord = chord_sequence[c_idx], chord_sequence[c_idx-1]
@@ -1135,11 +1230,14 @@ def resolve_instant_conflicts(all_notes):
                     stats["released"] += 1
                 else:
                     # 3) 전부 동시 타건 → 단축으로 풀 수 없으므로 버린다
+                    # 최고음(선율선)은 마지막까지 남긴다. role 태그는 그 다음이다.
                     priority = {"INNER": 0, "BASS": 1, "MELODY": 2}
                     center = sum(n.pitch for n in held) / len(held)
-                    victim = min(held, key=lambda n: (priority.get(n.role, 0),
+                    victim = min(held, key=lambda n: (1 if n.is_top_voice else 0,
+                                                      priority.get(n.role, 0),
                                                       -abs(n.pitch - center)))
                     victim.dropped = True
+                    victim.drop_stage = "instant_conflict"
                     stats["dropped"] += 1
                     if len(stats["drop_examples"]) < 5:
                         stats["drop_examples"].append(
@@ -1217,11 +1315,19 @@ def calculate_wrist_x_mm(chord_group):
     return round(sum(xs) / len(xs), 2)
 
 # --- 4. Main Analysis ---
-def analyze_polyphonic(file_path, output_dir=None):
+def analyze_polyphonic(file_path, output_dir=None, drop_report=None):
+    """운지법 분석 전체 파이프라인.
+
+    `drop_report` 에 dict 를 넘기면 버려진 음표 객체를 단계별로 담아 준다
+    (`tools/measure_drops.py` 용). 운지 결정에는 영향이 없다.
+    """
     print(f"Analyzing with Polyphonic Voice Leading (V5): {file_path}...")
     split_report = {}
-    hand_chords = split_wide_chords_between_hands(
-        parse_midi_to_hand_chords(file_path), report=split_report)
+    hand_chords = parse_midi_to_hand_chords(file_path)
+    # 화음 병합·분리 전에 '그 순간의 최고음' 을 표시해 둔다. 폐기 우선순위가
+    # 낡은 role 태그 대신 이 값을 먼저 본다 (15번 문서 4.2.2).
+    mark_top_voice(hand_chords)
+    hand_chords = split_wide_chords_between_hands(hand_chords, report=split_report)
     if split_report.get("dropped"):
         print(f"  [경고] 양손 어디에도 배정할 수 없어 제외한 음표 "
               f"{split_report['dropped']}개 (편곡이 두 손 연주 범위를 넘음)")
@@ -1235,11 +1341,13 @@ def analyze_polyphonic(file_path, output_dir=None):
         [n for h in [0, 1] for chord in hand_chords[h] for n in chord], pedal_spans)
 
     trimmed_out = 0
+    trimmed_notes = []
     for h in [0, 1]:
         kept = []
         for chord in hand_chords[h]:
             t = _trim_chord(chord, h)
             trimmed_out += len(chord) - len(t)
+            trimmed_notes.extend(n for n in chord if n not in t)
             kept.append(t)
         hand_chords[h] = kept
         solve_fingering_chord_dp(hand_chords[h], h)
@@ -1259,6 +1367,12 @@ def analyze_polyphonic(file_path, output_dir=None):
           f" / 음표 제외 {rs['dropped']}개 / 미해결 {rs['unresolved']}시점")
     for ex in rs["drop_examples"]:
         print(f"    [제외] {ex}")
+
+    if drop_report is not None:
+        drop_report["hand_split"] = list(split_report.get("dropped_notes", []))
+        drop_report["chord_trim"] = trimmed_notes
+        drop_report["instant_conflict"] = [n for n in all_notes if n.dropped]
+        drop_report["kept"] = [n for n in all_notes if not n.dropped]
 
     final_notes = []
     for h in [0, 1]:
