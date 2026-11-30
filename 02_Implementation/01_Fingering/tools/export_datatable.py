@@ -19,8 +19,12 @@ UE5 DataTable CSV 임포트 규격
     DurationMs는 Sustain 페달로 늘어난 '소리'의 지속이고, 손가락은 그보다 먼저
     건반에서 떨어진다. IK의 누름/해제는 반드시 KeyHoldMs를 기준으로 할 것.
   · PedalDown : 타건 시점의 Sustain 페달 상태. True면 손가락을 떼도 소리가 유지됨.
-  · TargetXMm / TargetYMm / TargetZMm : 건반 3D 목표 좌표(mm).
-    **단위 주의**: 엔진 출력은 mm, UE5 기본 단위는 cm → UE5 측에서 ÷10 필요.
+
+건반 좌표 열은 내보내지 않는다 (2026-11-30 합의)
+  건반 좌표의 단일 출처는 02_IK 다. IK 가 `Pitch` 만 받아 직접 계산하므로
+  TargetXMm / TargetYMm / TargetZMm / WristXMm 은 읽는 쪽이 없었다.
+  근거: `01_Design/17_Keyboard_Interface_Request.md` 요청 C (C-1 채택).
+  좌표 값 자체는 결과 JSON 에 그대로 남는다.
 
 실행
   python tools/export_datatable.py results/deb_clai_polyphonic_result.json
@@ -92,13 +96,25 @@ OPTIONAL_COLUMNS = [
     ("key_hold_ms", "KeyHoldMs", "float"),
     # 타건 시점에 Sustain 페달이 눌려 있었는지. 손가락을 떼도 소리가 유지됨을 뜻한다.
     ("pedal_down",  "PedalDown", "bool"),
-    ("target_x_mm", "TargetXMm", "float"),
-    ("target_y_mm", "TargetYMm", "float"),
-    ("target_z_mm", "TargetZMm", "float"),
-    # 손목 가로 위치(mm). WristPosNormalized 와 같은 뜻을 mm 로 낸 것이다.
-    # IK 가 열 번호로 파싱하므로 기존 열 사이에 끼우지 않고 뒤에 붙인다.
-    ("wrist_x_mm",  "WristXMm",  "float"),
 ]
+
+# ── 제거된 열: TargetXMm · TargetYMm · TargetZMm · WristXMm ──────────
+# 2026-11-30, 모듈 간 합의로 **건반 좌표의 단일 출처를 02_IK 로 정했다**
+# (`01_Design/17_Keyboard_Interface_Request.md` 요청 C → C-1 채택).
+#
+# IK 의 `loadFingeringCsv()` 는 `Pitch` 만 받아 `getKeyLayout(pitch)` 로 건반
+# 위치를 직접 계산하고, 건반 메시도 같은 상수로 그린다. 위 네 열은 내보내도
+# 읽는 쪽이 없었다. 10주차에 mm 로 바꿔 내보낸 `WristXMm` 도 마찬가지였다.
+#
+# 좌표 자체는 결과 JSON(`target_x_mm` 등)에 그대로 남는다. 그쪽은
+# `01_Design/03_Interface_Design_Spec.md` 가 정의한 공용 계약이고,
+# 건반 치수의 단일 출처(`piano_keyboard.py`)를 검산하는 근거이기도 하다.
+# 여기서 뺀 것은 **CSV 열**뿐이다.
+#
+# 주의: IK 는 열을 이름이 아니라 **번호**로 파싱한다. 열을 다시 넣거나 순서를
+# 바꾸면 `loadFingeringCsv()` 의 인덱스(11=WristYawDeg, 12=WristRollDeg,
+# 13=KeyHoldMs)가 어긋난다. 위 네 열은 모두 13번 뒤에 있었으므로 제거해도
+# 기존 인덱스는 그대로다.
 
 #: 파생 열 헤더 (계산 결과를 그대로 문자열/정수로 기록)
 DERIVED_COLUMNS = [
@@ -358,7 +374,7 @@ def main(argv=None):
     print(f"{'열 수 (행 이름 열 포함)':28s} {stats['column_count']:>36d}")
     print(f"{'마지막 해제 프레임':28s} {stats['last_frame']:>36d}")
     opt = ", ".join(stats["optional_columns"]) or "(없음)"
-    print(f"{'선택 좌표 열':28s} {opt:>36s}")
+    print(f"{'선택 열':28s} {opt:>36s}")
     print(f"{'본 이름 종류':28s} {len(stats['bone_names']):>36d}")
     print("-" * 66)
     print("헤더: " + ",".join(stats["header"]))

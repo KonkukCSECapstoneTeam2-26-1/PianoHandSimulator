@@ -21,13 +21,12 @@
 //    · CSV 열 순서는 임포트에 영향을 주지 않는다(이름으로 매칭).
 //    · KeyHoldMs / PedalDown 열은 손가락 점유와 소리 지속을 분리한 값이다.
 //      건반 해제 타이밍은 KeyHoldMs 기준 (DurationMs 아님).
-//    · TargetXMm / TargetYMm / TargetZMm 열은 운지법 엔진이 좌표를 산출했을
-//      때만 CSV에 존재한다. 열이 없으면 해당 멤버는 기본값 0으로 남는다.
-//
-//  단위 주의 (★ 중요)
-//    Target*Mm 은 **밀리미터(mm)** 다. UE5의 기본 월드 단위는 **센티미터(cm)**
-//    이므로 그대로 FVector에 넣으면 10배 크기가 된다.
-//    반드시 GetTargetLocationCm() 처럼 0.1을 곱해 사용할 것.
+//    · 건반 3D 목표 좌표(TargetXMm/TargetYMm/TargetZMm)와 손목 가로 위치(WristXMm)
+//      열은 2026-11-30 합의로 **CSV 에서 제외되었다.** 건반 좌표의 단일 출처는
+//      02_IK 이고, IK 가 Pitch 만 받아 직접 계산한다.
+//      근거: 01_Design/17_Keyboard_Interface_Request.md 요청 C (C-1 채택).
+//      좌표 값 자체는 결과 JSON 에 남아 있으므로, UE5 에서 필요해지면
+//      그때 열을 되살리고 이 구조체에 멤버를 다시 넣는다.
 // ============================================================================
 
 #pragma once
@@ -36,7 +35,9 @@
 #include "Engine/DataTable.h"
 #include "PianoNoteRow.generated.h"
 
-/** mm → cm 변환 계수. 엔진(운지법) 출력은 mm, UE5 월드 단위는 cm. */
+/** mm → cm 변환 계수. 엔진(운지법) 출력은 mm, UE5 월드 단위는 cm.
+ *  좌표 열이 빠진 뒤로 이 구조체 안에서는 쓰이지 않는다. 결과 JSON 의
+ *  target_x_mm 등을 UE5 에서 직접 읽게 될 때를 위해 남겨 둔다. */
 #define PIANO_MM_TO_CM 0.1f
 
 /**
@@ -102,17 +103,11 @@ struct FPianoNoteRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Note")
 	bool IsBlack = false;
 
-	/** 손목 가로 위치 (0.0~1.0, 88키 전체 폭 기준 정규화).
-	 *  같은 뜻을 mm 로 낸 WristXMm 을 쓰는 편이 낫다. */
+	/** 손목 가로 위치 (0.0~1.0, 88키 전체 폭 기준 정규화). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
 	float WristPosNormalized = 0.f;
 
-	/** 손목 가로 위치 (mm). 원점은 A0(MIDI 21) 좌측 모서리.
-	 *  UE5 는 cm 이므로 소비 측에서 10 으로 나눈다. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
-	float WristXMm = 0.f;
-
-	/** 손목 좌우 회전각 (도, ±35.0 범위).
+	/** 손목 좌우 회전각 (도, ±25.0 범위. IK kWristYawLimitDeg 와 일치).
 	 *  + 는 새끼손가락 쪽, − 는 엄지 쪽. 좌우 손 공통 규약이다. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
 	float WristYawDeg = 0.f;
@@ -122,21 +117,6 @@ struct FPianoNoteRow : public FTableRowBase
 	 *  엄지와 소지가 둘 다 흑건이면 상쇄되어 0 이 된다. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
 	float WristRollDeg = 0.f;
-
-	// ---- 건반 3D 목표 좌표 (CSV에 열이 있을 때만 채워짐) --------------------
-	// ★ 단위는 mm. UE5는 cm 이므로 GetTargetLocationCm() 사용 권장.
-
-	/** 건반 목표 X (mm). 원점 = 88키 최좌단 A0(MIDI 21)의 좌측 모서리 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Target|mm")
-	float TargetXMm = 0.f;
-
-	/** 건반 목표 Y (mm). 백건 타건 접점 30.0 / 흑건 85.0 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Target|mm")
-	float TargetYMm = 0.f;
-
-	/** 건반 목표 Z (mm). (흑건 ? 12.5 : 0.0) - KeyDepth * 10.0 */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Target|mm")
-	float TargetZMm = 0.f;
 
 	// ---- 변환 도구가 계산한 파생 필드 --------------------------------------
 
@@ -153,12 +133,6 @@ struct FPianoNoteRow : public FTableRowBase
 	int32 ReleaseFrameIndex = 0;
 
 	// ---- 헬퍼 --------------------------------------------------------------
-
-	/** 건반 목표 좌표를 UE5 단위(cm)로 변환해 반환. */
-	FVector GetTargetLocationCm() const
-	{
-		return FVector(TargetXMm, TargetYMm, TargetZMm) * PIANO_MM_TO_CM;
-	}
 
 	/** 소리가 끝나는 시각 (ms). 오디오·리버브 동기용. 건반 해제는 GetReleaseMs(). */
 	float GetSoundEndMs() const

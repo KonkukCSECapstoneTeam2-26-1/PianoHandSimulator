@@ -7,6 +7,58 @@
 
 ---
 
+## 결정 (2026-11-30 회신)
+
+| # | 요청 | 결정 | 운지법 쪽 조치 |
+|---|---|---|---|
+| **A** | 백건 폭 통일 | **23.4286 mm** (`164.0/7`) | 변경 없음 — 이미 그 값 |
+| **B** | 흑건 치우침 | **제거** (환경 단순화) | 변경 없음 — 이미 치우침 0 |
+| **C** | 좌표 열 사용 | **C-1 — IK 자체 계산 유지** | CSV 에서 좌표 4열 제거 |
+
+### 02_IK 쪽에 남은 작업
+
+A·B 는 **운지법이 이미 그 값이므로 IK 쪽만 고치면 된다.**
+`02_Implementation/02_IK/src/Vulkan_IK_Tutorial.cpp` 에서 두 곳이다.
+
+| 항목 | 현재 | 바꿀 값 |
+|---|---|---|
+| A. 백건 폭 | `kIkUnitPerCm = kWhiteKeyWidth / 2.3f` (약 159행) | `/ 2.34286f` |
+| B. 흑건 치우침 | `blackKeyBias[12] = {0, -0.15, 0, 0.15, 0, 0, -0.15, 0, 0, 0, 0.15, 0}` (약 261행) | 전부 `0.0f` |
+
+둘 다 `getKeyLayout()` 과 `initPianoKeyboard()` 가 같은 상수를 쓰므로 건반 메시와
+타겟이 함께 움직인다. **손끝 정확도 수치가 기존 치수 기준으로 튜닝되어 있으니
+(`fea4c8a`: 평균 오차 1.00 → 0.63 cm) 변경 후 재측정이 필요하다.**
+
+B 를 적용하면 흑건이 좌우 백건 경계 정확히 가운데로 간다. 엄지로 흑건을 누를 때
+`kThumbPressShiftBlack` 보정도 함께 확인하는 편이 좋겠다.
+
+### 운지법 쪽 조치 완료 (C-1)
+
+- `tools/export_datatable.py` — `TargetXMm` · `TargetYMm` · `TargetZMm` · `WristXMm` 제거.
+  CSV 22열 → **18열**. IK 가 번호로 읽는 1·2·3·4·6·7·11·12·13 번은 **위치 그대로**다
+  (뺀 네 열이 모두 13번 뒤에 있었다). **IK 소스는 고칠 필요가 없다.**
+- `tools/FPianoNoteRow.h` — 해당 멤버 4개와 `GetTargetLocationCm()` 헬퍼 제거.
+- `tests/test_datatable_contract.py` 신규 — IK 가 읽는 열 번호를 계약으로 고정하고,
+  IK 의 C++ 에서 `cols[N]` 을 직접 파싱해 대조한다. 열을 다시 건드리면 여기서 걸린다.
+- `01_Design/14_Wrist_Handoff_Request.md` — 6.4(`WristXMm` 사용 검토) 종결 처리.
+  회전(yaw/roll) 인계는 그대로 유효하다.
+
+좌표 값 자체는 결과 JSON 에 `target_x_mm` 등으로 남아 있다. 필요해지면
+`OPTIONAL_COLUMNS` 에 되살리면 되고, **13번 열 뒤에 붙여야** 기존 인덱스가 안 깨진다.
+
+### IK 소스의 주석 한 줄이 낡았다
+
+`loadFingeringCsv()` 위의 열 순서 주석(약 355행)이 옛 22열 구성을 적고 있다.
+동작에는 영향이 없으나(인덱스 13까지만 쓰므로) 다음에 열을 볼 때 혼동할 수 있다.
+
+```
+// 열 순서: Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,
+//          WristPosNormalized,WristYawDeg,WristRollDeg,KeyHoldMs,PedalDown,BoneName,
+//          FrameIndex,ReleaseFrameIndex
+```
+
+---
+
 ## 0. 이 문서의 목적
 
 곽경민이 잰 손 에셋 실측(`039bf5e`)을 운지법 엔진에도 반영했다(`221a025`).

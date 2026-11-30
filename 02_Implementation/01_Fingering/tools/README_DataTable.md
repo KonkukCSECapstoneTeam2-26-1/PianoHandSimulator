@@ -53,14 +53,13 @@ python tools/export_datatable.py results/deb_clai_polyphonic_result.json \
 JSON 음표 수                 1491
 CSV 데이터 행 수             1491      ← JSON 음표 수와 같아야 함
 행 이름 고유 개수            1491      ← 행 수와 같아야 함 (RowName 중복 불가)
-열 수 (행 이름 열 포함)         19
+열 수 (행 이름 열 포함)         18
 마지막 해제 프레임            7430
-선택 좌표 열      TargetXMm, TargetYMm, TargetZMm
 판정: PASS
 ```
 
-`선택 좌표 열`이 `(없음)`으로 나오면 입력 JSON에 건반 3D 좌표가 아직 들어있지 않다는 뜻이며,
-`Target*Mm` 열 자체가 CSV에 생성되지 않는다 (§4 참고).
+`선택 열` 에는 입력 JSON 에 있을 때만 붙는 열(`KeyHoldMs` · `PedalDown`)이 나온다.
+건반 좌표 열은 2026-11-30 합의로 더 이상 내보내지 않는다 (§3.3).
 
 ---
 
@@ -136,22 +135,26 @@ for (const FPianoNoteRow* Row : Rows)
 | `Pressure` | float | 0.0~1.0 | 타건 강도. 손가락 가속도 곡선 / 복귀 속도에 사용 |
 | `KeyDepth` | float | 0.0~1.0 | 건반 누름 깊이 비율. ×`MAX_KEY_TRAVEL`(10 mm)이 실제 하강량 |
 | `IsBlack` | bool | `True` / `False` | 흑건 여부 |
-| `WristPosNormalized` | float | 0.0~1.0 | 손목 가로 위치 (88키 전체 폭 기준 정규화). `WristXMm` 을 쓰는 편이 낫다 |
-| `WristXMm` | float | mm | 손목 가로 위치. 원점은 A0(MIDI 21) 좌측 모서리. UE5(cm)는 ÷10 |
-| `WristYawDeg` | float | **도**, ±35 | 손목 좌우 회전 가이드값 |
+| `WristPosNormalized` | float | 0.0~1.0 | 손목 가로 위치 (88키 전체 폭 기준 정규화) |
+| `WristYawDeg` | float | **도**, ±25 | 손목 좌우 회전 가이드값 (IK `kWristYawLimitDeg` 와 일치) |
 | `WristRollDeg` | float | **도**, ±20 | 손목 기울기 가이드값 |
 
-### 3.3 건반 3D 목표 좌표 — **선택 열**
+### 3.3 건반 3D 목표 좌표 — **내보내지 않는다** (2026-11-30 합의)
 
-| 열 | 타입 | 단위 | 설명 |
-|----|------|------|------|
-| `TargetXMm` | float | **mm** | 좌우. 원점 = 88키 최좌단 A0(MIDI 21) 좌측 모서리 |
-| `TargetYMm` | float | **mm** | 앞뒤 타건 접점. 백건 30.0 / 흑건 85.0 |
-| `TargetZMm` | float | **mm** | 높이. `(IsBlack ? 12.5 : 0.0) - KeyDepth × 10.0` |
+`TargetXMm` · `TargetYMm` · `TargetZMm` · `WristXMm` 네 열은 CSV 에서 제외했다.
 
-입력 JSON에 해당 필드가 없으면 **이 세 열은 생성되지 않는다.** 그 경우
-`Pitch` + `KeyDepth`로 UE5 측에서 직접 계산해야 하며,
-변환 규칙은 `01_Design/09_Interface_Parameter_Decisions.md` 3~5장에 있다.
+건반 좌표의 **단일 출처는 02_IK** 로 정했다. IK 의 `loadFingeringCsv()` 는
+`Pitch` 만 받아 `getKeyLayout(pitch)` 로 건반 위치를 직접 계산하고, 건반 메시도
+같은 상수로 그린다. 네 열은 내보내도 읽는 쪽이 없었다.
+근거: `01_Design/17_Keyboard_Interface_Request.md` 요청 C (C-1 채택).
+
+좌표 값 자체는 **결과 JSON** 에 `target_x_mm` · `target_y_mm` · `target_z_mm` ·
+`wrist_x_mm` 으로 그대로 남는다. UE5 에서 좌표가 필요해지면 JSON 을 읽거나,
+`export_datatable.py` 의 `OPTIONAL_COLUMNS` 에 네 항목을 되살리면 된다.
+
+**열을 되살릴 때 주의**: IK 는 열을 이름이 아니라 **번호**로 읽는다.
+13번(`KeyHoldMs`) 뒤에 붙여야 기존 인덱스가 깨지지 않는다.
+`tests/test_datatable_contract.py` 가 이 계약을 검사한다.
 
 ### 3.4 변환 도구가 추가한 파생 열
 
@@ -166,22 +169,21 @@ for (const FPianoNoteRow* Row : Rows)
 ## 4. ★ 좌표 단위 주의 — mm vs cm
 
 > **운지법 엔진 출력은 밀리미터(mm), UE5 월드 기본 단위는 센티미터(cm)다.**
-> `TargetXMm / TargetYMm / TargetZMm` 를 그대로 `FVector`에 넣으면
-> **손이 피아노보다 10배 크게 움직인다.**
+> 좌표를 그대로 `FVector`에 넣으면 **손이 피아노보다 10배 크게 움직인다.**
+
+아래 내용은 좌표 열이 CSV 에 있던 시절의 규약이다. 현재 CSV 에는 좌표 열이
+없으므로(§3.3), **결과 JSON 의 `target_*_mm` 을 직접 읽을 때** 적용한다.
 
 변환 도구는 **단위를 임의로 바꾸지 않는다.** 엔진이 산출한 mm 값을 그대로
 기록하고, 열 이름에 `Mm` 접미사를 붙여 단위를 명시하는 방식을 택했다.
 (CSV 안에서 cm로 몰래 바꾸면, 설계 명세서의 mm 수치와 DataTable 값이 달라져
 추적이 어려워지기 때문이다.)
 
-따라서 **환산은 UE5 측에서 1회 수행**한다. `FPianoNoteRow.h`에 헬퍼를 포함해 두었다.
+따라서 **환산은 소비 측에서 1회 수행**한다.
+`FPianoNoteRow.h` 에 `PIANO_MM_TO_CM`(0.1f) 상수를 남겨 두었다.
 
 ```cpp
-// 권장: 헬퍼 사용
-const FVector TargetCm = Row->GetTargetLocationCm();      // (X,Y,Z) * 0.1
-
-// 직접 쓸 경우
-const FVector TargetCm = FVector(Row->TargetXMm, Row->TargetYMm, Row->TargetZMm) * 0.1f;
+const FVector TargetCm = FVector(TargetXMm, TargetYMm, TargetZMm) * PIANO_MM_TO_CM;
 ```
 
 참고로 **`KeyDepth`는 0~1 정규화값이므로 단위 문제가 없다.** 명세서 2.4절대로
