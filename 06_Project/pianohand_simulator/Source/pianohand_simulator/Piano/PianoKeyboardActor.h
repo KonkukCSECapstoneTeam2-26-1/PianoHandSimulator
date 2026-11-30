@@ -1,7 +1,8 @@
 // 88-key piano keyboard built from engine cubes, laid out exactly like the IK program's keyboard, with key press playback.
 //
-// Layout (cm), same rules as the IK program's getKeyLayout(): white key width 2.3 (kWhiteKeyWidth 0.45 = 2.3 cm),
-// C4 (MIDI 60) at lateral 0, a black key sits between its two white neighbours shifted by the IK's blackKeyBias.
+// Layout (cm), same rules as the IK program's getKeyLayout(): white key width WhiteKeyWidthCm (IK kWhiteKeyWidth 0.45),
+// C4 (MIDI 60) at lateral 0, a black key sits between its two white neighbours shifted by the IK's blackKeyBias
+// (times BlackKeyBiasScale). Keep both settings equal to the IK build that exported the animation.
 // Key tops are at the IK press heights (white -0.5, black -0.35 IK units), so IK fingertips meet the key surfaces.
 // Real key lengths: white 15 cm from the front edge (IK depth 0), black 9.5 cm, starting 5.5 cm behind the front edge;
 // the IK press points (white 0.8, black 1.3 IK units = 4.1 / 6.6 cm deep) fall on the keys.
@@ -38,6 +39,21 @@ public:
 	/** Put the keyboard in the IK frame under the hand. Off = the actor stays where you put it. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard")
 	bool bPlaceUnderHand = true;
+
+	/**
+	 * White key width (cm) = the IK program's real width for its 0.45-unit white key (kIkUnitPerCm = 0.45 / this).
+	 * Sets the key spacing AND the IK-unit -> cm scale of the press heights. Must match the IK build that made the
+	 * animation: 2.3 now; 2.34286 (164 / 7 / 10) once 01_Design/17 decision A is in the IK.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Layout", meta = (ClampMin = "1.5", ClampMax = "3.0"))
+	float WhiteKeyWidthCm = 2.3f;
+
+	/**
+	 * Scale of the IK's black-key offset (blackKeyBias, C#/F# toward the left, D#/A# toward the right).
+	 * 1 = current IK; 0 = every black key centred on its white-key boundary (01_Design/17 decision B).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Layout", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float BlackKeyBiasScale = 1.0f;
 
 	/** Fingering DataTable CSV, relative to the project directory (or absolute). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")

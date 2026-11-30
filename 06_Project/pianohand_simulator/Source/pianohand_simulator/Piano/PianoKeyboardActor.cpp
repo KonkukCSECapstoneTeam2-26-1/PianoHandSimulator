@@ -15,12 +15,21 @@ DEFINE_LOG_CATEGORY_STATIC(LogPianoKeyboard, Log, All);
 
 namespace PianoKeys
 {
-	// IK program constants (02_IK/src/Vulkan_IK_Tutorial.cpp), converted with 0.45 IK units = 2.3 cm
-	constexpr float CmPerIk = 2.3f / 0.45f;
-	constexpr float WhiteWidth = 2.3f;                  // kWhiteKeyWidth
-	constexpr float WhiteTop = -0.5f * CmPerIk;         // getKeyPosition() white pressY
-	constexpr float BlackTop = -0.35f * CmPerIk;        // getKeyPosition() black pressY
+	// IK program constants (02_IK/src/Vulkan_IK_Tutorial.cpp) in IK units; converted with the actor's WhiteKeyWidthCm
+	constexpr float IkWhiteWidth = 0.45f;               // kWhiteKeyWidth
+	constexpr float IkWhitePressY = -0.5f;              // getKeyPosition() white pressY
+	constexpr float IkBlackPressY = -0.35f;             // getKeyPosition() black pressY
 	constexpr float BlackWidthRatio = 0.5f;             // blackKeyWidthRatio
+
+	/** The two layout settings of the actor, and what follows from them. */
+	struct FLayout
+	{
+		float WhiteWidth = 2.3f;                         // cm
+		float BiasScale = 1.0f;
+		float CmPerIk() const { return WhiteWidth / IkWhiteWidth; }
+		float WhiteTop() const { return IkWhitePressY * CmPerIk(); }
+		float BlackTop() const { return IkBlackPressY * CmPerIk(); }
+	};
 
 	// real key proportions (cm)
 	constexpr float WhiteGap = 0.15f;
@@ -40,17 +49,17 @@ namespace PianoKeys
 	}
 
 	/** Lateral centre of a key (cm), getKeyLayout() of the IK program. */
-	float Lateral(int32 Pitch)
+	float Lateral(int32 Pitch, const FLayout& L)
 	{
 		static const float WhiteIndex[12] = { 0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6 };
 		static const float BlackBias[12] = { 0, -0.15f, 0, 0.15f, 0, 0, -0.15f, 0, 0, 0, 0.15f, 0 };
 		const int32 Semi = Pitch - 60;
 		const int32 Octave = FMath::FloorToInt(Semi / 12.0f);
 		const int32 N = Semi - Octave * 12;
-		float Z = (Octave * 7.0f + WhiteIndex[N]) * WhiteWidth;
+		float Z = (Octave * 7.0f + WhiteIndex[N]) * L.WhiteWidth;
 		if (IsBlack(Pitch))
 		{
-			Z += WhiteWidth * (0.5f + BlackBias[N]);
+			Z += L.WhiteWidth * (0.5f + BlackBias[N] * L.BiasScale);
 		}
 		return Z;
 	}
@@ -151,13 +160,19 @@ void APianoKeyboardActor::BuildKeys()
 	BlackMat = MakeMat(BlackKeyColor);
 	BodyMat = MakeMat(BodyColor);
 
+	FLayout Lay;
+	Lay.WhiteWidth = WhiteKeyWidthCm;
+	Lay.BiasScale = BlackKeyBiasScale;
+	const float WhiteWidth = Lay.WhiteWidth, WhiteTop = Lay.WhiteTop(), BlackTop = Lay.BlackTop();
+	auto Lat = [&Lay](int32 Pitch) { return Lateral(Pitch, Lay); };
+
 	// actor local: X = depth (from the white key front edge into the piano), Y = LateralSign * IK lateral, Z = height
 	const float S = LateralSign;
 	KeyInfo.SetNum(HighestPitch - LowestPitch + 1);
 	for (int32 P = LowestPitch; P <= HighestPitch; ++P)
 	{
 		FKeyInfo& K = KeyInfo[P - LowestPitch];
-		const float Y = S * Lateral(P);
+		const float Y = S * Lat(P);
 		const float BlackWidth = WhiteWidth * BlackWidthRatio;
 		if (!IsBlack(P))
 		{
@@ -167,14 +182,14 @@ void APianoKeyboardActor::BuildKeys()
 			const FVector FrontSize(BlackFront, W, WhiteThickness);
 			K.Comp = AddBox(*FString::Printf(TEXT("Key_%d"), P), FVector(BlackFront * 0.5f, Y, Zc), FrontSize, WhiteMat);
 
-			float Lo = Lateral(P) - W * 0.5f, Hi = Lateral(P) + W * 0.5f;   // in IK lateral (pitch grows with it)
+			float Lo = Lat(P) - W * 0.5f, Hi = Lat(P) + W * 0.5f;   // in IK lateral (pitch grows with it)
 			if (P - 1 >= LowestPitch && IsBlack(P - 1))
 			{
-				Lo = FMath::Max(Lo, Lateral(P - 1) + BlackWidth * 0.5f + WhiteGap * 0.5f);
+				Lo = FMath::Max(Lo, Lat(P - 1) + BlackWidth * 0.5f + WhiteGap * 0.5f);
 			}
 			if (P + 1 <= HighestPitch && IsBlack(P + 1))
 			{
-				Hi = FMath::Min(Hi, Lateral(P + 1) - BlackWidth * 0.5f - WhiteGap * 0.5f);
+				Hi = FMath::Min(Hi, Lat(P + 1) - BlackWidth * 0.5f - WhiteGap * 0.5f);
 			}
 			const FVector BackSize(WhiteLength - BlackFront, Hi - Lo, WhiteThickness);
 			const FVector Offset((BlackFront + WhiteLength) * 0.5f - BlackFront * 0.5f, S * (Lo + Hi) * 0.5f - Y, 0.0f);
@@ -198,8 +213,8 @@ void APianoKeyboardActor::BuildKeys()
 	}
 
 	// body: key bed under the keys, back rail with the fallboard, two cheek blocks, a thin key slip in front
-	const float Left = FMath::Min(S * Lateral(LowestPitch), S * Lateral(HighestPitch)) - WhiteWidth * 0.5f;
-	const float Right = FMath::Max(S * Lateral(LowestPitch), S * Lateral(HighestPitch)) + WhiteWidth * 0.5f;
+	const float Left = FMath::Min(S * Lat(LowestPitch), S * Lat(HighestPitch)) - WhiteWidth * 0.5f;
+	const float Right = FMath::Max(S * Lat(LowestPitch), S * Lat(HighestPitch)) + WhiteWidth * 0.5f;
 	const float Cheek = 4.0f, Span = Right - Left, MidY = (Left + Right) * 0.5f;
 	const float KeyBottom = WhiteTop - WhiteThickness;
 	const float BedThick = 4.0f, BackDepth = 9.0f, BackHeight = 7.0f;
@@ -218,7 +233,7 @@ void APianoKeyboardActor::BuildKeys()
 	}
 	AddBox(TEXT("KeySlip"), FVector(-1.0f, MidY, KeyBottom - 0.3f + 1.0f), FVector(1.6f, Span + 2.0f * Cheek, 2.6f), BodyMat);
 
-	UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] built 88 keys (A0..C8), span %.1f cm, lateral sign %+.0f"), Span, S);
+	UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] built 88 keys (A0..C8), white %.4f cm, black bias x%.2f, span %.1f cm, lateral sign %+.0f"), WhiteWidth, Lay.BiasScale, Span, S);
 }
 
 void APianoKeyboardActor::LoadNotes()
