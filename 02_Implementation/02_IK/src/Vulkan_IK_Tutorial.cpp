@@ -252,6 +252,27 @@ glm::vec3 getKeyPosition(int pitch) {
     return glm::vec3(pressX, pressY, layout.z);
 }
 
+// 두 선분 사이 최소 거리 (손가락 겹침 진단용)
+float segmentDistance(const glm::vec3& p1, const glm::vec3& q1, const glm::vec3& p2, const glm::vec3& q2) {
+    const glm::vec3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
+    const float a = glm::dot(d1, d1), e = glm::dot(d2, d2), f = glm::dot(d2, r);
+    float s = 0.0f, t = 0.0f;
+    if (a <= 1e-8f && e <= 1e-8f) return glm::length(r);
+    if (a <= 1e-8f) { t = std::clamp(f / e, 0.0f, 1.0f); }
+    else {
+        const float c = glm::dot(d1, r);
+        if (e <= 1e-8f) { s = std::clamp(-c / a, 0.0f, 1.0f); }
+        else {
+            const float b = glm::dot(d1, d2), denom = a * e - b * b;
+            s = denom > 1e-8f ? std::clamp((b * f - c * e) / denom, 0.0f, 1.0f) : 0.0f;
+            t = (b * s + f) / e;
+            if (t < 0.0f) { t = 0.0f; s = std::clamp(-c / a, 0.0f, 1.0f); }
+            else if (t > 1.0f) { t = 1.0f; s = std::clamp((b - c) / a, 0.0f, 1.0f); }
+        }
+    }
+    return glm::length((p1 + d1 * s) - (p2 + d2 * t));
+}
+
 // 손가락이 실제로 누르는 지점. 엄지는 뿌리(CMC)가 손목 쪽에 있어 짧으므로 건반 앞쪽(손목 쪽, 작은 X)을 누른다.
 // 당기는 양(IK 단위)은 건반 앞 끝(흰 0.5 / 검은 0.9)에서 0.1 여유를 둔 최대값: 흰 0.8 -> 0.6, 검은 1.3 -> 1.0.
 const float kThumbPressShiftWhite = 0.2f, kThumbPressShiftBlack = 0.3f;
@@ -511,6 +532,9 @@ private:
 
     // 손가락별 IK 풀이 횟수와 40회 안에 수렴하지 못한 횟수 (내보내기 통계용)
     long ikSolveCount[10] = {}, ikFailCount[10] = {};
+    // 진단용: 직전 프레임의 손가락별 최종 목표(desired)와 IK가 실제로 추적한 보간 목표(smoothed)
+    glm::vec3 diagDesired[10] = {}, diagSmoothed[10] = {};
+    bool diagPressing[10] = {};
 
     VkBuffer vertexBuffer;
     VkDeviceMemory vertexBufferMemory;
@@ -1598,20 +1622,19 @@ private:
         //ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
         ubo.model = glm::mat4(1.0f);
         //ubo.view = glm::lookAt(glm::vec3(0.0f, 0.0f, -4.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-        // 카메라를 두 손목의 중간 Z로 따라가게 함. 손목 자체가 이미 보간되어 움직이지만,
-        // 한 손만 크게 도약할 때 화면이 덜 흔들리도록 한 번 더 부드럽게 보간
+        // 카메라를 오른손(wristPos[1]) 뒤쪽 위에 고정하고 오른손 Z(좌우)를 따라감. 손목 자체가 이미 보간되어
+        // 움직이지만 도약할 때 화면이 덜 흔들리도록 한 번 더 부드럽게 보간
         static float lastCamTime = time;
-        static float cameraZ = wristCenterZ;
+        static float cameraZ = wristPos[1].z;
         float camDt = glm::clamp(time - lastCamTime, 0.0f, 0.1f);
         lastCamTime = time;
         const float cameraFollowRate = 3.0f;
-        cameraZ = glm::mix(cameraZ, wristCenterZ, 1.0f - std::exp(-cameraFollowRate * camDt));
+        cameraZ = glm::mix(cameraZ, wristPos[1].z, 1.0f - std::exp(-cameraFollowRate * camDt));
 
-        ubo.view = glm::lookAt(
-            glm::vec3(-3.5f, 3.0f, cameraZ),  // 카메라 위치 (Eye): X축 뒤쪽, Y축 위쪽
-            glm::vec3(1.0f, 0.0f, cameraZ),   // 바라보는 곳 (Center): 손가락들이 뻗어있는 중심
-            glm::vec3(0.0f, 1.0f, 0.0f)       // 위쪽 방향 (Up)
-        );
+        // 오른손 손목 뒤(X-)·위(Y+)에서 손가락이 건반에 닿는 지점(X 약 0.9, 건반 높이)을 내려다봄
+        const glm::vec3 camTarget(0.9f, -0.4f, cameraZ);
+        const glm::vec3 eye(-3.0f, 3.0f, cameraZ);
+        ubo.view = glm::lookAt(eye, camTarget, glm::vec3(0.0f, 1.0f, 0.0f));
         //float camRadius = 3.5f;
         //float camX = 1.0f + sin(time * 0.5f) * camRadius;
         //float camZ = cos(time * 0.5f) * camRadius;
@@ -1620,7 +1643,7 @@ private:
         //    glm::vec3(1.0f, 0.0f, 0.0f),   // 바라보는 곳
         //    glm::vec3(0.0f, 1.0f, 0.0f)    // 위쪽 방향
         //);
-        ubo.proj = glm::perspective(glm::radians(45.0f), swapChainExtent.width / (float)swapChainExtent.height, 0.1f, 10.0f);
+        ubo.proj = glm::perspective(glm::radians(45.0f), swapChainExtent.width / (float)swapChainExtent.height, 0.1f, 20.0f); // 공전 중 건반 끝이 잘리지 않게 far 확대
         ubo.proj[1][1] *= -1;
 
         memcpy(uniformBuffersMapped[currentImage], &ubo, sizeof(ubo));
@@ -1759,7 +1782,7 @@ private:
         // 2. 위치 목표. 손목이 누르는 건반 쪽으로 미리 다가가야 손가락이 거의 다 펴지지 않고 자연스럽게 굽혀짐
         // (손가락 뿌리에서 wristReachMargin 만큼 앞에 건반이 오게 함). 검은 건반은 더 안쪽(X+)이라 그 깊이 차이의
         // kWristDepthGain 만큼 손목이 따라 들어가고, 나머지는 손가락이 뻗어서 처리한다.
-        const float wristReachMargin = 0.8f;
+        const float wristReachMargin = 1.2f;   // 갈고리 손 완화: 뿌리→타건 거리를 손가락 길이의 약 85%로 (기존 0.8f)
         const float whiteKeyPressX = 0.8f;
         glm::vec2 wristXZSum[2] = { glm::vec2(0.0f), glm::vec2(0.0f) };
         for (const auto& note : activeNotes) {
@@ -1795,7 +1818,7 @@ private:
         const float wristLiftRate = 9.75f;
         const float wristMoveAlpha = 1.0f - std::exp(-wristMoveRate * dt);
         const float wristLiftAlpha = 1.0f - std::exp(-wristLiftRate * dt);
-        const float baseWristY = 0.1f;     // 건반 위로 손목이 과하게 뜨지 않도록 낮춤 (기존 0.3f)
+        const float baseWristY = 0.35f;    // 갈고리 손 완화를 위해 다시 높임 (기존 0.1f, 그 전 0.3f)
         const float arcMultiplier = 0.2f;  // 이동 중 손목이 들리는 높이 가중치
         for (int h = 0; h < 2; h++) {
             glm::vec3& cur = wristPos[h];
@@ -1887,11 +1910,72 @@ private:
         // (deb_clai 대기 프레임 56% 전부, UE 에서 엄지 끝이 잘록해 보인 원인). 흰 건반 타건 지점(뿌리 기준 약 1.48, -0.4)
         // 바로 위에 대기시켜 누를 때와 비슷한 자세(-12/34/28도)로 쉬게 한다.
         const glm::vec3 thumbRestOffset(1.5f, -0.35f, 0.0f);
+        (void)restOffset; (void)thumbRestOffset; // 아래 계산으로 대체 (이전 고정 오프셋, 기록용)
+        // [대기 목표 재설계] 위 고정 오프셋은 손가락 길이와 무관해서 중지·약지는 관절 한계 안에서 닿을 수 없는
+        // 자리였음(뿌리에서 4.9 cm = 길이의 54~57%, 쉬는 프레임 95% 이상이 1 cm 넘게 빗나감).
+        // - 높이: 손끝 아래 건반 윗면에서 kRestLift 만큼만 띄움 (타건 높이 바로 위)
+        // - 앞뒤: 그 높이에서 "편한 곡선 자세"(PIP/DIP 는 이완 각도로 고정, MCP 만 돌림)로 닿는 거리
+        // - 좌우: 자기 손가락 줄 (손 좌표계, 손목 회전을 따라 돎)
+        const float kRestLift = 0.5f * kIkUnitPerCm;          // 건반 위 0.5 cm
+        const float kWhiteTopY = -0.5f, kBlackTopY = -0.35f;  // initPianoKeyboard 와 동일
+        const float kBlackKeyStartX = 0.9f;                   // 검은 건반이 시작되는 깊이(손목 쪽 끝)
+        // [이웃 깊이 따라가기] 쉬는 손가락이 혼자 앞쪽(편한 깊이)에 있고 이웃이 검은 건반처럼 깊이 누르면,
+        // 누르는 손가락이 쉬는 손가락 위/아래를 가로질러 겹치고 꼬여 보였다. 쉬는 손가락(검지~소지)의 앞뒤 거리를
+        // 누르는 이웃 손끝의 앞뒤 거리 쪽으로 끌어당겨 손가락들이 나란히 놓이게 한다. 가까운 이웃일수록 강하게 따른다.
+        const float kRestFollowNeighbor[4] = { 0.0f, 1.0f, 0.4f, 0.15f }; // 손가락 간격 0/1/2/3 의 가중치
+        const float kRestFollowMax = 0.8f;                               // 최대 따라가는 비율
+        bool pressingNow[10] = {};
+        float pressFwd[10] = {};      // 누르는 손가락: 손 좌표계에서 자기 뿌리 기준 앞쪽 거리
+        for (const auto& note : activeNotes) {
+            if (note.finger < 1 || note.finger > 5) continue;
+            const int i = note.hand * 5 + (note.finger - 1);
+            const glm::vec3 local = glm::transpose(glm::mat3(wristRot[note.hand])) * (getFingerPressPosition(note.pitch, note.finger) - wristPos[note.hand]);
+            pressingNow[i] = true;
+            pressFwd[i] = local.x - hand[i].rootOffset.x;
+        }
         for (int i = 0; i < 10; i++) {
             const int h = (i < 5) ? 0 : 1;
-            const bool isThumb = (i % 5 == 0);
-            // 대기 자세도 손 좌표계에서 정하므로 손목 회전을 따라 돈다
-            desiredTargets[i] = wristPos[h] + wristRot[h] * (hand[i].rootOffset + (isThumb ? thumbRestOffset : restOffset));
+            const int f = i % 5;
+            // 이완 자세 모양: 일반 손가락 PIP 45 / DIP 20도, 엄지 MCP 34 / IP 28도 (기존 엄지 대기 자세와 같은 굽힘)
+            const float a1 = glm::radians(f == 0 ? 34.0f : 45.0f);
+            const float a2 = glm::radians(f == 0 ? 28.0f : 20.0f);
+            const float* L = kSegmentCm[f];
+            const float sx = L[0] + L[1] * std::cos(a1) + L[2] * std::cos(a1 + a2);
+            const float sy = L[1] * std::sin(a1) + L[2] * std::sin(a1 + a2);
+            const float reach = std::sqrt(sx * sx + sy * sy) * kIkUnitPerCm; // 뿌리 -> 손끝 거리 (이 모양일 때)
+
+            const glm::vec3 rootW = wristPos[h] + wristRot[h] * hand[i].rootOffset;
+            const float fingerLen = (L[0] + L[1] + L[2]) * kIkUnitPerCm;
+            // 누르는 이웃(엄지 제외)의 앞뒤 거리 가중 평균
+            float wSum = 0.0f, fwdSum = 0.0f;
+            if (f != 0) {
+                for (int g = 1; g < 5; g++) {
+                    const int j = h * 5 + g;
+                    if (g == f || !pressingNow[j]) continue;
+                    const float w = kRestFollowNeighbor[std::abs(g - f)];
+                    wSum += w; fwdSum += w * pressFwd[j];
+                }
+            }
+            auto restTipAt = [&](float keyTopY) {
+                const float drop = std::clamp(rootW.y - (keyTopY + kRestLift), 0.0f, 0.95f * reach);
+                float fwd = std::sqrt(reach * reach - drop * drop);   // MCP 만 돌려 이 높이에 맞춘 앞쪽 거리
+                if (wSum > 0.0f) {
+                    const float alpha = kRestFollowMax * std::min(wSum, 1.0f);
+                    fwd = glm::mix(fwd, fwdSum / wSum, alpha);
+                    // 관절 한계 안에서 편하게 닿는 범위(뿌리 -> 손끝 거리가 손가락 길이의 65~95%)로 제한
+                    const float dMin = 0.65f * fingerLen, dMax = 0.95f * fingerLen;
+                    const float fMin = std::sqrt(std::max(0.0f, dMin * dMin - drop * drop));
+                    const float fMax = std::sqrt(std::max(0.0f, dMax * dMax - drop * drop));
+                    fwd = std::clamp(fwd, fMin, fMax);
+                }
+                glm::vec3 tip = wristPos[h] + wristRot[h] * (hand[i].rootOffset + glm::vec3(fwd, 0.0f, 0.0f));
+                tip.y = keyTopY + kRestLift;
+                return tip;
+            };
+            glm::vec3 tip = restTipAt(kWhiteTopY);
+            // 손끝이 검은 건반 깊이까지 들어가면 검은 건반 윗면 기준으로 다시 잡아 건반 속으로 파고들지 않게 함
+            if (tip.x > kBlackKeyStartX) tip = restTipAt(kBlackTopY);
+            desiredTargets[i] = tip;
         }
 
         // 2. 활성화된 Note 위치로 덮어쓰기
@@ -1899,6 +1983,38 @@ private:
             if (note.finger >= 1 && note.finger <= 5) {
                 int fingerIdx = (note.hand * 5) + (note.finger - 1);
                 desiredTargets[fingerIdx] = getFingerPressPosition(note.pitch, note.finger);
+            }
+        }
+
+        // 2-1. [좌우 비켜나기] 누르는 손가락이 옆 건반을 치려고 쉬는 이웃의 줄로 꺾여 들어오면 손끝이 서로 엇갈렸다
+        // (한쪽만 누르는 이웃 쌍 프레임의 20~36%에서 손끝 좌우 순서 뒤집힘). 손 좌표계에서 검지~소지의 손끝 좌우 위치가
+        // 원래 순서를 지키고 최소 kRestTipGap 만큼 떨어지도록 쉬는 손가락만 밀어낸다. 누르는 손가락 쪽에서 바깥으로 전파한다.
+        const float kRestTipGap = 1.4f * kIkUnitPerCm;      // 손끝 최소 좌우 간격 (뿌리 간격 1.53 cm 보다 약간 좁게)
+        const float kRestMaxSideDeg = 35.0f;                // 쉬는 손가락이 옆으로 비켜날 수 있는 최대 각도
+        for (int h = 0; h < 2; h++) {
+            const glm::mat3 R(wristRot[h]);
+            const glm::mat3 Rt = glm::transpose(R);
+            glm::vec3 local[5];
+            for (int g = 1; g < 5; g++) local[g] = Rt * (desiredTargets[h * 5 + g] - wristPos[h]);
+            const float s = (hand[h * 5 + 2].rootOffset.z > hand[h * 5 + 1].rootOffset.z) ? 1.0f : -1.0f; // 검지 -> 소지 방향
+            auto pushed = [&](int g) { return !pressingNow[h * 5 + g]; };
+            // 검지 -> 소지 방향: 앞 손가락보다 최소 간격만큼 바깥에
+            for (int g = 2; g < 5; g++)
+                if (pushed(g)) local[g].z = s * std::max(s * local[g].z, s * local[g - 1].z + kRestTipGap);
+            // 소지 -> 검지 방향
+            for (int g = 3; g >= 1; g--)
+                if (pushed(g)) local[g].z = s * std::min(s * local[g].z, s * local[g + 1].z - kRestTipGap);
+            for (int g = 1; g < 5; g++) {
+                const int i = h * 5 + g;
+                if (!pushed(g)) continue;
+                // 비켜나는 양을 자기 줄 기준 최대 각도로 제한 (손가락이 과하게 벌어지지 않게)
+                const float lane = hand[i].rootOffset.z;
+                const float fwd = std::max(0.1f, local[g].x - hand[i].rootOffset.x);
+                const float maxShift = fwd * std::tan(glm::radians(kRestMaxSideDeg));
+                local[g].z = lane + std::clamp(local[g].z - lane, -maxShift, maxShift);
+                const float worldY = desiredTargets[i].y;      // 높이는 그대로 유지
+                desiredTargets[i] = wristPos[h] + R * local[g];
+                desiredTargets[i].y = worldY;
             }
         }
 
@@ -1922,6 +2038,9 @@ private:
 
             smoothedTargets[i] = nextPos;
         }
+        for (int i = 0; i < 10; i++) { diagDesired[i] = desiredTargets[i]; diagSmoothed[i] = smoothedTargets[i]; diagPressing[i] = false; }
+        for (const auto& note : activeNotes)
+            if (note.finger >= 1 && note.finger <= 5) diagPressing[note.hand * 5 + note.finger - 1] = true;
 
         // 3. 자코비안 IK 알고리즘 적용
         for (int fingerIdx = 0; fingerIdx < 10; fingerIdx++) {
@@ -2139,6 +2258,11 @@ private:
         long pressCount[5] = {}, missCount[5] = {};                    // 오른손 손가락별 손끝 정확도 (누른 프레임 기준)
         double errSumCm[5] = {};
         double errMaxCm = 0.0;
+        long restCount[5] = {}, restMissS[5] = {}, restMissD[5] = {};
+        long ovPairFrames[3] = {}, ovFlip[3] = {}, ovClose[3] = {}, ovAny[3] = {};
+        long kcCount[5][2] = {}, kcHit[5][2] = {}, kcHitHalf[5][2] = {}; double kcErr[5][2] = {};
+        double restErrS[5] = {}, restErrD[5] = {};
+        std::vector<float> restErrSamples[5];
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
         for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
         float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
@@ -2156,6 +2280,39 @@ private:
             }
             const float timeMs = frame * 1000.0f / fps;
 
+            // 겹침 진단: 이웃(검지~소지) 중 한쪽만 누르는 프레임에서 (a) 손끝 좌우 순서 뒤집힘, (b) 뼈대 최소 거리 < 1.0 cm
+            for (int f = 1; f < 4; ++f) {
+                const int a = 5 + f, b = 5 + f + 1;
+                if (diagPressing[a] == diagPressing[b]) continue;
+                ++ovPairFrames[f - 1];
+                const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
+                const float za = (Rt * (hand[a].joints[3].pos - wristPos[1])).z;
+                const float zb = (Rt * (hand[b].joints[3].pos - wristPos[1])).z;
+                const bool flipped = (za - zb) * (hand[a].rootOffset.z - hand[b].rootOffset.z) < 0.0f;
+                float dmin = 1e9f;
+                for (int i = 0; i < 3; ++i)
+                    for (int j = 0; j < 3; ++j)
+                        dmin = std::min(dmin, segmentDistance(hand[a].joints[i].pos, hand[a].joints[i + 1].pos,
+                                                              hand[b].joints[j].pos, hand[b].joints[j + 1].pos));
+                const float dminCm = dmin * cmPerUnit;
+                if (flipped) ++ovFlip[f - 1];
+                if (dminCm < 1.0f) ++ovClose[f - 1];
+                if (flipped || dminCm < 1.0f) ++ovAny[f - 1];
+            }
+
+            // 쉬는 손가락 진단: 손끝과 (a) IK가 이번 프레임에 쫓은 보간 목표, (b) 최종 대기 목표 사이 거리
+            for (int f = 0; f < 5; ++f) {
+                const int i = 5 + f;
+                if (diagPressing[i]) continue;
+                const glm::vec3 tip = hand[i].joints[3].pos;
+                const float eS = glm::distance(tip, diagSmoothed[i]) * cmPerUnit;
+                const float eD = glm::distance(tip, diagDesired[i]) * cmPerUnit;
+                ++restCount[f]; restErrS[f] += eS; restErrD[f] += eD;
+                if (eS >= 1.0f) ++restMissS[f];
+                if (eD >= 1.0f) ++restMissD[f];
+                restErrSamples[f].push_back(eS);
+            }
+
             // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
             for (const auto& note : getActiveNotesForCurrentTime(frame / fps)) {
                 if (note.hand != 1 || note.finger < 1 || note.finger > 5) continue;
@@ -2167,6 +2324,12 @@ private:
                 errSumCm[f] += errCm;
                 errMaxCm = std::max(errMaxCm, (double)errCm);
                 if (f == 0 && getKeyLayout(note.pitch).isBlack) { ++thumbBlackCount; thumbBlackErrSumCm += errCm; }
+                {   // 손가락 x 건반 색 별 도달률 (0 = 흰, 1 = 검은)
+                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
+                    ++kcCount[f][c]; kcErr[f][c] += errCm;
+                    if (errCm < 1.0f) ++kcHit[f][c];
+                    if (errCm < 0.5f) ++kcHitHalf[f][c];
+                }
             }
 
             for (int f = 0; f < 5; ++f) {
@@ -2210,6 +2373,37 @@ private:
             std::cout << std::fixed << "[Export] " << fingerNames[f] << ": tip error >= 1 cm "
                       << std::setprecision(1) << 100.0 * missCount[f] / pressCount[f] << "% , mean "
                       << std::setprecision(2) << errSumCm[f] / pressCount[f] << " cm (" << pressCount[f] << " pressed frames)" << std::endl;
+        }
+        for (int f = 0; f < 5; ++f) {
+            if (restCount[f] == 0) continue;
+            auto& v = restErrSamples[f];
+            std::sort(v.begin(), v.end());
+            std::cout << std::fixed << std::setprecision(2) << "[Export] REST " << fingerNames[f]
+                      << ": vs IK target mean " << restErrS[f] / restCount[f] << " cm, median " << v[v.size() / 2]
+                      << " cm, p90 " << v[v.size() * 9 / 10] << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissS[f] / restCount[f]
+                      << "% | vs final rest target mean " << std::setprecision(2) << restErrD[f] / restCount[f]
+                      << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)" << std::endl;
+        }
+        for (int f = 0; f < 5; ++f)
+            for (int c = 0; c < 2; ++c) {
+                if (kcCount[f][c] == 0) continue;
+                std::cout << std::fixed << "[Export] KEY " << fingerNames[f] << (c ? " black" : " white")
+                          << ": <1cm " << std::setprecision(1) << 100.0 * kcHit[f][c] / kcCount[f][c]
+                          << "%, <0.5cm " << 100.0 * kcHitHalf[f][c] / kcCount[f][c]
+                          << "%, mean " << std::setprecision(2) << kcErr[f][c] / kcCount[f][c]
+                          << " cm (" << kcCount[f][c] << " frames)" << std::endl;
+            }
+        {
+            const char* pairNames[3] = { "index-middle", "middle-ring", "ring-pinky" };
+            long pf = 0, pa = 0;
+            for (int k = 0; k < 3; ++k) {
+                pf += ovPairFrames[k]; pa += ovAny[k];
+                std::cout << std::fixed << std::setprecision(1) << "[Export] OVERLAP " << pairNames[k]
+                          << " (one pressing): tips flipped " << 100.0 * ovFlip[k] / std::max(1L, ovPairFrames[k])
+                          << "%, bones < 1.0 cm " << 100.0 * ovClose[k] / std::max(1L, ovPairFrames[k])
+                          << "%, either " << 100.0 * ovAny[k] / std::max(1L, ovPairFrames[k]) << "% (" << ovPairFrames[k] << " frames)" << std::endl;
+            }
+            std::cout << "[Export] OVERLAP total: " << std::setprecision(1) << 100.0 * pa / std::max(1L, pf) << "% of " << pf << " one-pressing neighbour frames" << std::endl;
         }
         long solves = 0, fails = 0;
         for (int f = 5; f < 10; ++f) { solves += ikSolveCount[f]; fails += ikFailCount[f]; }
