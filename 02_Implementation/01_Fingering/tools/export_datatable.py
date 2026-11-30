@@ -123,6 +123,21 @@ DERIVED_COLUMNS = [
     ("ReleaseFrameIndex", "int"),
 ]
 
+#: 파생 열보다 **뒤**에 붙는 꼬리 열. 02_IK 가 열을 번호로 읽기 때문에,
+#: 기존 번호를 밀지 않으려면 맨 끝에 붙여야 한다.
+#:
+#: `WristXMm` 은 2026-11-30 에 C-1 결정으로 뺐다가, IK 가 비교 실험을 위해
+#: 다시 요청해 되살렸다. IK 의 `loadFingeringCsv()` 가 `cols[18]` 에서 읽고
+#: (`PH_WRIST_X_FINGERING=1` 일 때만 사용), 없으면 NaN 으로 두고 자체 계산한다.
+#: 즉 **IK 기본 동작은 그대로이고, 켜야만 쓰인다.**
+#:
+#: 값은 `solve_wrist_pose` 가 손가락 배치에서 역산한 손목 가로 위치다
+#: (01_Design/18_Wrist_Pose_Solver.md). 손목을 건반 X 평균으로 내던 예전 값과
+#: 다르다 — 손끝 잔차 21.4 → 10.1 mm.
+TRAILING_COLUMNS = [
+    ("wrist_x_mm", "WristXMm", "float"),
+]
+
 #: 행 이름 열 헤더. UE5는 CSV 첫 열을 RowName으로 해석하며 헤더명 자체는 자유다.
 ROW_NAME_HEADER = "Name"
 
@@ -250,6 +265,7 @@ def build_header(optional_columns):
     header += [csv_name for _, csv_name, _ in CORE_COLUMNS]
     header += [csv_name for _, csv_name, _ in optional_columns]
     header += [csv_name for csv_name, _ in DERIVED_COLUMNS]
+    header += [csv_name for _, csv_name, _ in TRAILING_COLUMNS]
     return header
 
 
@@ -271,6 +287,9 @@ def build_row(index, note, optional_columns, fps):
     hold_ms = note.get("key_hold_ms", note["duration_ms"])
     press_frame, release_frame = compute_frames(note["start_ms"], hold_ms, fps)
     row += [bone_name, str(press_frame), str(release_frame)]
+
+    for json_key, _, kind in TRAILING_COLUMNS:
+        row.append(format_value(note.get(json_key), kind))
 
     return row
 
@@ -316,7 +335,9 @@ def export(input_path, output_path, fps, use_bom=True):
         "column_count": len(header),
         "optional_columns": [csv_name for _, csv_name, _ in optional_columns],
         "bone_names": bone_names,
-        "last_frame": max((int(row[-1]) for row in rows), default=0),
+        # 맨 끝 열을 쓰면 안 된다. 꼬리 열(TRAILING_COLUMNS)이 뒤에 붙을 수 있다.
+        "last_frame": max((int(row[header.index("ReleaseFrameIndex")])
+                           for row in rows), default=0),
         "encoding": encoding,
     }
 

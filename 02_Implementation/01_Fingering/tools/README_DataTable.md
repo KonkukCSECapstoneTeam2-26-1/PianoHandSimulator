@@ -141,7 +141,11 @@ for (const FPianoNoteRow* Row : Rows)
 
 ### 3.3 건반 3D 목표 좌표 — **내보내지 않는다** (2026-11-30 합의)
 
-`TargetXMm` · `TargetYMm` · `TargetZMm` · `WristXMm` 네 열은 CSV 에서 제외했다.
+> **[정정]** 같은 날 늦게 `WristXMm` 만 **되살렸다.** IK 가 손목 좌우 위치를
+> 운지법 값으로 바꿔 보는 비교 실험을 요청했기 때문이다(§3.3.1).
+> `Target*Mm` 세 열은 그대로 내보내지 않는다.
+
+`TargetXMm` · `TargetYMm` · `TargetZMm` 세 열은 CSV 에서 제외했다.
 
 건반 좌표의 **단일 출처는 02_IK** 로 정했다. IK 의 `loadFingeringCsv()` 는
 `Pitch` 만 받아 `getKeyLayout(pitch)` 로 건반 위치를 직접 계산하고, 건반 메시도
@@ -153,8 +157,22 @@ for (const FPianoNoteRow* Row : Rows)
 `export_datatable.py` 의 `OPTIONAL_COLUMNS` 에 네 항목을 되살리면 된다.
 
 **열을 되살릴 때 주의**: IK 는 열을 이름이 아니라 **번호**로 읽는다.
-13번(`KeyHoldMs`) 뒤에 붙여야 기존 인덱스가 깨지지 않는다.
-`tests/test_datatable_contract.py` 가 이 계약을 검사한다.
+기존 번호를 밀지 않으려면 **맨 끝**에 붙여야 한다
+(`export_datatable.TRAILING_COLUMNS`). `tests/test_datatable_contract.py`
+가 이 계약을 검사한다.
+
+### 3.3.1 `WristXMm` — 되살린 꼬리 열 (18번)
+
+| 열 | 타입 | 단위 | 설명 |
+|----|------|------|------|
+| `WristXMm` | float | mm | 손목 가로 위치. 원점 A0(MIDI 21) 좌측 모서리. UE5(cm)는 ÷10 |
+
+값은 `solve_wrist_pose` 가 **손가락 배치에서 역산**한 손목 위치다
+(`01_Design/18_Wrist_Pose_Solver.md`). 건반 X 평균을 쓰던 예전 값과 다르며,
+손끝이 자기 건반에서 벗어나는 거리가 21.4 → 10.1 mm 로 줄었다.
+
+IK 는 `cols[18]` 에서 읽되 **`PH_WRIST_X_FINGERING=1` 일 때만 사용**한다.
+열이 없으면 NaN 으로 두고 자체 계산하므로, 기본 동작은 이 열과 무관하다.
 
 ### 3.4 변환 도구가 추가한 파생 열
 

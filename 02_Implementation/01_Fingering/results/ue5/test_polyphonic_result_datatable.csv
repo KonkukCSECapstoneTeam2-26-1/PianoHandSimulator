@@ -1,5 +1,5 @@
-﻿Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,WristPosNormalized,WristYawDeg,WristRollDeg,KeyHoldMs,PedalDown,BoneName,FrameIndex,ReleaseFrameIndex
-Note_00001,60,0,500,Right,INNER,1,0.504,0.504,False,0.49,9.5,0,500,False,thumb_03_r,0,15
-Note_00002,64,0,500,Right,INNER,2,0.504,0.504,False,0.49,9.5,0,500,False,index_03_r,0,15
-Note_00003,67,0,500,Right,MELODY,3,0.504,0.504,False,0.49,9.5,0,500,False,middle_03_r,0,15
-Note_00004,74,625,500,Right,MELODY,4,0.504,0.504,False,0.609,0,0,500,False,ring_03_r,19,34
+﻿Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,WristPosNormalized,WristYawDeg,WristRollDeg,KeyHoldMs,PedalDown,BoneName,FrameIndex,ReleaseFrameIndex,WristXMm
+Note_00001,60,0,500,Right,INNER,1,0.504,0.504,False,0.49,9.5,0,500,False,thumb_03_r,0,15,588.75
+Note_00002,64,0,500,Right,INNER,2,0.504,0.504,False,0.49,9.5,0,500,False,index_03_r,0,15,588.75
+Note_00003,67,0,500,Right,MELODY,3,0.504,0.504,False,0.49,9.5,0,500,False,middle_03_r,0,15,588.75
+Note_00004,74,625,500,Right,MELODY,4,0.504,0.504,False,0.609,0,0,500,False,ring_03_r,19,34,696.2

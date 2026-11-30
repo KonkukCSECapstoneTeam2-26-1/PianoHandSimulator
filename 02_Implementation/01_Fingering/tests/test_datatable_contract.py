@@ -51,6 +51,11 @@ IK_COLUMN_CONTRACT = {
     11: "WristYawDeg",
     12: "WristRollDeg",
     13: "KeyHoldMs",
+    # 18번은 조건부다. IK 는 `PH_WRIST_X_FINGERING=1` 일 때만 쓰고, 열이 없으면
+    # NaN 으로 두고 손목 좌우 위치를 자체 계산한다. 즉 없어도 기본 동작은 멀쩡하다.
+    # 2026-11-30 C-1 결정으로 뺐다가 IK 의 비교 실험 요청으로 되살린 열이라,
+    # 자리를 다시 옮기면 그 실험이 조용히 엉뚱한 값을 읽는다.
+    18: "WristXMm",
 }
 
 #: IK 는 `cols.size() < 14` 인 행을 버린다.

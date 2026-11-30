@@ -21,9 +21,11 @@
 //    · CSV 열 순서는 임포트에 영향을 주지 않는다(이름으로 매칭).
 //    · KeyHoldMs / PedalDown 열은 손가락 점유와 소리 지속을 분리한 값이다.
 //      건반 해제 타이밍은 KeyHoldMs 기준 (DurationMs 아님).
-//    · 건반 3D 목표 좌표(TargetXMm/TargetYMm/TargetZMm)와 손목 가로 위치(WristXMm)
-//      열은 2026-11-30 합의로 **CSV 에서 제외되었다.** 건반 좌표의 단일 출처는
-//      02_IK 이고, IK 가 Pitch 만 받아 직접 계산한다.
+//    · 건반 3D 목표 좌표(TargetXMm/TargetYMm/TargetZMm) 열은 2026-11-30 합의로
+//      **CSV 에서 제외되었다.** 건반 좌표의 단일 출처는 02_IK 이고,
+//      IK 가 Pitch 만 받아 직접 계산한다.
+//    · WristXMm 은 같은 날 **되살렸다.** IK 가 손목 좌우 위치를 운지법 값으로
+//      바꿔 보는 비교 실험(PH_WRIST_X_FINGERING=1)에 쓴다. CSV 맨 끝(18번) 열이다.
 //      근거: 01_Design/17_Keyboard_Interface_Request.md 요청 C (C-1 채택).
 //      좌표 값 자체는 결과 JSON 에 남아 있으므로, UE5 에서 필요해지면
 //      그때 열을 되살리고 이 구조체에 멤버를 다시 넣는다.
@@ -106,6 +108,12 @@ struct FPianoNoteRow : public FTableRowBase
 	/** 손목 가로 위치 (0.0~1.0, 88키 전체 폭 기준 정규화). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
 	float WristPosNormalized = 0.f;
+
+	/** 손목 가로 위치 (mm). 원점은 A0(MIDI 21) 좌측 모서리. UE5 는 cm 이므로 ÷10.
+	 *  운지법이 손가락 배치에서 역산한 값이다(01_Design/18_Wrist_Pose_Solver.md).
+	 *  CSV 에서는 맨 끝(18번) 꼬리 열이다 — IK 가 열을 번호로 읽어서 중간에 못 넣는다. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Wrist")
+	float WristXMm = 0.f;
 
 	/** 손목 좌우 회전각 (도, ±25.0 범위. IK kWristYawLimitDeg 와 일치).
 	 *  + 는 새끼손가락 쪽, − 는 엄지 쪽. 좌우 손 공통 규약이다. */
