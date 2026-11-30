@@ -136,6 +136,29 @@ def max_pair_spread_semitones(a, b, octave_width_mm):
     return max_pair_spread_cm(a, b) * 10.0 / (octave_width_mm / 12.0)
 
 
+def fingertip_offset_mm(finger, yaw_deg):
+    """손목 기준 손끝 위치 (lat, fwd) mm. 손목 yaw 만큼 돌린 결과.
+
+    좌표는 **손 부호 좌표**다 — `lat` 은 새끼손가락 쪽이 +, `fwd` 는 건반
+    안쪽이 + 다. 왼손·오른손 모두 같은 부호를 쓰고, 건반 좌표로 바꿀 때
+    호출 측이 `lat` 에만 손 부호(오른손 +1 / 왼손 −1)를 곱한다.
+
+    손가락 자세는 **기준 자세 그대로(강체)** 로 둔다. 손가락이 굽거나 벌어지는
+    것은 IK 가 하고, 여기서는 "손목을 어디에 두고 얼마나 돌리면 손끝이 건반에
+    가장 가까운가" 만 본다. 그래서 이 식으로 남는 오차가 곧 **손가락이 기준
+    자세에서 억지로 벗어나야 하는 양**이 된다.
+
+    yaw + = 새끼손가락 쪽으로 돌림. 돌리면 앞쪽에 있는 손가락(중지가 가장 앞)이
+    옆으로 더 많이 움직인다.
+    """
+    fwd_cm, lat_cm = TIP_REST_CM[finger]
+    t = math.radians(yaw_deg)
+    cos_t, sin_t = math.cos(t), math.sin(t)
+    lat = (lat_cm * cos_t + fwd_cm * sin_t) * 10.0
+    fwd = (-lat_cm * sin_t + fwd_cm * cos_t) * 10.0
+    return lat, fwd
+
+
 def wrist_offset_semitones(finger, octave_width_mm, hand_id=1):
     """중지(3번) 기준 손끝의 옆 위치 (반음).
 

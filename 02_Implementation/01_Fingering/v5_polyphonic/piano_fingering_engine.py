@@ -23,6 +23,15 @@ except ImportError:
         os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
     import shared_constants
 
+# 손 에셋 실측 모델 (01_Fingering 쪽 단일 출처)
+try:
+    import hand_model
+except ImportError:
+    import sys as _sys
+    _sys.path.insert(0, os.path.abspath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")))
+    import hand_model
+
 # --- Constants & Anatomical Limits ---
 # 수치는 `02_Implementation/01_Fingering/shared_constants.py` 가 단일 출처다.
 # 아래 이름들은 기존 소비측(metrics.py·테스트)과의 호환을 위해 그대로 노출한다.
@@ -1278,16 +1287,22 @@ def calculate_wrist_rotation_rom(chord_group, hand_id):
     """
     if not chord_group:
         return 0, 0
-    avg_pitch = sum(n.pitch for n in chord_group) / len(chord_group)
+    _wrist_x, yaw_deg = solve_wrist_pose(chord_group, hand_id)
+    return yaw_deg, calculate_wrist_roll(chord_group, hand_id)
 
-    # 손가락마다 손목 중심에서 떨어진 기준 거리(반음)가 다르다. 그 기준보다
-    # 바깥에 놓인 음이 많을수록 손목을 그쪽으로 돌려야 한다.
-    offsets = FINGER_WRIST_OFFSET_R if hand_id == 1 else FINGER_WRIST_OFFSET_L
-    yaw_score = sum((n.pitch - avg_pitch) - offsets.get(n.finger, 0) for n in chord_group)
 
-    yaw_deg = max(min(yaw_score * 2.5 * (-1 if hand_id == 0 else 1),
-                      WRIST_ROM["yaw_max"]), -WRIST_ROM["yaw_max"])
+def calculate_wrist_roll(chord_group, hand_id):
+    """손목 기울기(roll, 도). 흑건을 누르는 손가락 쪽을 들어 올린다.
 
+    yaw 와 달리 최소제곱으로 풀지 않는다. roll 은 손끝의 **좌우·앞뒤** 위치를
+    거의 바꾸지 않고 높이만 바꾸기 때문에, 건반 평면 위의 도달 문제로는
+    결정되지 않는다. 흑건이 백건보다 12.5 mm 높다는 사실에서 바로 낸다.
+
+    엄지와 소지가 둘 다 흑건이면 +12 와 −12 가 상쇄되어 0 이 된다. 한쪽만
+    기울일 이유가 없고, 이때는 손 전체가 건반 안쪽으로 들어가는 것이 실제 동작이다.
+    """
+    if not chord_group:
+        return 0
     roll_deg = 0
     thumb = next((n for n in chord_group if n.finger == 1), None)
     pinky = next((n for n in chord_group if n.finger == 5), None)
@@ -1297,22 +1312,79 @@ def calculate_wrist_rotation_rom(chord_group, hand_id):
         roll_deg -= 12      # 소지가 흑건 → 소지 쪽을 든다
     roll_deg = max(min(roll_deg * (-1 if hand_id == 0 else 1),
                        WRIST_ROM["roll_max"]), -WRIST_ROM["roll_max"])
-    return round(yaw_deg, 2), round(roll_deg, 2)
+    return round(roll_deg, 2)
 
 
-def calculate_wrist_x_mm(chord_group):
-    """화음을 칠 때 손목이 놓일 가로 위치(mm). 원점은 A0(MIDI 21) 좌측 모서리.
+def solve_wrist_pose(chord_group, hand_id):
+    """화음을 칠 때의 손목 자세를 **손가락 배치에서 역산**한다 → (가로 위치 mm, yaw 도).
 
-    기존 `wrist_pos_normalized` 는 이름과 달리 위치가 아니라 **화음 평균 pitch 를
-    0~1 로 정규화한 값**이었다. 다른 모든 좌표가 mm 인데 이 값만 단위가 달라
-    소비 측이 건반 치수를 다시 알아야 쓸 수 있었다. 같은 뜻을 mm 로 내보낸다.
+    ── 무엇이 문제였나 ────────────────────────────────────────────────
+    예전에는 손목 가로 위치를 `화음에 속한 건반 X 의 단순 평균` 으로 냈다.
+    **어느 손가락이 어느 건반을 맡는지를 전혀 보지 않았다.** 그래서 같은 건반을
+    1-2-3 으로 치든 3-4-5 로 치든 손목이 같은 자리에 갔고, 차이는 손가락이
+    억지로 벌어져 메울 수밖에 없었다. 실측으로 손끝이 건반에서 평균 21.2 mm
+    (백건 한 칸이 23.4 mm) 벗어나 있었고, 절반이 한 칸을 넘었다.
+    yaw 도 근거 없는 계수(반음 편차 합 × 2.5)로 내고 있었다.
 
-    산출은 `piano_keyboard` 를 거친다 (좌표의 유일한 산출 경로).
+    ── 어떻게 푸는가 ──────────────────────────────────────────────────
+    손을 **기준 자세 그대로의 강체**로 보고, 손목 (가로 위치, 깊이, yaw) 를 움직여
+    각 손끝을 자기 건반의 타건 지점에 가장 가깝게 놓는 최소제곱 문제를 푼다.
+
+        최소화  Σ |손끝(손목, yaw, 손가락) − 건반 타건 지점|²  +  λ · yaw²
+
+    깊이(건반 안쪽 방향)까지 함께 맞춘다. 흑건 타건 지점은 백건보다 55 mm 안쪽이라,
+    깊이를 빼고 좌우만 보면 손목 회전이 할 일이 거의 없어진다.
+
+    λ(`WRIST_TWIST_PENALTY`)가 없으면 안 된다. 단음·2음 화음은 손끝을 정확히
+    올리는 해가 무수히 많아, 벌점이 없으면 실측상 80% 의 화음에서 yaw 가
+    한계(±25°)에 고착됐다.
+
+    ── 남는 오차의 뜻 ────────────────────────────────────────────────
+    손가락을 기준 자세로 고정했으므로, 남는 오차는 곧 **손가락이 기준 자세에서
+    억지로 벗어나야 하는 양**이다. 실제로 그만큼은 손가락이 벌어지거나 굽어서
+    메운다(그것은 IK 의 몫이다). 이 값이 작을수록 손 모양이 자연스러워진다.
+
+    깊이는 반환하지 않는다. 건반 좌표의 단일 출처는 02_IK 이고 손목 앞뒤 이동은
+    IK 가 자체 계산한다(17번 문서 요청 C → C-1). 여기서는 yaw 를 제대로 풀기
+    위한 중간 변수로만 쓴다.
     """
     if not chord_group:
-        return 0.0
-    xs = [piano_keyboard.key_center_x_mm(n.pitch) for n in chord_group]
-    return round(sum(xs) / len(xs), 2)
+        return 0.0, 0.0
+
+    side = 1.0 if hand_id == 1 else -1.0
+    # 손 부호 좌표로 옮긴 목표점 (lat: 새끼 쪽 +, fwd: 건반 안쪽 +)
+    targets = [(side * piano_keyboard.key_center_x_mm(n.pitch),
+                piano_keyboard.key_touch_y_mm(n.pitch),
+                n.finger) for n in chord_group]
+
+    lam = shared_constants.WRIST_TWIST_PENALTY
+    step = shared_constants.WRIST_YAW_SEARCH_STEP_DEG
+    yaw_max = WRIST_ROM["yaw_max"]
+
+    best = None
+    steps = int(round(yaw_max / step))
+    for i in range(-steps, steps + 1):
+        yaw = i * step
+        offs = [hand_model.fingertip_offset_mm(f, yaw) for _tl, _tf, f in targets]
+        # yaw 를 고정하면 손목 위치는 평균으로 바로 나온다 (최소제곱의 닫힌 해)
+        w_lat = sum(t[0] - o[0] for t, o in zip(targets, offs)) / len(targets)
+        w_fwd = sum(t[1] - o[1] for t, o in zip(targets, offs)) / len(targets)
+        sse = sum((w_lat + o[0] - t[0]) ** 2 + (w_fwd + o[1] - t[1]) ** 2
+                  for t, o in zip(targets, offs))
+        sse += lam * yaw * yaw
+        if best is None or sse < best[0]:
+            best = (sse, w_lat, yaw)
+
+    _sse, w_lat, yaw = best
+    return round(side * w_lat, 2), round(yaw, 2)
+
+
+def calculate_wrist_x_mm(chord_group, hand_id=1):
+    """화음을 칠 때 손목이 놓일 가로 위치(mm). 원점은 A0(MIDI 21) 좌측 모서리.
+
+    `solve_wrist_pose` 의 가로 성분만 돌려준다. 기존 소비처와의 호환을 위해 남긴다.
+    """
+    return solve_wrist_pose(chord_group, hand_id)[0]
 
 # --- 4. Main Analysis ---
 def analyze_polyphonic(file_path, output_dir=None, drop_report=None):
@@ -1381,8 +1453,9 @@ def analyze_polyphonic(file_path, output_dir=None, drop_report=None):
             if not group:
                 continue
             wrist_pos = round((sum(n.pitch for n in group)/len(group) - 21) / (108 - 21), 3)
-            wrist_x = calculate_wrist_x_mm(group)
-            yaw, roll = calculate_wrist_rotation_rom(group, h)
+            # 손목 가로 위치와 yaw 는 같은 최소제곱의 해다 — 한 번만 푼다
+            wrist_x, yaw = solve_wrist_pose(group, h)
+            roll = calculate_wrist_roll(group, h)
             for n in group:
                 d = n.to_dict()
                 d.update({"wrist_pos_normalized": wrist_pos, "wrist_x_mm": wrist_x,
