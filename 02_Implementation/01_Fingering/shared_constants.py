@@ -23,7 +23,12 @@
                      · 흑건 Y   +3.0 cm → +55.0 mm    (건반 형상에서 도출 불가한 값이었음)
                      · 타이밍   duration_ms → key_hold_ms 기준으로 해제 시점 정정
                      · 흑건 상면 높이 12.5 mm 신규 (IK 의 손목 Z 보간이 참조할 값)
+  2026-11-30 (W14) : 손 해부학 상수를 UE5 손 에셋 실측에서 끌어옴 (근거: 16번 문서)
+                     · MAX_SPAN  교육학 값 → 교육학 값과 기하 상한 중 작은 쪽
+                     · 손목 오프셋  {-4,-2,0,2,4} 어림값 → 기준 자세 손끝 실측
+                     · 손목 yaw 한계  35° → 25°  (IK kWristYawLimitDeg 와 일치)
 """
+import hand_model
 
 # ── 0. 단위 환산 ──────────────────────────────────────────────────────
 MM_TO_CM = 0.1    # 엔진 출력(mm) → UE5(cm)
@@ -86,11 +91,32 @@ WHITE_BEFORE = {0: 0, 1: 1, 2: 1, 3: 2, 4: 2, 5: 3,
 # 주의: 인접 쌍만이 아니라 화음 내 **모든 쌍**을 검사해야 한다.
 #       인접만 보면 2-3(6) · 3-5(9) 가 각각 통과하면서 2-5 가 15반음이 되는
 #       물리적으로 불가능한 화음이 빠져나간다.
-MAX_SPAN = {
+#
+# 값의 출처는 두 가지이고, **둘 중 작은 쪽**을 쓴다.
+#
+#   (a) 교육학 기준 — 아래 PEDAGOGICAL_MAX_SPAN. 인접 손가락을 과도하게 벌리는
+#       운지를 막는다. 닿더라도 연주상 바람직하지 않은 자세가 있다.
+#   (b) 기하 상한 — `hand_model.py` 의 실측 손에서 계산한 도달 가능 간격.
+#       손가락을 완전히 편 상태로 계산하므로 넉넉한 상한이고, 이를 넘는 간격은
+#       **확실히 불가능**하다.
+#
+# (a) 만 쓰던 때에는 10쌍 중 7쌍이 (b) 를 넘고 있었다. 즉 운지법이 화면의 손으로는
+# 누를 수 없는 화음을 계획하고 있었고, IK 가 맞추지 못해 손가락이 겹치거나
+# 뻗은 모양이 나왔다. 상세: `01_Design/16_Hand_Model_Reconciliation.md`
+PEDAGOGICAL_MAX_SPAN = {
     (1, 2): 12, (2, 3): 6, (3, 4): 5, (4, 5): 6,
     (1, 3): 14, (1, 4): 15, (1, 5): 17,
     (2, 4): 10, (2, 5): 12, (3, 5): 10,
 }
+
+def _geometric_max_span(pair):
+    """실측 손에서 그 쌍이 도달할 수 있는 최대 간격 (반음, 내림)."""
+    return int(hand_model.max_pair_spread_semitones(
+        pair[0], pair[1], OCTAVE_WIDTH_MM))
+
+MAX_SPAN = {pair: min(limit, _geometric_max_span(pair))
+            for pair, limit in PEDAGOGICAL_MAX_SPAN.items()}
+
 DEFAULT_MAX_SPAN = 12    # 표에 없는 쌍(같은 손가락 등)의 기본 한계
 
 # 피아노 교육학 기반 손가락 난이도 (DP 비용 항목)
@@ -104,12 +130,24 @@ POSITION_SHIFT_THRESHOLD = 5
 MIN_STRIKE_HOLD_MS = 30.0
 
 # ── 6. 손목 가동 범위 (ROM) ───────────────────────────────────────────
-WRIST_YAW_MAX_DEG = 35.0     # 좌우 회전
-WRIST_ROLL_MAX_DEG = 20.0    # 기울기
+# IK 쪽 한계(`kWristYawLimitDeg` · `kWristRollLimitDeg`)와 같은 값이어야 한다.
+# 운지법이 더 넓은 범위를 내보내면 IK 가 잘라 버리므로, 그만큼은 계산만 하고
+# 화면에는 반영되지 않는 값이 된다. yaw 는 실제 손목 요측/척측 편위(약 20/30도)를
+# 반영해 25 다. (예전 35 는 근거 없는 값이었고 IK 는 25 로 자르고 있었다)
+WRIST_YAW_MAX_DEG = hand_model.WRIST_YAW_LIMIT_DEG    # 좌우 회전
+WRIST_ROLL_MAX_DEG = hand_model.WRIST_ROLL_LIMIT_DEG  # 기울기
 
 # 손가락별 손목 중심 기준 오프셋 (반음 단위, 3번 중지 = 0)
-FINGER_WRIST_OFFSET_R = {1: -4, 2: -2, 3: 0, 4:  2, 5:  4}
-FINGER_WRIST_OFFSET_L = {1:  4, 2:  2, 3: 0, 4: -2, 5: -4}
+# 예전 값 {1:-4, 2:-2, 3:0, 4:2, 5:4} 는 균등 간격의 어림값이었다.
+# 손 에셋 기준 자세의 손끝 옆 위치에서 끌어온다 — IK 의 쉬는 자세가 같은
+# 기준 자세 벌림을 쓰므로, 두 모듈이 같은 위치를 보게 된다.
+# 결과: 1 −3.86 · 2 −1.81 · 3 0 · 4 +2.13 · 5 +3.23 (소지가 어림값보다 0.8 안쪽)
+FINGER_WRIST_OFFSET_R = {
+    f: hand_model.wrist_offset_semitones(f, OCTAVE_WIDTH_MM, hand_id=1)
+    for f in (1, 2, 3, 4, 5)}
+FINGER_WRIST_OFFSET_L = {
+    f: hand_model.wrist_offset_semitones(f, OCTAVE_WIDTH_MM, hand_id=0)
+    for f in (1, 2, 3, 4, 5)}
 
 # ── 7. IK 인터페이스 — UE5 본(bone) 이름 매핑 ─────────────────────────
 BONE_NAME_R = {1: "thumb_03_r", 2: "index_03_r", 3: "middle_03_r",

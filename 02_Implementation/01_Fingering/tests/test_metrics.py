@@ -12,8 +12,10 @@ import sys
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(BASE_DIR, "../tools")))
+sys.path.insert(0, os.path.abspath(os.path.join(BASE_DIR, "..")))
 
 import metrics as M  # noqa: E402
+import shared_constants  # noqa: E402
 
 BLACK = {1, 3, 6, 8, 10}
 
@@ -94,12 +96,23 @@ def case_span():
 def case_span_nonadjacent():
     """A1b: 인접 쌍은 모두 통과하지만 비인접 쌍(f2-f5)이 초과하는 화음.
 
-    실제 엔진 출력(mario)에서 발견된 패턴: [p56:f2, p62:f3, p71:f5]
-    인접 2-3 gap 6(≤6), 3-5 gap 9(≤10) → 통과. 비인접 2-5 gap 15 > 12 → 위반.
+    실제 엔진 출력(mario)에서 발견된 패턴에서 온 케이스다. 인접 쌍 2-3 · 3-5 는
+    한계 안이면서 비인접 2-5 만 넘는 화음을 만들어, 인접 쌍만 보는 검사가
+    놓치는 경우를 잡는다.
+
+    **간격은 MAX_SPAN 에서 계산한다.** 예전에는 피치를 직접 박아 두어
+    (56/62/71), 2026-11-30 에 손 에셋 실측으로 한계가 좁아지자 인접 쌍까지
+    같이 위반해 테스트가 깨졌다. 상수가 바뀌어도 의도가 유지되도록 바꾼다.
     """
+    base = 56
+    gap23 = shared_constants.MAX_SPAN[(2, 3)]       # 인접 — 경계값(통과)
+    gap35 = shared_constants.MAX_SPAN[(3, 5)]       # 인접 — 경계값(통과)
+    assert gap23 + gap35 > shared_constants.MAX_SPAN[(2, 5)], (
+        "인접 두 쌍을 합쳐도 2-5 한계를 넘지 못하면 이 케이스가 성립하지 않는다")
     return [
-        note(56, 0, 400, "Right", 2), note(62, 5, 400, "Right", 3),
-        note(71, 10, 400, "Right", 5, role="MELODY"),
+        note(base, 0, 400, "Right", 2),
+        note(base + gap23, 5, 400, "Right", 3),
+        note(base + gap23 + gap35, 10, 400, "Right", 5, role="MELODY"),
     ]
 
 
@@ -142,11 +155,18 @@ def case_unassigned():
 
 
 def case_rom():
-    """A6: yaw/roll을 ROM 한계 초과로 설정."""
+    """A6: yaw/roll을 ROM 한계 초과로 설정.
+
+    한계값은 `shared_constants` 에서 읽는다. 예전에는 40/−25/−35 를 박아 두어,
+    2026-11-30 에 yaw 한계가 35 → 25(IK 와 일치)로 좁아지자 경계값으로 둔
+    −35 까지 위반이 되어 테스트가 깨졌다.
+    """
+    yaw_max = shared_constants.WRIST_YAW_MAX_DEG
+    roll_max = shared_constants.WRIST_ROLL_MAX_DEG
     raw = sample_clean()
-    raw[0]["wrist_yaw_deg"] = 40.0           # > 35
-    raw[1]["wrist_roll_deg"] = -25.0         # |−25| > 20
-    raw[2]["wrist_yaw_deg"] = -35.0          # 경계값 — 위반 아님
+    raw[0]["wrist_yaw_deg"] = yaw_max + 5.0      # 초과
+    raw[1]["wrist_roll_deg"] = -(roll_max + 5.0)  # 초과
+    raw[2]["wrist_yaw_deg"] = -yaw_max            # 경계값 — 위반 아님
     return raw
 
 

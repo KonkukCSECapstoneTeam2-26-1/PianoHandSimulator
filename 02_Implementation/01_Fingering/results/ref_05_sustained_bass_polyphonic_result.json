@@ -16,7 +16,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.172,
         "wrist_x_mm": 222.57,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -36,7 +36,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -76,7 +76,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -96,7 +96,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.529,
         "wrist_x_mm": 644.29,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -116,7 +116,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.253,
         "wrist_x_mm": 316.29,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -136,7 +136,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -176,7 +176,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -196,7 +196,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.609,
         "wrist_x_mm": 738.0,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -216,7 +216,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.195,
         "wrist_x_mm": 246.0,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -236,7 +236,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -256,7 +256,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.529,
         "wrist_x_mm": 644.29,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -276,7 +276,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -316,7 +316,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.276,
         "wrist_x_mm": 339.71,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -336,7 +336,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -356,7 +356,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.609,
         "wrist_x_mm": 738.0,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -376,7 +376,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -416,7 +416,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.23,
         "wrist_x_mm": 292.86,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -436,7 +436,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -476,7 +476,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -496,7 +496,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.609,
         "wrist_x_mm": 738.0,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -516,7 +516,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.31,
         "wrist_x_mm": 386.57,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -536,7 +536,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -576,7 +576,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -596,7 +596,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.529,
         "wrist_x_mm": 644.29,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -616,7 +616,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.253,
         "wrist_x_mm": 316.29,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -636,7 +636,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -656,7 +656,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.609,
         "wrist_x_mm": 738.0,
-        "wrist_yaw_deg": -10.0,
+        "wrist_yaw_deg": -8.07,
         "wrist_roll_deg": 0
     },
     {
@@ -676,7 +676,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.586,
         "wrist_x_mm": 714.57,
-        "wrist_yaw_deg": -5.0,
+        "wrist_yaw_deg": -5.32,
         "wrist_roll_deg": 0
     },
     {
@@ -716,7 +716,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.333,
         "wrist_x_mm": 410.0,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -736,7 +736,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
@@ -756,7 +756,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.529,
         "wrist_x_mm": 644.29,
-        "wrist_yaw_deg": 10.0,
+        "wrist_yaw_deg": 9.66,
         "wrist_roll_deg": 0
     },
     {
@@ -776,7 +776,7 @@
         "target_z_mm": -6.3,
         "wrist_pos_normalized": 0.552,
         "wrist_x_mm": 667.71,
-        "wrist_yaw_deg": 5.0,
+        "wrist_yaw_deg": 4.54,
         "wrist_roll_deg": 0
     },
     {
