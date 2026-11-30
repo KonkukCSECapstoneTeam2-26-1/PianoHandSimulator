@@ -26,6 +26,7 @@
 #include <array>
 #include <optional>
 #include <set>
+#include <map>
 
 const uint32_t WIDTH = 800;
 const uint32_t HEIGHT = 600;
@@ -151,12 +152,32 @@ struct NoteEvent {
     // yaw + = 새끼손가락 쪽으로 돌림, roll + = 엄지 쪽을 들어 올림. 계단 모양 값이라 IK 가 보간한다.
     float wrist_yaw_deg = 0.0f;
     float wrist_roll_deg = 0.0f;
+    // (선택) 운지법이 손가락 배치에서 역산한 손목 가로 위치 mm (원점 A0 왼쪽 모서리). 기본 CSV 에는 없고,
+    // 비교 실험용으로 13번 열 뒤(18번)에 붙인 CSV 를 줄 때만 읽는다. 없으면 NaN.
+    float wrist_x_mm = std::numeric_limits<float>::quiet_NaN();
 };
 
 // 흰 건반 폭 0.45 = 실제 2.3 cm 로 IK 단위를 정함 (1 단위 = 약 5.1 cm). 손가락 마디 길이도 이 단위로 환산한다(kSegmentCm).
 // getKeyLayout()과 initPianoKeyboard()가 반드시 이 값을 공유해야 건반 메시와 타겟 좌표가 어긋나지 않음.
-const float kWhiteKeyWidth = 0.45f;
-const float kIkUnitPerCm = kWhiteKeyWidth / 2.3f; // 실제 흰 건반 폭 2.3 cm
+// IK 단위는 처음 정한 그대로 둔다(흰 건반 0.45 = 2.3 cm 였던 환산, 1 단위 = 5.11 cm). 타건 지점·여유값이 이 단위로 맞춰져 있음.
+const float kIkUnitPerCm = 0.45f / 2.3f;
+// 흰 건반 폭은 01_Fingering 과 같은 값: 옥타브 164.0 mm / 7 = 23.43 mm (shared_constants.py WHITE_KEY_WIDTH_MM).
+// 2.3 cm 로 두면 옥타브마다 3 mm 씩 짧아져, 운지법이 가정한 손 뻗음 거리와 IK 건반 거리가 어긋났다.
+const float kWhiteKeyWidthCm = 16.4f / 7.0f;
+const float kWhiteKeyWidth = kWhiteKeyWidthCm * kIkUnitPerCm;   // = 0.458 IK 단위
+
+// 건반 앞뒤 치수: UE 피아노 PH_Piano(APianoKeyboardActor)와 같은 값 (Docs/Kyungmin/UE_Piano_Keyboard_Spec_for_Seunghyun.md 3장).
+// x 0 = 흰 건반 앞 끝(손목 쪽), + = 피아노 안쪽. 예전 IK 건반은 흰 0.5~1.6 / 검은 0.9~1.4 로 짧고 UE 와 달랐다.
+const float kWhiteKeyFrontX = 0.0f,                 kWhiteKeyBackX = 15.0f * kIkUnitPerCm;   // 0 ~ 2.935 (길이 15 cm)
+const float kBlackKeyFrontX = 5.5f * kIkUnitPerCm,  kBlackKeyBackX = 15.0f * kIkUnitPerCm;   // 1.076 ~ 2.935 (길이 9.5 cm)
+const float kWhiteKeyGap = 0.15f * kIkUnitPerCm;                                              // 흰 건반 사이 틈 0.15 cm
+// 누름: UE 는 건반 앞 끝을 1.0 cm 내리고, 회전축이 앞 끝에서 40 cm 뒤라 안쪽일수록 덜 내려간다(문서 4장).
+// IK 손끝도 누르는 동안 그만큼 내려가야 UE 에서 손끝이 눌린 건반 위로 뜨지 않는다.
+const float kKeyPressDropCm = 1.0f, kKeyPivotCm = 40.0f;
+float keyPressDrop(float x, bool isBlack) {
+    const float fromFrontCm = (x - (isBlack ? kBlackKeyFrontX : kWhiteKeyFrontX)) / kIkUnitPerCm;
+    return kKeyPressDropCm * std::clamp((kKeyPivotCm - fromFrontCm) / kKeyPivotCm, 0.0f, 1.0f) * kIkUnitPerCm;
+}
 
 // 손가락별 마디 길이(cm): joints[0]->[1], [1]->[2], [2]->손끝. 검지~소지는 첫마디/중간마디/끝마디(뿌리 = MCP),
 // 엄지는 손허리뼈/첫마디/끝마디(뿌리 = CMC, thumb_01_r)다. MetaHuman 엄지는 손허리뼈가 thumb_01 이라 마디가 하나씩 밀린다.
@@ -213,6 +234,10 @@ static bool envFlagOn(const char* name) {
 const bool gUsePalm = envFlagOn("PH_PALM");
 const bool gUseWristRotation = envFlagOn("PH_WRIST_ROT");
 const bool gUseWristDepth = envFlagOn("PH_WRIST_DEPTH");
+//   PH_WRIST_X_FINGERING=1  손목 좌우 위치를 운지법 wrist_x_mm(CSV 18번 열)으로 (앞뒤 깊이는 IK 계산 그대로)
+//   PH_PRESS_X=0     타건 깊이를 예전 고정값(흰 0.8 / 검은 1.3, 엄지만 앞으로 당김)으로 되돌림
+const bool gUseBestPressX = envFlagOn("PH_PRESS_X");
+const bool gUseFingeringWristX = std::getenv("PH_WRIST_X_FINGERING") && std::string(std::getenv("PH_WRIST_X_FINGERING")) == "1";
 
 // 손바닥: 손목(MetaHuman hand_r) -> 손가락 뿌리 줄(MCP) 거리(cm). 실측 7.2~8.1 cm(dump_hand_proportions.py)의 중간값.
 // 손바닥이 없으면 손목을 돌려도 손가락 뿌리가 제자리에서 돌기만 해서, 회전이 손 전체 위치에 영향을 주지 못한다.
@@ -229,7 +254,12 @@ const float kWristRollGain = 0.5f;
 
 // 검은 건반(안쪽 X)을 누를 때 손목이 따라 들어가는 비율. 예전 0.3 은 손목 앞뒤 이동이 0~0.8 cm 뿐이라
 // 검은 건반 깊이 차이를 손가락이 거의 다 뻗어서 메웠다. 0.5 / 0.7 / 1.0 비교에서 0.7 이 엄지·전체 오차 균형이 가장 좋았다.
-const float kWristDepthGain = gUseWristDepth ? 0.7f : 0.3f;
+// UE 건반 치수(검은 건반이 0.9 cm 더 안쪽에서 시작)로 바꾼 뒤 다시 비교: 0.7 / 1.0 / 1.3 / 1.6 중 1.0 이 흰 건반 엄지를
+// 지키면서 전체 오차가 가장 낮았다. 엄지·소지가 검은 건반을 칠 때는 kWristDepthGainShortOnBlack 을 따로 쓴다.
+const float kWristDepthGain = gUseWristDepth ? 1.0f : 0.3f;
+// 엄지·소지는 짧아서 검은 건반(앞 끝 x 1.076)까지 손가락만으로 닿지 못했다(소지 검은 건반 0%). 이 둘이 검은 건반을 칠 때만
+// 손목을 깊이 차이의 2.5 배만큼 들인다. 모든 음에 크게 주면 엄지 흰 건반이 88 -> 59% 로 떨어졌다. 2.0 / 2.5 / 3.0 비교.
+const float kWristDepthGainShortOnBlack = gUseWristDepth ? 2.5f : 0.3f;
 
 // 손목 회전(손 좌표계 -> IK 월드). IK 축: x = 건반 안쪽(손가락 방향), y = 위, z = 좌우(오른손 새끼 쪽이 +z).
 // yaw 는 세로(y)축, roll 은 팔뚝(x)축 회전이며 yaw 를 먼저(바깥에) 적용한다.
@@ -257,8 +287,6 @@ KeyLayout getKeyLayout(int pitch) {
     static const bool isBlackKey[12] = { false, true, false, true, false, false, true, false, true, false, true, false };
     // 반음 인덱스가 속하는(또는 바로 왼쪽에 있는) 흰 건반의 옥타브 내 순서(0~6: C D E F G A B)
     static const float whiteKeyIndex[12] = { 0.0f, 0.0f, 1.0f, 1.0f, 2.0f, 3.0f, 3.0f, 4.0f, 4.0f, 5.0f, 5.0f, 6.0f };
-    // 검은 건반이 인접한 두 흰 건반의 정중앙이 아니라 한쪽으로 치우쳐 있는 실제 피아노 형태 반영
-    static const float blackKeyBias[12] = { 0.0f, -0.15f, 0.0f, 0.15f, 0.0f, 0.0f, -0.15f, 0.0f, 0.0f, 0.0f, 0.15f, 0.0f };
 
     // 한 옥타브에는 흰 건반이 7개뿐이므로, 반음 12개를 균등 배치하지 않고 흰 건반 폭 기준으로 배치
     float whiteKeyWidth = kWhiteKeyWidth;
@@ -267,8 +295,7 @@ KeyLayout getKeyLayout(int pitch) {
 
     bool isBlack = isBlackKey[noteInOctave];
     if (isBlack) {
-        // 왼쪽 흰 건반과 다음 흰 건반 사이의 중간 지점에서 치우침(bias)만큼 이동
-        zPos += whiteKeyWidth * (0.5f + blackKeyBias[noteInOctave]);
+        zPos += whiteKeyWidth * 0.5f;   // 두 흰 건반의 경계(정중앙). 01_Fingering 과 같은 배치 (치우침 없음)
     }
 
     return { isBlack, zPos };
@@ -306,12 +333,14 @@ float segmentDistance(const glm::vec3& p1, const glm::vec3& q1, const glm::vec3&
     return glm::length((p1 + d1 * s) - (p2 + d2 * t));
 }
 
-// 손가락이 실제로 누르는 지점. 엄지는 뿌리(CMC)가 손목 쪽에 있어 짧으므로 건반 앞쪽(손목 쪽, 작은 X)을 누른다.
-// 당기는 양(IK 단위)은 건반 앞 끝(흰 0.5 / 검은 0.9)에서 0.1 여유를 둔 최대값: 흰 0.8 -> 0.6, 검은 1.3 -> 1.0.
-const float kThumbPressShiftWhite = 0.2f, kThumbPressShiftBlack = 0.3f;
+// 손가락이 실제로 누르는 지점(고정 깊이 방식). 엄지는 뿌리(CMC)가 손목 쪽에 있어 짧으므로 건반 앞쪽(손목 쪽, 작은 X)을 누른다.
+// 검은 건반은 예전 1.0 이 UE 검은 건반 앞 끝(1.076)보다 앞이라 빈 곳을 누르게 되므로, 앞 끝에서 0.5 cm 안쪽으로 옮긴다.
+// 흰 건반은 UE 건반이 앞으로 2.6 cm 길어져(앞 끝 x 0) 0.6 / 0.3 / 0.1 을 비교했고 0.3(앞 끝에서 1.5 cm)이 가장 좋았다(52 -> 90%).
+const float kThumbPressXWhite = 0.3f;
+const float kThumbPressXBlack = kBlackKeyFrontX + 0.5f * kIkUnitPerCm;
 glm::vec3 getFingerPressPosition(int pitch, int finger) {
     glm::vec3 p = getKeyPosition(pitch);
-    if (finger == 1) p.x -= getKeyLayout(pitch).isBlack ? kThumbPressShiftBlack : kThumbPressShiftWhite;
+    if (finger == 1) p.x = getKeyLayout(pitch).isBlack ? kThumbPressXBlack : kThumbPressXWhite;
     return p;
 }
 
@@ -353,7 +382,7 @@ void updateSongInfo() {
 
 // 01_Fingering 의 UE5 DataTable CSV 를 읽어 parsedMidiData 를 채움
 // 열 순서: Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,WristPosNormalized,WristYawDeg,WristRollDeg,
-//          KeyHoldMs,PedalDown,TargetXMm,TargetYMm,TargetZMm,WristXMm,BoneName,FrameIndex,ReleaseFrameIndex
+//          KeyHoldMs,PedalDown,BoneName,FrameIndex,ReleaseFrameIndex  (c8d13d2 부터 TargetX/Y/ZMm, WristXMm 열 제거)
 // (0부터 센 인덱스로 11 = WristYawDeg, 12 = WristRollDeg, 13 = KeyHoldMs)
 bool loadFingeringCsv(const std::string& path) {
     std::ifstream file(path);
@@ -387,6 +416,7 @@ bool loadFingeringCsv(const std::string& path) {
             note.wrist_yaw_deg = std::stof(cols[11]);
             note.wrist_roll_deg = std::stof(cols[12]);
             note.key_hold_ms = std::stof(cols[13]);
+            if (cols.size() > 18 && !cols[18].empty()) note.wrist_x_mm = std::stof(cols[18]);
 
             // 6음 이상 화음에서 운지 엔진이 손가락을 배정하지 못한 음(finger=0)은 제외
             if (note.finger < 1 || note.finger > 5) { skipped++; continue; }
@@ -465,7 +495,9 @@ void initMockMidiData() {
 
 // 운지 CSV 를 우선 로드하고, 실패하면 모의 데이터로 대체
 void initNoteData() {
-    if (!loadFingeringCsv(kFingeringCsvPath)) {
+    // PH_FINGERING_CSV 로 다른 운지법 CSV 를 줄 수 있다 (비교 실험용)
+    const char* csvOverride = std::getenv("PH_FINGERING_CSV");
+    if (!loadFingeringCsv(csvOverride ? std::string(csvOverride) : kFingeringCsvPath)) {
         std::cerr << "[Fingering] Falling back to mock MIDI data." << std::endl;
         initMockMidiData();
     }
@@ -567,6 +599,9 @@ private:
     long ikSolveCount[10] = {}, ikFailCount[10] = {};
     // 진단용: 직전 프레임의 손가락별 최종 목표(desired)와 IK가 실제로 추적한 보간 목표(smoothed)
     glm::vec3 diagDesired[10] = {}, diagSmoothed[10] = {};
+    // 누르는 손가락의 이번 프레임 타건 지점, 음마다 고른 타건 깊이(x)를 뗄 때까지 고정해 두는 표
+    glm::vec3 pressTarget[10] = {};
+    std::map<uint64_t, float> lockedPressX;
     bool diagPressing[10] = {};
 
     VkBuffer vertexBuffer;
@@ -643,7 +678,7 @@ private:
                 int i = h * 5 + f;
                 hand[i].joints.resize(4);
 
-                // 마디 길이: MetaHuman 손(SKM_MH_Hand_R) 실측 cm 를 IK 단위로 환산 (흰 건반 폭 0.45 = 2.3 cm).
+                // 마디 길이: MetaHuman 손(SKM_MH_Hand_R) 실측 cm 를 IK 단위로 환산 (1 단위 = 5.11 cm, kIkUnitPerCm).
                 // 각도만 UE 로 넘기므로 길이가 같아야 MetaHuman 손끝도 같은 건반에 닿는다.
                 hand[i].joints[0].localPos = glm::vec3(0.0f, 0.0f, 0.0f);
                 hand[i].joints[1].localPos = glm::vec3(kSegmentCm[f][0] * kIkUnitPerCm, 0.0f, 0.0f);
@@ -715,15 +750,14 @@ private:
         const int highestPitch = dataHighestPitch; // 로드한 데이터의 최고음
 
         const float whiteKeyWidth = kWhiteKeyWidth; // getKeyLayout()과 반드시 동일해야 함
-        const float whiteKeyGap = 0.04f;
+        const float whiteKeyGap = kWhiteKeyGap;
         const float blackKeyWidthRatio = 0.5f; // 실제 피아노 비율(흰 건반 대비 약 55%)에 가깝게
 
         const float whiteTopY = -0.5f; // getKeyPosition()의 흰 건반 pressY와 동일
         const float blackTopY = -0.35f; // getKeyPosition()의 검은 건반 pressY와 동일
-        // getKeyPosition()의 pressX(흰 0.8 / 검은 1.3)가 건반 안쪽에 들어오도록 여유를 0.1로 맞춤.
-        // 흰 건반은 손목 쪽 앞부분(작은 X)까지 길게, 검은 건반은 안쪽 깊은 부분(큰 X)에서 짧게 배치.
-        const float whiteFrontX = 1.6f, whiteBackX = 0.5f;   // 길이 1.1
-        const float blackFrontX = 1.4f, blackBackX = 0.9f;   // 길이 0.5, 흰 건반 뒤쪽 절반 안에 위치
+        // 앞뒤 치수는 UE 피아노와 같은 상수(kWhiteKeyFrontX 등). addKeyQuad 는 두 x 사이를 채우기만 한다.
+        const float whiteFrontX = kWhiteKeyFrontX, whiteBackX = kWhiteKeyBackX;
+        const float blackFrontX = kBlackKeyFrontX, blackBackX = kBlackKeyBackX;
 
         const glm::vec3 whiteColor(0.9f, 0.9f, 0.9f);
         const glm::vec3 blackColor(0.05f, 0.05f, 0.05f);
@@ -1798,6 +1832,8 @@ private:
         // 손목이 돌면 손바닥이 지렛대가 되어 뿌리가 함께 옮겨가므로, 손목 위치는 "현재 회전에서 맡은 손가락의
         // 뿌리가 건반 위에 오는 위치"를 회전을 거꾸로 풀어서 구한다.
         float latestOnsetMs[2] = { -1.0f, -1.0f };
+        float latestWristXmm[2] = { std::numeric_limits<float>::quiet_NaN(), std::numeric_limits<float>::quiet_NaN() };
+        float latestXOnsetMs[2] = { -1.0f, -1.0f };
         float keyYSum[2] = { 0.0f, 0.0f };
         int noteCount[2] = { 0, 0 };
         for (const auto& note : activeNotes) {
@@ -1805,6 +1841,7 @@ private:
             const int h = note.hand;
             keyYSum[h] += getKeyPosition(note.pitch).y;
             noteCount[h]++;
+            if (note.time_ms > latestXOnsetMs[h]) { latestXOnsetMs[h] = note.time_ms; latestWristXmm[h] = note.wrist_x_mm; }
             // 운지법 값은 화음(온셋) 단위다. 지속음이 겹치면 가장 최근에 시작한 화음의 목표를 따른다.
             if (gUseWristRotation && note.time_ms > latestOnsetMs[h]) {
                 latestOnsetMs[h] = note.time_ms;
@@ -1844,7 +1881,10 @@ private:
             const int h = note.hand;
             const int fingerIdx = h * 5 + (note.finger - 1);
             glm::vec3 key = getKeyPosition(note.pitch);
-            key.x = whiteKeyPressX + (key.x - whiteKeyPressX) * kWristDepthGain;
+            {
+                const bool shortOnBlack = getKeyLayout(note.pitch).isBlack && (note.finger == 1 || note.finger == 5);
+                key.x = whiteKeyPressX + (key.x - whiteKeyPressX) * (shortOnBlack ? kWristDepthGainShortOnBlack : kWristDepthGain);
+            }
             // 손 좌표계에서 이 손가락의 "건반을 누를 자리": 손가락 뿌리 줄 앞 wristReachMargin, 좌우는 이 손가락 줄.
             // (엄지도 뿌리 줄 기준으로 잡는다. 엄지가 짧은 것은 getFingerPressPosition 의 타건 지점이 맡는다.)
             // 뿌리 줄은 손가락마다 실측 위치(새끼 쪽일수록 뒤). 엄지는 CMC 가 중지 뿌리보다 5.6 cm 뒤라 뿌리 줄 기준이 맞지 않는다.
@@ -1860,6 +1900,12 @@ private:
             if (noteCount[h] == 0) continue;
             wristTargetPos[h].x = wristXZSum[h].x / noteCount[h];
             wristTargetPos[h].z = wristXZSum[h].y / noteCount[h];
+            if (gUseFingeringWristX && !std::isnan(latestWristXmm[h])) {
+                // 운지법 가로 좌표(mm, A0 왼쪽 모서리 원점, 백건 중심 = index*W + W/2) -> IK z (C4 중심 = 0).
+                // C4 는 A0 부터 23번째 흰 건반이라 C4 중심 = 23.5 W.
+                const float wMm = kWhiteKeyWidthCm * 10.0f;
+                wristTargetPos[h].z = (latestWristXmm[h] - 23.5f * wMm) * 0.1f * kIkUnitPerCm;
+            }
             // 검은 건반 비중이 높을수록 손목을 아주 살짝 들어올리는 작은 보정치 (건반 높이차 0.15의 30%만 반영)
             const float whiteKeyPressY = -0.5f;
             const float blackKeyWristLift = 0.3f;
@@ -1992,7 +2038,7 @@ private:
         // - 좌우: 자기 손가락 줄 (손 좌표계, 손목 회전을 따라 돎)
         const float kRestLift = 0.5f * kIkUnitPerCm;          // 건반 위 0.5 cm
         const float kWhiteTopY = -0.5f, kBlackTopY = -0.35f;  // initPianoKeyboard 와 동일
-        const float kBlackKeyStartX = 0.9f;                   // 검은 건반이 시작되는 깊이(손목 쪽 끝)
+        const float kBlackKeyStartX = kBlackKeyFrontX;        // 검은 건반이 시작되는 깊이(손목 쪽 끝)
         // [이웃 깊이 따라가기] 쉬는 손가락이 혼자 앞쪽(편한 깊이)에 있고 이웃이 검은 건반처럼 깊이 누르면,
         // 누르는 손가락이 쉬는 손가락 위/아래를 가로질러 겹치고 꼬여 보였다. 쉬는 손가락(검지~소지)의 앞뒤 거리를
         // 누르는 이웃 손끝의 앞뒤 거리 쪽으로 끌어당겨 손가락들이 나란히 놓이게 한다. 가까운 이웃일수록 강하게 따른다.
@@ -2002,12 +2048,77 @@ private:
         auto restSplay = [&](int i, float fwd) {
             return hand[i].rootOffset.z - fwd * std::tan(glm::radians(hand[i].refAbdDeg)); // abd + 는 +y 회전 = -z 쪽
         };
+        // [타건 깊이 최적화] 예전에는 손가락마다 고정된 깊이(흰 0.8 / 검은 1.3)를 눌러서, 손목이 조금만 어긋나도
+        // 손가락이 무리하게 뻗거나 접혔다. 좌우(z)는 건반 중앙, 높이(y)는 눌린 높이로 두고, 앞뒤(x)만 건반 길이 안에서
+        // 그 손가락이 편한 곡선 자세(대기 자세와 같은 모양, MCP 만 돌림)로 닿는 깊이로 고른다. 손목은 도착할 자리
+        // (wristTargetPos)를 기준으로 계산하고, 누르는 순간 고른 깊이는 뗄 때까지 고정한다(건반 위에서 미끄러지지 않게).
+        const float kPressEdge = 0.5f * kIkUnitPerCm;                       // 건반 앞뒤 끝에서 남기는 여유 (0.5 cm)
+        // 흰 건반은 검은 건반 사이로 들어간 깊은 부분(x > 0.9)을 누르지 않는다. 처음엔 건반 끝(1.5)까지 허용했더니
+        // 검지·중지가 흰 건반을 검은 건반 깊이(앞 끝에서 3.3 cm)로 눌러 부자연스러웠다. 검은 건반 앞 끝 0.25 cm 앞까지만.
+        const float kWhiteKeyMinX = kWhiteKeyFrontX + kPressEdge, kWhiteKeyMaxX = kBlackKeyFrontX - 0.5f * kPressEdge;
+        const float kBlackKeyMinX = kBlackKeyFrontX + kPressEdge, kBlackKeyMaxX = kBlackKeyBackX - kPressEdge;
+        auto comfortPressX = [&](int i, int h, float keyY) {
+            const int f = i % 5;
+            const glm::vec3 wristAt(wristTargetPos[h].x, wristPos[h].y, wristTargetPos[h].z);
+            if (f == 0) {   // 엄지: 거의 편 MCP/IP 5도, CMC 굽힘만 이분 탐색해 손끝이 keyY 에 오는 깊이
+                const JointLimits& lim = hand[i].joints[0].limits;
+                float lo = lim.flexionExtension.x, hi = lim.flexionExtension.y;
+                glm::vec3 ang[3] = { glm::vec3(0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f) };
+                const glm::vec3 saved = wristPos[h];
+                wristPos[h] = wristAt;                       // fkTip 은 wristPos 를 쓰므로 잠시 도착 위치로 바꿔 계산
+                for (int it = 0; it < 24; it++) {
+                    ang[0].x = 0.5f * (lo + hi);
+                    if (fkTip(i, ang).y > keyY) hi = ang[0].x; else lo = ang[0].x;
+                }
+                ang[0].x = 0.5f * (lo + hi);
+                const float x = fkTip(i, ang).x;
+                wristPos[h] = saved;
+                return x;
+            }
+            const float a1 = glm::radians(45.0f), a2 = glm::radians(20.0f);   // 대기 자세와 같은 PIP / DIP
+            const float* L = kSegmentCm[f];
+            const float sx = L[0] + L[1] * std::cos(a1) + L[2] * std::cos(a1 + a2);
+            const float sy = L[1] * std::sin(a1) + L[2] * std::sin(a1 + a2);
+            const float reach = std::sqrt(sx * sx + sy * sy) * kIkUnitPerCm;
+            const glm::vec3 rootW = wristAt + wristRot[h] * hand[i].rootOffset;
+            const float drop = std::clamp(rootW.y - keyY, 0.0f, 0.95f * reach);
+            const float fwd = std::sqrt(reach * reach - drop * drop);
+            return (wristAt + wristRot[h] * (hand[i].rootOffset + glm::vec3(fwd, 0.0f, 0.0f))).x;
+        };
+        {
+            std::set<uint64_t> alive;
+            for (const auto& note : activeNotes) {
+                if (note.finger < 1 || note.finger > 5) continue;
+                const int i = note.hand * 5 + (note.finger - 1);
+                // 엄지는 예전 고정 지점(건반 앞 끝에서 0.5 cm)을 유지: 엄지도 편한 깊이로 고르면 흰 건반 도달률이
+                // 66 -> 58% 로 떨어졌다(엄지는 뿌리가 멀어 건반 앞쪽을 누르는 것이 가장 덜 뻗는 자세).
+                if (!gUseBestPressX || note.finger == 1) {
+                    pressTarget[i] = getFingerPressPosition(note.pitch, note.finger);
+                    pressTarget[i].y -= keyPressDrop(pressTarget[i].x, getKeyLayout(note.pitch).isBlack);
+                    continue;
+                }
+                const glm::vec3 key = getKeyPosition(note.pitch);      // 좌우 중앙, 눌린 높이
+                const bool black = getKeyLayout(note.pitch).isBlack;
+                const uint64_t id = (uint64_t(note.hand) << 56) | (uint64_t(note.pitch & 0xFF) << 48) |
+                                    (uint64_t(note.finger & 0xFF) << 40) | uint64_t(uint32_t(std::lround(note.time_ms)));
+                alive.insert(id);
+                auto it = lockedPressX.find(id);
+                if (it == lockedPressX.end()) {
+                    const float x = std::clamp(comfortPressX(i, note.hand, key.y),
+                                               black ? kBlackKeyMinX : kWhiteKeyMinX, black ? kBlackKeyMaxX : kWhiteKeyMaxX);
+                    it = lockedPressX.emplace(id, x).first;
+                }
+                pressTarget[i] = glm::vec3(it->second, key.y - keyPressDrop(it->second, black), key.z);   // 눌린 건반 높이
+            }
+            for (auto it = lockedPressX.begin(); it != lockedPressX.end();) it = alive.count(it->first) ? std::next(it) : lockedPressX.erase(it);
+        }
+
         bool pressingNow[10] = {};
         float pressFwd[10] = {};      // 누르는 손가락: 손 좌표계에서 자기 뿌리 기준 앞쪽 거리
         for (const auto& note : activeNotes) {
             if (note.finger < 1 || note.finger > 5) continue;
             const int i = note.hand * 5 + (note.finger - 1);
-            const glm::vec3 local = glm::transpose(glm::mat3(wristRot[note.hand])) * (getFingerPressPosition(note.pitch, note.finger) - wristPos[note.hand]);
+            const glm::vec3 local = glm::transpose(glm::mat3(wristRot[note.hand])) * (pressTarget[i] - wristPos[note.hand]);
             pressingNow[i] = true;
             pressFwd[i] = local.x - hand[i].rootOffset.x;
         }
@@ -2076,7 +2187,7 @@ private:
         for (const auto& note : activeNotes) {
             if (note.finger >= 1 && note.finger <= 5) {
                 int fingerIdx = (note.hand * 5) + (note.finger - 1);
-                desiredTargets[fingerIdx] = getFingerPressPosition(note.pitch, note.finger);
+                desiredTargets[fingerIdx] = pressTarget[fingerIdx];
             }
         }
 
@@ -2335,7 +2446,7 @@ private:
 
     // 오른손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md)
     void exportJointAnglesCsv(const std::string& jointsPath, const std::string& wristPath, float fps = 30.0f) {
-        const float cmPerUnit = 2.3f / kWhiteKeyWidth;        // 흰 건반 폭: IK 0.45 = 실제 2.3 cm
+        const float cmPerUnit = 1.0f / kIkUnitPerCm;          // IK 1 단위 = 5.11 cm
         static const char* fingerNames[5] = { "thumb", "index", "middle", "ring", "pinky" };
         static const char* jointSuffix[3] = { "01", "02", "03" };   // joints[0..2] -> _01_r, _02_r, _03_r
 
@@ -2357,6 +2468,7 @@ private:
         double errMaxCm = 0.0;
         long restCount[5] = {}, restMissS[5] = {}, restMissD[5] = {};
         long ovPairFrames[3] = {}, ovFlip[3] = {}, ovClose[3] = {}, ovAny[3] = {};
+        double pxSum[5][2] = {}; long pxCnt[5][2] = {};
         long kcCount[5][2] = {}, kcHit[5][2] = {}, kcHitHalf[5][2] = {}; double kcErr[5][2] = {};
         double restErrS[5] = {}, restErrD[5] = {};
         std::vector<float> restErrSamples[5];
@@ -2417,7 +2529,11 @@ private:
                 if (note.hand != 1 || note.finger < 1 || note.finger > 5) continue;
                 if (std::fmod(timeMs, songLengthMs) - note.time_ms < 150.0f) continue;
                 const int f = note.finger - 1;
-                const float errCm = glm::distance(hand[5 + f].joints[3].pos, getFingerPressPosition(note.pitch, note.finger)) * cmPerUnit;
+                const float errCm = glm::distance(hand[5 + f].joints[3].pos, pressTarget[5 + f]) * cmPerUnit;   // 이번 프레임 타건 지점
+                {   // 고른 타건 깊이 분포 (건반 앞 끝 기준 cm)
+                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
+                    pxSum[f][c] += (pressTarget[5 + f].x - (c ? kBlackKeyFrontX : kWhiteKeyFrontX)) * cmPerUnit; ++pxCnt[f][c];
+                }
                 ++pressCount[f];
                 if (errCm >= 1.0f) ++missCount[f];
                 errSumCm[f] += errCm;
@@ -2495,7 +2611,8 @@ private:
                           << ": <1cm " << std::setprecision(1) << 100.0 * kcHit[f][c] / kcCount[f][c]
                           << "%, <0.5cm " << 100.0 * kcHitHalf[f][c] / kcCount[f][c]
                           << "%, mean " << std::setprecision(2) << kcErr[f][c] / kcCount[f][c]
-                          << " cm (" << kcCount[f][c] << " frames)" << std::endl;
+                          << " cm (" << kcCount[f][c] << " frames), press depth from key front "
+                          << (pxCnt[f][c] ? pxSum[f][c] / pxCnt[f][c] : 0.0) << " cm" << std::endl;
             }
         {
             const char* pairNames[3] = { "index-middle", "middle-ring", "ring-pinky" };
