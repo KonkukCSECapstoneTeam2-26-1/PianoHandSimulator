@@ -1936,9 +1936,10 @@ private:
         for (int i = 0; i < 10; i++) {
             const int h = (i < 5) ? 0 : 1;
             const int f = i % 5;
-            // 이완 자세 모양: 일반 손가락 PIP 45 / DIP 20도, 엄지 MCP 34 / IP 28도 (기존 엄지 대기 자세와 같은 굽힘)
-            const float a1 = glm::radians(f == 0 ? 34.0f : 45.0f);
-            const float a2 = glm::radians(f == 0 ? 28.0f : 20.0f);
+            // 이완 자세 모양: 일반 손가락 PIP 45 / DIP 20도. 엄지는 거의 편 MCP 5 / IP 5도: IK의 엄지 굽힘축은 UE MetaHuman 에서
+            // 손바닥 안쪽으로 말리는 방향이라, 예전 34 / 28도 대기 자세는 UE 에서 엄지가 손바닥 안으로 꺾여 보였다.
+            const float a1 = glm::radians(f == 0 ? 5.0f : 45.0f);
+            const float a2 = glm::radians(f == 0 ? 5.0f : 20.0f);
             const float* L = kSegmentCm[f];
             const float sx = L[0] + L[1] * std::cos(a1) + L[2] * std::cos(a1 + a2);
             const float sy = L[1] * std::sin(a1) + L[2] * std::sin(a1 + a2);
@@ -2263,6 +2264,7 @@ private:
         long kcCount[5][2] = {}, kcHit[5][2] = {}, kcHitHalf[5][2] = {}; double kcErr[5][2] = {};
         double restErrS[5] = {}, restErrD[5] = {};
         std::vector<float> restErrSamples[5];
+        double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
         for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
         float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
@@ -2311,6 +2313,7 @@ private:
                 if (eS >= 1.0f) ++restMissS[f];
                 if (eD >= 1.0f) ++restMissD[f];
                 restErrSamples[f].push_back(eS);
+                for (int j = 0; j < 3; ++j) restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
             }
 
             // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
@@ -2382,7 +2385,9 @@ private:
                       << ": vs IK target mean " << restErrS[f] / restCount[f] << " cm, median " << v[v.size() / 2]
                       << " cm, p90 " << v[v.size() * 9 / 10] << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissS[f] / restCount[f]
                       << "% | vs final rest target mean " << std::setprecision(2) << restErrD[f] / restCount[f]
-                      << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)" << std::endl;
+                      << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
+                      << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
+                      << " / " << restAngSum[f][2] / restCount[f] << std::endl;
         }
         for (int f = 0; f < 5; ++f)
             for (int c = 0; c < 2; ++c) {
