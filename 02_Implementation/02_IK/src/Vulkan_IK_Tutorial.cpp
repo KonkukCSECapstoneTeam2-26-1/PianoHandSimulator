@@ -116,6 +116,11 @@ struct Joint {
 struct Finger {
     std::vector<Joint> joints;
 	glm::vec3 rootOffset; // root joint position relative to the wrist
+    // joints[0] 회전 뒤, 첫 마디 앞에 들어가는 고정 회전. 엄지 손허리뼈의 기준 자세 방향·맞섬 roll (검지~소지는 단위 행렬)
+    glm::mat4 baseRot = glm::mat4(1.0f);
+    // MetaHuman 기준 자세 각도 (IK 각도 부호: flex + = 굽힘, abd + = 엄지 쪽). CSV 에는 IK 각도에서 이 값을 빼서 쓴다.
+    float refFlexDeg[3] = { 0.0f, 0.0f, 0.0f };
+    float refAbdDeg = 0.0f;
 };
 
 bool getValidLine(std::ifstream& file, std::string& line) {
@@ -156,14 +161,42 @@ const float kIkUnitPerCm = kWhiteKeyWidth / 2.3f; // 실제 흰 건반 폭 2.3 c
 // 손가락별 마디 길이(cm): joints[0]->[1], [1]->[2], [2]->손끝. 검지~소지는 첫마디/중간마디/끝마디(뿌리 = MCP),
 // 엄지는 손허리뼈/첫마디/끝마디(뿌리 = CMC, thumb_01_r)다. MetaHuman 엄지는 손허리뼈가 thumb_01 이라 마디가 하나씩 밀린다.
 // MetaHuman 오른손 실측 (Scripts/dump_hand_proportions.py, MeasureHand). 원위 마디는 뼈가 없어 피부 정점까지 잰 값이고,
-// 중지·약지·엄지 원위는 아직 재지 않아 검지(2.11)·소지(1.91) 실측에서 추정한 값이다.
+// 2026-11-30 끝마디까지 전부 에셋 실측으로 교체 (Docs/Kyungmin/Hand_Asset_Measurements.md 1절, Scripts/dump_hand_bones.py).
 const float kSegmentCm[5][3] = {
-    { 4.08f, 2.39f, 2.30f },   // 엄지: 손허리뼈 / 첫마디 / 끝마디 (끝마디 추정)
-    { 4.01f, 1.96f, 2.11f },   // 검지
-    { 4.33f, 2.56f, 2.20f },   // 중지 (원위 추정)
-    { 3.74f, 2.84f, 2.10f },   // 약지 (원위 추정)
-    { 2.55f, 1.56f, 1.91f },   // 소지
+    { 4.08f, 2.39f, 2.59f },   // 엄지: 손허리뼈 / 첫마디 / 끝마디
+    { 4.01f, 1.96f, 2.13f },   // 검지
+    { 4.33f, 2.56f, 1.98f },   // 중지
+    { 3.74f, 2.84f, 1.80f },   // 약지
+    { 2.55f, 1.56f, 1.92f },   // 소지
 };
+
+// 손가락 뿌리 위치: 손 좌표계(원점 = 손목 hand_r) cm, { 앞, 옆(+ = 새끼 쪽), 손바닥 쪽(+ = 아래) }. 같은 문서 2절.
+// 엄지는 CMC(thumb_01), 나머지는 MCP. 뿌리 줄은 새끼 쪽으로 갈수록 손목 쪽으로 물러나고 검지·소지는 조금 아래에 있다.
+const float kRootCm[5][3] = {
+    { 2.03f, -1.92f, 1.78f },  // 엄지
+    { 7.81f, -1.92f, 0.89f },  // 검지
+    { 7.65f,  0.00f, 0.00f },  // 중지
+    { 6.98f,  1.87f, 0.21f },  // 약지
+    { 6.30f,  3.47f, 0.89f },  // 소지
+};
+// MetaHuman 기준 자세 각도(도). 같은 문서 3절. 굽힘 + = 손바닥 쪽, 벌림 + = 새끼 쪽(손 앞 축 기준).
+// 임포터는 UE 각도 = 기준 자세 + CSV 각도로 넣으므로, IK 는 일자 0도 기준으로 풀고 CSV 에 쓸 때 이 값을 뺀다(5절 방법 1).
+// 엄지 joints[0](CMC)은 기준 방향을 baseRot 로 따로 넣으므로 0 이고, CSV 값이 곧 손 기준 축 변화량이다(임포터 CMC 리타깃과 같음).
+const float kRefFlexDeg[5][3] = {
+    {  0.0f, 20.0f, 10.0f },   // 엄지: CMC(baseRot) / MCP / IP
+    { 20.0f, 12.0f,  4.0f },   // 검지
+    { 24.0f, 20.0f,  4.0f },   // 중지
+    { 18.0f, 25.0f,  5.0f },   // 약지
+    { 12.0f, 20.0f,  4.0f },   // 소지
+};
+const float kRefAbdDeg[5] = { 0.0f, 3.0f, 7.3f, 16.9f, 25.5f };
+// 엄지 손허리뼈 기준 방향: 손 앞 축에서 엄지 쪽 30.8도, 손바닥 쪽 25.2도, 자기 축으로 약 80도 roll(맞섬).
+// roll 때문에 MCP/IP 경첩이 아래가 아니라 손바닥 안쪽(새끼 쪽)으로 굽는다. UE thumb_02/03 이 로컬 yaw 로 굽는 방향과 같다.
+const float kThumbMetaYawDeg = 30.8f, kThumbMetaPitchDeg = 25.2f, kThumbMetaRollDeg = 80.0f;
+// 기준 자세 엄지 끝 { 앞, 옆(+ 새끼 쪽) } cm (같은 문서 2절). 손목 목표에서 엄지가 누를 자리는 여기서 kThumbLaneReachCm 만큼 앞.
+const float kThumbRefTipCm[2] = { 9.54f, -4.01f };
+// 0 / ±1 / ±2 / ±3 비교(deb_clai 오른손): 앞으로 뺄수록 엄지 오차가 커지고, -1 이 엄지·전체 오차와 관절 튐의 균형이 가장 좋았다.
+const float kThumbLaneReachCm = -1.0f;
 
 // 엄지 뿌리(CMC)가 다른 손가락 뿌리(MCP 줄 = 손목 x)보다 손목 쪽으로 물러난 거리(cm). 해부학 추정값, thumb_01 실측 전.
 // 뿌리만 빼면 엄지가 건반에 닿지 않으므로(오차 1 cm 이상 26% -> 72%) 엄지 타건 지점을 앞으로 당긴다(getFingerPressPosition).
@@ -628,6 +661,13 @@ private:
                 float zOffsetsR[5] = { -0.4f, -0.1f, 0.2f, 0.5f, 0.8f };
 
                 float zOff = (h == 0) ? zOffsetsL[f] : zOffsetsR[f];
+                (void)zOff; // 2026-11-30 부터 아래 실측 뿌리 위치(kRootCm)를 쓴다. 위 값은 기록용
+                const float pinkySide = (h == 0) ? -1.0f : 1.0f;   // 새끼 쪽 z 방향 (오른손 +z, 왼손 -z)
+                const glm::vec3 measuredRoot = glm::vec3(kRootCm[f][0] - (gUsePalm ? 0.0f : kRootCm[2][0]),
+                                                         -kRootCm[f][2],
+                                                         pinkySide * kRootCm[f][1]) * kIkUnitPerCm;
+                for (int j = 0; j < 3; j++) hand[i].refFlexDeg[j] = kRefFlexDeg[f][j];
+                hand[i].refAbdDeg = -pinkySide * kRefAbdDeg[f];   // IK abd + = +y 회전(-z 쪽): 오른손은 엄지 쪽, 왼손은 새끼 쪽
 
                 if (f == 0) {
                     // [엄지] joints[0..2] = CMC / MCP / IP (MetaHuman thumb_01 / 02 / 03).
@@ -639,7 +679,21 @@ private:
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     // rootOffset 은 손 좌표계(손목 = 원점)에서 잰다. 손가락 뿌리 줄은 손목에서 손바닥 길이만큼 앞이고,
                     // 엄지 CMC 는 그 줄에서 kThumbRootBackCm 만큼 다시 손목 쪽이다.
-                    hand[i].rootOffset = glm::vec3(kPalmUnits - kThumbRootBackCm * kIkUnitPerCm, -0.2f, zOff);
+                    hand[i].rootOffset = measuredRoot;
+                    // 손허리뼈 기준 방향: 엄지 쪽으로 yaw(오른손은 +y 회전이 엄지 쪽 -z), 손바닥 쪽으로 pitch(-z 회전 = 아래), 맞섬 roll.
+                    // roll 부호는 MCP 를 굽혔을 때 손끝이 새끼 쪽으로 가는 쪽으로 고른다.
+                    const glm::mat4 yawPitch =
+                        glm::rotate(glm::mat4(1.0f), glm::radians(pinkySide * kThumbMetaYawDeg), glm::vec3(0.0f, 1.0f, 0.0f)) *
+                        glm::rotate(glm::mat4(1.0f), glm::radians(-kThumbMetaPitchDeg), glm::vec3(0.0f, 0.0f, 1.0f));
+                    float bestRoll = kThumbMetaRollDeg, bestSide = -1e9f;
+                    for (float sgn : { 1.0f, -1.0f }) {
+                        const glm::mat4 b = yawPitch * glm::rotate(glm::mat4(1.0f), glm::radians(sgn * kThumbMetaRollDeg), glm::vec3(1.0f, 0.0f, 0.0f));
+                        const glm::vec3 straight = glm::vec3(b * glm::vec4(1.0f, 0.0f, 0.0f, 0.0f));
+                        const glm::vec3 bent = glm::vec3(b * glm::rotate(glm::mat4(1.0f), glm::radians(-30.0f), glm::vec3(0.0f, 0.0f, 1.0f)) * glm::vec4(1.0f, 0.0f, 0.0f, 0.0f));
+                        const float side = (bent - straight).z * pinkySide;
+                        if (side > bestSide) { bestSide = side; bestRoll = sgn * kThumbMetaRollDeg; }
+                    }
+                    hand[i].baseRot = yawPitch * glm::rotate(glm::mat4(1.0f), glm::radians(bestRoll), glm::vec3(1.0f, 0.0f, 0.0f));
                 }
                 else {
                     // [일반 손가락] 마찬가지로 신전 여유를 넓히고, DIP(joint2) 굽힘 범위를 좁힘.
@@ -649,7 +703,7 @@ private:
                     hand[i].joints[1].limits = deg2rad(110.0f, 20.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[2].limits = deg2rad(32.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    hand[i].rootOffset = glm::vec3(kPalmUnits, 0.0f, zOff);
+                    hand[i].rootOffset = measuredRoot;
                 }
             }
         }
@@ -1793,7 +1847,12 @@ private:
             key.x = whiteKeyPressX + (key.x - whiteKeyPressX) * kWristDepthGain;
             // 손 좌표계에서 이 손가락의 "건반을 누를 자리": 손가락 뿌리 줄 앞 wristReachMargin, 좌우는 이 손가락 줄.
             // (엄지도 뿌리 줄 기준으로 잡는다. 엄지가 짧은 것은 getFingerPressPosition 의 타건 지점이 맡는다.)
-            const glm::vec3 lane(kPalmUnits + wristReachMargin, 0.0f, hand[fingerIdx].rootOffset.z);
+            // 뿌리 줄은 손가락마다 실측 위치(새끼 쪽일수록 뒤). 엄지는 CMC 가 중지 뿌리보다 5.6 cm 뒤라 뿌리 줄 기준이 맞지 않는다.
+            // 기준 자세의 엄지 끝(손 좌표계 앞 9.54, 옆 -4.01 cm)보다 kThumbLaneReachCm 앞을 엄지가 누를 자리로 둔다.
+            const float pinkySideZ = (h == 0) ? -1.0f : 1.0f;
+            const glm::vec3 lane = (note.finger == 1)
+                ? glm::vec3((kThumbRefTipCm[0] + kThumbLaneReachCm) * kIkUnitPerCm, 0.0f, pinkySideZ * kThumbRefTipCm[1] * kIkUnitPerCm)
+                : glm::vec3(hand[fingerIdx].rootOffset.x + wristReachMargin, 0.0f, hand[fingerIdx].rootOffset.z);
             const glm::vec3 w = key - wristRot[h] * lane;
             wristXZSum[h] += glm::vec2(w.x, w.z);
         }
@@ -1850,12 +1909,27 @@ private:
                 R = glm::rotate(R, hand[fingerIdx].joints[i].angle.z, glm::vec3(1.0f, 0.0f, 0.0f));
 
                 glm::mat4 T = glm::translate(glm::mat4(1.0f), hand[fingerIdx].joints[i + 1].localPos);
-                globalTransform = globalTransform * R * T;
+                // 엄지는 CMC 회전(손 기준 축 변화량) 뒤에 손허리뼈 기준 방향·맞섬 roll 이 들어간다 (검지~소지는 단위 행렬)
+                globalTransform = globalTransform * R * (i == 0 ? hand[fingerIdx].baseRot : glm::mat4(1.0f)) * T;
 
                 hand[fingerIdx].joints[i + 1].pos = glm::vec3(globalTransform[3]);
                 hand[fingerIdx].joints[i + 1].globalTransform = globalTransform;
             }
             };
+        // 관절 상태를 건드리지 않고 주어진 각도(라디안, joints[j].angle 과 같은 성분)로 손끝 위치만 계산
+        auto fkTip = [&](int fingerIdx, const glm::vec3 ang[3]) {
+            const int h = (fingerIdx < 5) ? 0 : 1;
+            glm::mat4 M = glm::translate(glm::mat4(1.0f), wristPos[h]) * glm::mat4(wristRot[h]) *
+                          glm::translate(glm::mat4(1.0f), hand[fingerIdx].rootOffset);
+            for (int j = 0; j < 3; j++) {
+                glm::mat4 R = glm::rotate(glm::mat4(1.0f), ang[j].y, glm::vec3(0.0f, 1.0f, 0.0f));
+                R = glm::rotate(R, ang[j].x, glm::vec3(0.0f, 0.0f, 1.0f));
+                R = glm::rotate(R, ang[j].z, glm::vec3(1.0f, 0.0f, 0.0f));
+                M = M * R * (j == 0 ? hand[fingerIdx].baseRot : glm::mat4(1.0f)) *
+                    glm::translate(glm::mat4(1.0f), hand[fingerIdx].joints[j + 1].localPos);
+            }
+            return glm::vec3(M[3]);
+        };
         // 2. 각 손가락별 C코드와 F코드 타겟 위치 정의
         // glm::vec3 targetsC[5];
         // glm::vec3 targetsF[5];
@@ -1924,6 +1998,10 @@ private:
         // 누르는 이웃 손끝의 앞뒤 거리 쪽으로 끌어당겨 손가락들이 나란히 놓이게 한다. 가까운 이웃일수록 강하게 따른다.
         const float kRestFollowNeighbor[4] = { 0.0f, 1.0f, 0.4f, 0.15f }; // 손가락 간격 0/1/2/3 의 가중치
         const float kRestFollowMax = 0.8f;                               // 최대 따라가는 비율
+        // 쉬는 손가락의 좌우 줄: 뿌리에서 기준 자세 벌림 각도 방향으로 fwd 만큼 뻗었을 때의 손 좌표계 z
+        auto restSplay = [&](int i, float fwd) {
+            return hand[i].rootOffset.z - fwd * std::tan(glm::radians(hand[i].refAbdDeg)); // abd + 는 +y 회전 = -z 쪽
+        };
         bool pressingNow[10] = {};
         float pressFwd[10] = {};      // 누르는 손가락: 손 좌표계에서 자기 뿌리 기준 앞쪽 거리
         for (const auto& note : activeNotes) {
@@ -1969,13 +2047,28 @@ private:
                     const float fMax = std::sqrt(std::max(0.0f, dMax * dMax - drop * drop));
                     fwd = std::clamp(fwd, fMin, fMax);
                 }
-                glm::vec3 tip = wristPos[h] + wristRot[h] * (hand[i].rootOffset + glm::vec3(fwd, 0.0f, 0.0f));
+                // 좌우: 기준 자세의 벌림 방향(새끼 쪽일수록 더 벌어짐)으로 뻗은 줄
+                glm::vec3 tip = wristPos[h] + wristRot[h] * (hand[i].rootOffset + glm::vec3(fwd, 0.0f, restSplay(i, fwd)));
                 tip.y = keyTopY + kRestLift;
                 return tip;
             };
-            glm::vec3 tip = restTipAt(kWhiteTopY);
+            // 엄지: 손허리뼈가 기준 방향으로 기울고 맞섬 roll 이 있어 평면 계산이 맞지 않는다. MCP / IP 는 거의 편 5도로 두고
+            // CMC 굽힘(손 기준 축 변화량)만 이분 탐색해 손끝이 건반 위 kRestLift 높이에 오게 한다.
+            auto thumbRestTip = [&](float keyTopY) {
+                const JointLimits& lim = hand[i].joints[0].limits;
+                float lo = lim.flexionExtension.x, hi = lim.flexionExtension.y;  // angle.x: 작을수록 더 굽힘(아래)
+                glm::vec3 ang[3] = { glm::vec3(0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f) };
+                const float wantY = keyTopY + kRestLift;
+                for (int it = 0; it < 24; it++) {
+                    ang[0].x = 0.5f * (lo + hi);
+                    if (fkTip(i, ang).y > wantY) hi = ang[0].x; else lo = ang[0].x;
+                }
+                ang[0].x = 0.5f * (lo + hi);
+                return fkTip(i, ang);
+            };
+            glm::vec3 tip = (f == 0) ? thumbRestTip(kWhiteTopY) : restTipAt(kWhiteTopY);
             // 손끝이 검은 건반 깊이까지 들어가면 검은 건반 윗면 기준으로 다시 잡아 건반 속으로 파고들지 않게 함
-            if (tip.x > kBlackKeyStartX) tip = restTipAt(kBlackTopY);
+            if (tip.x > kBlackKeyStartX) tip = (f == 0) ? thumbRestTip(kBlackTopY) : restTipAt(kBlackTopY);
             desiredTargets[i] = tip;
         }
 
@@ -2009,10 +2102,13 @@ private:
                 const int i = h * 5 + g;
                 if (!pushed(g)) continue;
                 // 비켜나는 양을 자기 줄 기준 최대 각도로 제한 (손가락이 과하게 벌어지지 않게)
-                const float lane = hand[i].rootOffset.z;
                 const float fwd = std::max(0.1f, local[g].x - hand[i].rootOffset.x);
+                const float lane = restSplay(i, fwd);   // 기준 자세 벌림 방향의 자기 줄
                 const float maxShift = fwd * std::tan(glm::radians(kRestMaxSideDeg));
                 local[g].z = lane + std::clamp(local[g].z - lane, -maxShift, maxShift);
+                // 기준 벌림 + 비켜나기 합이 벌림 관절 한계(±35도)를 넘지 않게, 일자 방향 기준 30도 안으로 제한
+                const float maxTotal = fwd * std::tan(glm::radians(30.0f));
+                local[g].z = hand[i].rootOffset.z + std::clamp(local[g].z - hand[i].rootOffset.z, -maxTotal, maxTotal);
                 const float worldY = desiredTargets[i].y;      // 높이는 그대로 유지
                 desiredTargets[i] = wristPos[h] + R * local[g];
                 desiredTargets[i].y = worldY;
@@ -2339,7 +2435,10 @@ private:
                 const Finger& finger = hand[5 + f];            // 5~9 = 오른손 (엄지 -> 소지)
                 for (int j = 0; j < 3; ++j) {                  // joints[3] 은 손가락 끝이라 각도가 없다
                     const glm::vec3& a = finger.joints[j].angle;   // 라디안
-                    const float deg[3] = { -glm::degrees(a.x), glm::degrees(a.y), glm::degrees(a.z) };
+                    // MetaHuman 기준 자세 대비 변화량으로 쓴다 (임포터: UE 각도 = 기준 자세 + CSV 각도)
+                    const float deg[3] = { -glm::degrees(a.x) - finger.refFlexDeg[j],
+                                           glm::degrees(a.y) - (j == 0 ? finger.refAbdDeg : 0.0f),
+                                           glm::degrees(a.z) };
                     jf << frame << ',' << timeMs << ',' << fingerNames[f] << '_' << jointSuffix[j] << "_r,"
                        << deg[0] << ','                        // IK 는 굴곡을 음수로 저장 -> 닫힘이 + 가 되게 부호 반전
                        << deg[1] << ','
