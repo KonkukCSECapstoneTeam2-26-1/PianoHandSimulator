@@ -114,9 +114,22 @@ def key_center_x_mm(pitch):
     return white_key_index(pitch) * WHITE_KEY_WIDTH_MM + WHITE_KEY_WIDTH_MM / 2.0
 
 
-def key_touch_y_mm(pitch):
-    """타건 접점(IK 목표)의 Y 좌표(mm). 백건 30.0 / 흑건 85.0 (문서 5.2절)."""
-    return BLACK_TOUCH_Y_MM if is_black_key(pitch) else WHITE_TOUCH_Y_MM
+def key_touch_y_mm(pitch, finger=None):
+    """타건 접점의 Y 좌표(mm). IK 가 실제로 겨냥하는 지점이다.
+
+    백건 40.89 / 흑건 66.44 (`getKeyPosition` pressX 0.8 · 1.3 환산).
+
+    `finger=1`(엄지)이면 엄지 전용 지점을 쓴다 — 백건 15.33 / 흑건 60.0.
+    엄지는 뿌리(CMC)가 손목 쪽에 있어 다른 손가락보다 짧으므로, IK 가
+    `getFingerPressPosition` 에서 엄지만 건반 앞쪽을 누르게 잡는다.
+    손목 자세 역산이 손끝이 실제로 가는 자리를 목표로 삼아야 하므로
+    이 구분을 운지법 쪽에도 반영한다.
+    """
+    black = is_black_key(pitch)
+    if finger == 1:
+        return (_sc.THUMB_BLACK_TOUCH_Y_MM if black
+                else _sc.THUMB_WHITE_TOUCH_Y_MM)
+    return BLACK_TOUCH_Y_MM if black else WHITE_TOUCH_Y_MM
 
 
 def key_target_z_mm(pitch, key_depth):
@@ -133,14 +146,15 @@ def key_target_z_mm(pitch, key_depth):
     return surface_z - depth * MAX_KEY_TRAVEL_MM
 
 
-def key_target_position(pitch, key_depth):
+def key_target_position(pitch, key_depth, finger=None):
     """IK 타겟 3D 좌표 (x, y, z) in mm.
 
     운지법 엔진 JSON의 target_x_mm / target_y_mm / target_z_mm 원천.
+    `finger` 를 주면 그 손가락의 타건 지점을 쓴다 (엄지는 건반 앞쪽).
     """
     return (
         key_center_x_mm(pitch),
-        key_touch_y_mm(pitch),
+        key_touch_y_mm(pitch, finger),
         key_target_z_mm(pitch, key_depth),
     )
 

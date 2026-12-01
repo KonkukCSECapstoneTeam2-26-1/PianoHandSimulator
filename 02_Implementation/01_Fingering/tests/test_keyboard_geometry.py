@@ -98,45 +98,59 @@ def test_black_key_centering():
 
 # ── 5. 접점 Y 차이 (문서 5.2절) ─────────────────────────────────
 def test_touch_y_offset():
+    """타건 접점은 IK 가 실제로 겨냥하는 지점과 같아야 한다.
+
+    수치를 박아 두지 않고 `shared_constants` 에서 끌어온다. 2026-12-01 에
+    UE/IK 스펙에 맞춰 백건 30.0 → 40.89, 흑건 85.0 → 66.44 로 바뀌면서
+    박아 둔 값 때문에 이 테스트가 깨졌다.
+    """
+    import shared_constants as sc
     y_white = kb.key_touch_y_mm(60)   # C4 백건
     y_black = kb.key_touch_y_mm(61)   # C#4 흑건
-    diff = y_black - y_white
-    # 모든 건반에 대해 종류별 값이 일정한지도 확인
     consistent = all(
-        near(kb.key_touch_y_mm(p), 85.0 if kb.is_black_key(p) else 30.0)
+        near(kb.key_touch_y_mm(p),
+             sc.BLACK_TOUCH_Y_MM if kb.is_black_key(p) else sc.WHITE_TOUCH_Y_MM)
         for p in range(kb.MIN_PITCH, kb.MAX_PITCH + 1)
     )
-    ok = near(diff, 55.0) and near(y_white, 30.0) and near(y_black, 85.0) and consistent
-    record("접점 Y: 흑건 85.0 − 백건 30.0 = 55.0mm", ok,
-           f"백건 {y_white:.1f} / 흑건 {y_black:.1f} / 차 {diff:.1f}mm, "
-           f"전건반 일관성={consistent}")
+    # 흑건 접점은 흑건 앞단(55.0)보다 안쪽이어야 한다. 앞이면 빈 곳을 누른다.
+    on_black_key = y_black > sc.BLACK_KEY_FRONT_Y_MM
+    # 백건 접점은 흑건 앞쪽 노출 구간 안이어야 한다.
+    on_white_front = 0.0 < y_white < sc.BLACK_KEY_FRONT_Y_MM
+    # 엄지는 더 앞쪽을 누른다 (뿌리가 손목 쪽이라 짧다)
+    thumb_ahead = (kb.key_touch_y_mm(60, 1) < y_white
+                   and kb.key_touch_y_mm(61, 1) < y_black)
+    thumb_on_black = kb.key_touch_y_mm(61, 1) > sc.BLACK_KEY_FRONT_Y_MM
+    ok = (near(y_white, sc.WHITE_TOUCH_Y_MM) and near(y_black, sc.BLACK_TOUCH_Y_MM)
+          and consistent and on_black_key and on_white_front
+          and thumb_ahead and thumb_on_black)
+    record("접점 Y: IK 타건 지점과 일치, 엄지는 더 앞", ok,
+           f"백건 {y_white:.2f} / 흑건 {y_black:.2f} / "
+           f"엄지 {kb.key_touch_y_mm(60, 1):.2f}·{kb.key_touch_y_mm(61, 1):.2f}, "
+           f"일관성={consistent} 흑건위={on_black_key} 백건앞={on_white_front} "
+           f"엄지앞={thumb_ahead}")
 
 
 # ── 6. 목표 Z (문서 5.1절 식) ───────────────────────────────────
 def test_target_z():
-    # Z_target = (is_black ? 12.5 : 0.0) - (key_depth × 10.0)
-    cases = [
-        (60, 0.0, 0.0),     # 백건 비타건
-        (60, 1.0, -10.0),   # 백건 최대 타건
-        (61, 0.0, 12.5),    # 흑건 비타건
-        (61, 1.0, 2.5),     # 흑건 최대 타건
-        (60, 0.5, -5.0),    # 백건 중간
-        (61, 0.5, 7.5),     # 흑건 중간
-    ]
+    """Z_target = (흑건 ? 흑건 상면 높이 : 0) − depth × 최대 누름 깊이.
+
+    흑건 상면 높이도 박아 두지 않는다. 2026-12-01 에 UE 가 그리는 값
+    (12.5 → 7.67 mm)으로 맞추면서 박아 둔 값 때문에 이 테스트가 깨졌다.
+    """
+    import shared_constants as sc
+    rise, travel = sc.BLACK_KEY_HEIGHT_MM, sc.MAX_KEY_TRAVEL_MM
     bad = []
-    for pitch, depth, expected in cases:
-        got = kb.key_target_z_mm(pitch, depth)
-        if not near(got, expected):
-            bad.append(f"pitch{pitch}@{depth}: {got:.3f}≠{expected:.3f}")
-    # 전체 건반에 대해 문서 식과 대조
     for p in range(kb.MIN_PITCH, kb.MAX_PITCH + 1):
-        for depth in (0.0, 0.25, 1.0):
-            expected = (12.5 if kb.is_black_key(p) else 0.0) - depth * 10.0
+        for depth in (0.0, 0.25, 0.5, 1.0):
+            expected = (rise if kb.is_black_key(p) else 0.0) - depth * travel
             if not near(kb.key_target_z_mm(p, depth), expected):
                 bad.append(f"pitch{p}@{depth}")
+    # 흑건 상면이 백건 상면보다 위에 있어야 한다
+    if not kb.key_target_z_mm(61, 0.0) > kb.key_target_z_mm(60, 0.0):
+        bad.append("흑건 상면이 백건보다 높지 않다")
     ok = not bad
-    record("목표 Z = (흑건?12.5:0) − depth×10.0", ok,
-           "전건반×depth(0/0.25/1) 일치" if ok else "; ".join(bad[:3]))
+    record(f"목표 Z = (흑건?{rise:g}:0) − depth×{travel:g}", ok,
+           "전건반×depth(0/0.25/0.5/1) 일치" if ok else "; ".join(bad[:3]))
 
 
 # ── 7. 범위 밖 pitch는 ValueError ───────────────────────────────

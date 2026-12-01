@@ -96,8 +96,10 @@ class NoteEvent:
 
     def to_dict(self):
         # 건반 중심 X / 타건 접점 Y / 누름 깊이 반영 Z (공유 모듈 위임)
+        # 엄지는 타건 지점이 다르다(건반 앞쪽). 운지가 정해지기 전(finger=0)에는
+        # 손가락별 구분 없이 기본 지점을 쓴다.
         target_x, target_y, target_z = piano_keyboard.key_target_position(
-            self.pitch, self.key_depth
+            self.pitch, self.key_depth, self.finger or None
         )
         return {
             "pitch": self.pitch,
@@ -1300,6 +1302,11 @@ def calculate_wrist_roll(chord_group, hand_id):
 
     엄지와 소지가 둘 다 흑건이면 +12 와 −12 가 상쇄되어 0 이 된다. 한쪽만
     기울일 이유가 없고, 이때는 손 전체가 건반 안쪽으로 들어가는 것이 실제 동작이다.
+
+    ±12° 라는 크기 자체는 **측정에서 나온 값이 아니다.** 흑건이 백건보다 높다는
+    사실에서 방향만 가져온 어림값이다 (흑건 상면 높이는 2026-12-01 에 UE 기준
+    7.67 mm 로 바뀌었다). 손끝 높이만 바꾸는 양이라 건반 평면 도달 문제로는
+    크기가 결정되지 않는다. 18번 문서 6절 참조.
     """
     if not chord_group:
         return 0
@@ -1354,7 +1361,7 @@ def solve_wrist_pose(chord_group, hand_id):
     side = 1.0 if hand_id == 1 else -1.0
     # 손 부호 좌표로 옮긴 목표점 (lat: 새끼 쪽 +, fwd: 건반 안쪽 +)
     targets = [(side * piano_keyboard.key_center_x_mm(n.pitch),
-                piano_keyboard.key_touch_y_mm(n.pitch),
+                piano_keyboard.key_touch_y_mm(n.pitch, n.finger),
                 n.finger) for n in chord_group]
 
     lam = shared_constants.WRIST_TWIST_PENALTY

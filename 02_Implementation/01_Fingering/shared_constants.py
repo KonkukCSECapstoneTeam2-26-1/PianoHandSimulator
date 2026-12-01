@@ -38,12 +38,22 @@ MM_TO_CM = 0.1    # 엔진 출력(mm) → UE5(cm)
 # 백건 폭을 23.4 로 반올림하면 옥타브가 163.8mm 가 되어 88키 끝에서 약 1.5mm 어긋난다.
 OCTAVE_WIDTH_MM = 164.0                          # 백건 7개 폭 (표준 규격)
 WHITE_KEY_WIDTH_MM = OCTAVE_WIDTH_MM / 7.0       # = 23.4286 mm
-BLACK_KEY_WIDTH_MM = 13.7
+# 흑건 폭은 백건 폭의 비율로 둔다. UE 피아노(`APianoKeyboardActor`)의
+# `BlackWidthRatio` = 0.5 와 같은 값이다.
+# (예전에는 13.7mm 상수였다. 제조사별 9~14mm 범위 안이지만 UE 가 그리는 건반과 달랐다.)
+BLACK_KEY_WIDTH_RATIO = 0.5
+BLACK_KEY_WIDTH_MM = WHITE_KEY_WIDTH_MM * BLACK_KEY_WIDTH_RATIO   # = 11.71 mm
 WHITE_KEY_LENGTH_MM = 150.0
 BLACK_KEY_LENGTH_MM = 95.0
 
-# 백건 상면 대비 흑건 상면 높이. IK 가 흑건 타건 시 손목 Z 를 보간할 때 참조한다.
-BLACK_KEY_HEIGHT_MM = 12.5
+# 백건 상면 대비 흑건 상면 높이.
+# **UE 피아노가 실제로 그리는 값**이다 (IK `pressY` 백건 −0.5 / 흑건 −0.35 의 차이
+# 0.15 IK 단위 = 7.67 mm. 스펙 문서 3장 '검은 건반이 흰 건반 위로 솟은 높이 0.767 cm').
+#
+# 주의: 실제 피아노 표준은 12.5 mm 쯤이고 예전 값이 그것이었다. UE 쪽 흑건이
+# 표준보다 낮게 그려져 있다. 사실적인 쪽을 원하면 **UE 를 고쳐야** 하고,
+# 그때 이 값도 같이 올린다. 지금은 "화면에 있는 피아노"를 따른다.
+BLACK_KEY_HEIGHT_MM = 7.67
 
 # 건반 최대 누름 깊이 (key dip). key_depth(0~1) 에 곱해 Z 변위를 얻는다.
 MAX_KEY_TRAVEL_MM = 10.0
@@ -52,8 +62,27 @@ MAX_KEY_TRAVEL_MM = 10.0
 # 백건 150.0 / 흑건 95.0 이므로 흑건 앞단은 백건 앞단에서 55.0mm 후방에 있다.
 # 기존 명세의 '흑건 Y = +3.0cm' 는 이 형상에서 도출될 수 없는 값이었다.
 BLACK_KEY_FRONT_Y_MM = WHITE_KEY_LENGTH_MM - BLACK_KEY_LENGTH_MM   # = 55.0
-WHITE_TOUCH_Y_MM = 30.0      # 백건 타건 접점 — 흑건 앞쪽 노출 구간(0~55)의 중앙부
-BLACK_TOUCH_Y_MM = 85.0      # 흑건 타건 접점 — 흑건 앞단(55.0) + 30.0
+
+# 타건 접점은 **IK 가 실제로 겨냥하는 지점**에 맞춘다 (`getKeyPosition` ·
+# `getFingerPressPosition`). 예전에는 건반 형상에서 "이쯤이 좋겠다"로 정했는데
+# (백건 30.0 = 노출 구간 중앙, 흑건 85.0 = 흑건 앞단 + 30.0), IK 는 다른 곳을 눌렀다.
+#
+# 이 값이 맞아야 하는 이유는 손목 자세 역산(`solve_wrist_pose`) 때문이다.
+# 그 식은 손끝이 **실제로 가는 자리**를 목표로 삼아야 yaw 가 옳게 나온다.
+# 겨냥점이 틀리면 손목 각도가 그만큼 틀어진다.
+#
+# IK 값 환산 (1 IK 단위 = 2.3/0.45 = 5.1111 cm):
+#   백건  pressX 0.8 단위 = 40.89 mm
+#   흑건  pressX 1.3 단위 = 66.44 mm  (흑건 앞단 55.0 에서 11.4 mm 안쪽)
+WHITE_TOUCH_Y_MM = 40.89     # IK getKeyPosition pressX 0.8
+BLACK_TOUCH_Y_MM = 66.44     # IK getKeyPosition pressX 1.3
+
+# 엄지는 뿌리(CMC)가 손목 쪽에 있어 다른 손가락보다 짧다. IK 는 엄지만
+# 건반 앞쪽을 누르게 따로 잡는다 (`getFingerPressPosition`).
+#   백건  kThumbPressXWhite 0.3 단위 = 15.33 mm
+#   흑건  kBlackKeyFrontX + 0.5cm    = 60.0 mm  (흑건 앞단 55.0 + 5.0)
+THUMB_WHITE_TOUCH_Y_MM = 15.33
+THUMB_BLACK_TOUCH_Y_MM = 60.0
 
 # ── 3. MIDI 범위 (88건반) ─────────────────────────────────────────────
 MIDI_MIN = 21    # A0
