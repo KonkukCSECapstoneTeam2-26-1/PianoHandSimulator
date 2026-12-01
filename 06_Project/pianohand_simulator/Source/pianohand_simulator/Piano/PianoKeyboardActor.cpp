@@ -15,18 +15,20 @@ DEFINE_LOG_CATEGORY_STATIC(LogPianoKeyboard, Log, All);
 
 namespace PianoKeys
 {
-	// IK program constants (02_IK/src/Vulkan_IK_Tutorial.cpp) in IK units; converted with the actor's WhiteKeyWidthCm
-	constexpr float IkWhiteWidth = 0.45f;               // kWhiteKeyWidth
+	// IK program constants (02_IK/src/Vulkan_IK_Tutorial.cpp) in IK units
 	constexpr float IkWhitePressY = -0.5f;              // getKeyPosition() white pressY
 	constexpr float IkBlackPressY = -0.35f;             // getKeyPosition() black pressY
 	constexpr float BlackWidthRatio = 0.5f;             // blackKeyWidthRatio
+	// IK unit -> cm, fixed like the IK's kIkUnitPerCm = 0.45 / 2.3 (1 unit = 5.1111 cm). Since IK df14f42 the key
+	// width (kWhiteKeyWidthCm) and this scale are separate, so WhiteKeyWidthCm must not change it (01_Design/19 §2).
+	constexpr float CmPerIkUnit = 2.3f / 0.45f;
 
 	/** The two layout settings of the actor, and what follows from them. */
 	struct FLayout
 	{
-		float WhiteWidth = 2.3f;                         // cm
+		float WhiteWidth = 2.3f;                         // cm, key spacing only
 		float BiasScale = 1.0f;
-		float CmPerIk() const { return WhiteWidth / IkWhiteWidth; }
+		float CmPerIk() const { return CmPerIkUnit; }
 		float WhiteTop() const { return IkWhitePressY * CmPerIk(); }
 		float BlackTop() const { return IkBlackPressY * CmPerIk(); }
 	};

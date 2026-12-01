@@ -1,9 +1,10 @@
 // 88-key piano keyboard built from engine cubes, laid out exactly like the IK program's keyboard, with key press playback.
 //
-// Layout (cm), same rules as the IK program's getKeyLayout(): white key width WhiteKeyWidthCm (IK kWhiteKeyWidth 0.45),
+// Layout (cm), same rules as the IK program's getKeyLayout(): white key width WhiteKeyWidthCm (IK kWhiteKeyWidthCm),
 // C4 (MIDI 60) at lateral 0, a black key sits between its two white neighbours shifted by the IK's blackKeyBias
 // (times BlackKeyBiasScale). Keep both settings equal to the IK build that exported the animation.
-// Key tops are at the IK press heights (white -0.5, black -0.35 IK units), so IK fingertips meet the key surfaces.
+// Key tops are at the IK press heights (white -0.5, black -0.35 IK units, 1 unit = 2.3 / 0.45 cm like the IK's
+// kIkUnitPerCm, independent of the key width), so IK fingertips meet the key surfaces.
 // Real key lengths: white 15 cm from the front edge (IK depth 0), black 9.5 cm, starting 5.5 cm behind the front edge;
 // the IK press points (white 0.8, black 1.3 IK units = 4.1 / 6.6 cm deep) fall on the keys.
 //
@@ -41,19 +42,20 @@ public:
 	bool bPlaceUnderHand = true;
 
 	/**
-	 * White key width (cm) = the IK program's real width for its 0.45-unit white key (kIkUnitPerCm = 0.45 / this).
-	 * Sets the key spacing AND the IK-unit -> cm scale of the press heights. Must match the IK build that made the
-	 * animation: 2.3 now; 2.34286 (164 / 7 / 10) once 01_Design/17 decision A is in the IK.
+	 * White key width (cm) = the IK program's kWhiteKeyWidthCm. Sets the key spacing only; the IK-unit -> cm scale of
+	 * the press heights is fixed (2.3 / 0.45, like the IK's kIkUnitPerCm since df14f42). Must match the IK build that
+	 * made the animation: 2.34286 (164 / 7 / 10, 01_Design/17 decision A, IK df14f42); 2.3 for IK builds before it.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Layout", meta = (ClampMin = "1.5", ClampMax = "3.0"))
-	float WhiteKeyWidthCm = 2.3f;
+	float WhiteKeyWidthCm = 16.4f / 7.0f;                // = 2.34286, IK kWhiteKeyWidthCm
 
 	/**
 	 * Scale of the IK's black-key offset (blackKeyBias, C#/F# toward the left, D#/A# toward the right).
-	 * 1 = current IK; 0 = every black key centred on its white-key boundary (01_Design/17 decision B).
+	 * 0 = every black key centred on its white-key boundary (01_Design/17 decision B, IK df14f42 and later);
+	 * 1 = IK builds before df14f42.
 	 */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Layout", meta = (ClampMin = "0.0", ClampMax = "1.0"))
-	float BlackKeyBiasScale = 1.0f;
+	float BlackKeyBiasScale = 0.0f;
 
 	/** Fingering DataTable CSV, relative to the project directory (or absolute). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")
