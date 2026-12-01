@@ -136,6 +136,29 @@ def max_pair_spread_semitones(a, b, octave_width_mm):
     return max_pair_spread_cm(a, b) * 10.0 / (octave_width_mm / 12.0)
 
 
+def max_thumb_cross_cm(finger):
+    """엄지가 그 손가락을 **지나칠** 수 있는 최대 옆 거리 (cm).
+
+    엄지 넘기기(thumb-under) 중에는 엄지가 다른 손가락보다 새끼 쪽 건반에
+    놓이는 것이 정상 주법이다. 다만 그 양에는 한계가 있다 — 엄지는 손바닥
+    아래로 들어가므로 손허리뼈가 기울어 있는 만큼(THUMB_META_YAW_DEG)
+    새끼 쪽으로 가져올 수 있는 거리가 제한된다.
+
+    상한은 "엄지는 최대한 새끼 쪽으로, 상대 손가락은 최대한 엄지 쪽으로"
+    벌린 극단 자세로 계산한다. `lateral_reach_cm` 과 마찬가지로 손가락을
+    완전히 편 상태이고 손가락끼리의 충돌도 보지 않으므로 **넉넉한 상한**이다.
+    따라서 이 값을 넘는 교차는 '어렵다' 가 아니라 **확실히 불가능**하다.
+
+    음수면 그 손가락은 엄지가 아예 지나칠 수 없다는 뜻이다(소지가 그렇다).
+    """
+    return lateral_reach_cm(1)[1] - lateral_reach_cm(finger)[0]
+
+
+def max_thumb_cross_semitones(finger, octave_width_mm):
+    """같은 값을 반음 단위로. 건반 치수는 호출 측(shared_constants)이 준다."""
+    return max_thumb_cross_cm(finger) * 10.0 / (octave_width_mm / 12.0)
+
+
 def fingertip_offset_mm(finger, yaw_deg):
     """손목 기준 손끝 위치 (lat, fwd) mm. 손목 yaw 만큼 돌린 결과.
 

@@ -32,7 +32,8 @@ sys.path.insert(0, os.path.join(FINGERING_DIR, "v5_polyphonic"))
 
 try:
     # 제약 상수는 복제하지 않고 엔진에서 직접 import 한다 (단일 진실 공급원).
-    from piano_fingering_engine import MAX_SPAN, WRIST_ROM
+    from piano_fingering_engine import (MAX_SPAN, MAX_THUMB_CROSS, WRIST_ROM,
+                                        count_order_violations)
 except Exception as exc:  # pragma: no cover - 환경 문제
     print(f"엔진 모듈 import 실패 (v5_polyphonic/piano_fingering_engine.py): {exc}")
     sys.exit(2)
@@ -507,7 +508,8 @@ def check_instant_constraints(notes):
         A7 손 범위   : H(t) 의 모든 손가락 쌍이 MAX_SPAN 이내
         A8 손가락 유일: H(t) 에 같은 손가락이 둘 이상 없음
         A8b 건반 유일 : H(t) 에 같은 pitch 가 둘 이상 없음 (한 건반 = 한 손가락)
-        A9 순서       : pitch 오름차순 ↔ 손가락 번호 단조 (오른손 증가 / 왼손 감소)
+        A9 순서       : 2~5번이 pitch 순으로 단조 (오른손 증가 / 왼손 감소) 이고,
+                        엄지의 교차량이 MAX_THUMB_CROSS 이내
 
     H(t) 는 온셋에서만 늘어나므로 모든 온셋 시점만 검사하면 충분하다.
     반환: (span위반, 중복, 순서위반, 검사한 동시타건 시점 수, 예시 dict)
@@ -575,15 +577,13 @@ def check_instant_constraints(notes):
                     examples["A8b"].append(
                         f"{hand} @{t:.0f}ms {[(n.pitch, n.finger) for n in held]}")
 
-            # A9 — pitch 순 ↔ 손가락 순 단조성
-            # 엄지(1번)는 제외한다. 엄지 넘기기(thumb-under) 중에는 엄지가 다른
-            # 손가락보다 높은(오른손)/낮은(왼손) 건반에 놓이는 것이 정상 주법이며,
-            # 손바닥 아래로 지나가므로 2~5번의 상호 순서만 유지되면 연주 가능하다.
-            others = [f for f in fingers if f != 1]
-            if hand == "Right":
-                ok = all(others[k] < others[k + 1] for k in range(len(others) - 1))
-            else:
-                ok = all(others[k] > others[k + 1] for k in range(len(others) - 1))
+            # A9 — pitch 순 ↔ 손가락 순 단조성 + 엄지 교차량 한계
+            # 엄지 넘기기(thumb-under) 중에는 엄지가 다른 손가락보다 높은(오른손)/
+            # 낮은(왼손) 건반에 놓이는 것이 정상 주법이지만, 지나칠 수 있는 양에는
+            # 실측 손 기준 한계가 있다. 판정은 엔진 함수를 그대로 쓴다 (단일 출처).
+            hand_id = 1 if hand == "Right" else 0
+            ok = count_order_violations(
+                [(n.pitch, n.finger) for n in held], hand_id) == 0
             if not ok:
                 mono_bad += 1
                 if len(examples["A9"]) < 3:
@@ -663,7 +663,7 @@ def evaluate(path):
          f"{i_dup} / {i_instants}시점 ({_pc(i_dup, i_instants)})", _verdict(i_dup))
     _row("A8b. 동일 건반 중복 점유 [순간단위]",
          f"{i_key} / {i_instants}시점 ({_pc(i_key, i_instants)})", _verdict(i_key))
-    _row("A9. Monotonicity 위반 [순간단위]",
+    _row("A9. 손가락 순서·엄지 교차 위반 [순간단위]",
          f"{i_mono} / {i_instants}시점 ({_pc(i_mono, i_instants)})", _verdict(i_mono))
     print(LINE)
     _row("[A] 하드 제약 위반 합계", f"{hard_total}건", _verdict(hard_total))

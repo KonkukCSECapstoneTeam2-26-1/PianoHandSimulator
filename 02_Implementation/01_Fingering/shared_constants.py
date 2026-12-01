@@ -148,6 +148,32 @@ MAX_SPAN = {pair: min(limit, _geometric_max_span(pair))
 
 DEFAULT_MAX_SPAN = 12    # 표에 없는 쌍(같은 손가락 등)의 기본 한계
 
+# 엄지가 다른 손가락을 지나칠 수 있는 최대 반음 — 손가락 순서 제약(C3)의 예외 폭.
+#
+# 왜 필요한가. 순간 단위 순서 제약에서 **엄지를 판정에서 통째로 빼고 있었다.**
+# 엄지 넘기기 중에는 엄지가 다른 손가락보다 새끼 쪽 건반에 놓이는 것이 정상
+# 주법이라는 이유였는데, 그 면제가 **잡고 있는 자세**에까지 적용됐다.
+# 1.1초 동안 소지보다 높은 건반을 누르고 있는 엄지는 지나가는 동작이 아니라
+# 손을 뒤집은 정지 자세다.
+#
+# 실측(2026-12-01, 25곡 19,860음): 교차쌍 531개가 전부 엄지를 끼고 있었고
+# (엄지 무관 쌍 0개), 그중 440개는 아래 기하 한계를 넘었다. 기준 코퍼스
+# ref_12_wide_sustain 162개 · ref_04_pedal_arpeggio 1개가 포함되므로
+# 입력의 연주 가능성 문제가 아니라 **엔진 정확도 문제**다.
+# 상세: `01_Design/20_Thumb_Cross_Constraint.md`
+#
+# 값은 실측 손(hand_model)과 IK 벌림 한계에서 계산한다 — MAX_SPAN 과 같은 방식.
+# 교육학 기준을 따로 두지 않는다. 교차는 '바람직한가' 가 아니라 '닿는가' 의
+# 문제이고, 닿는 범위 안이라면 비용 함수의 cross 벌점이 이미 억제하고 있다.
+def _geometric_max_thumb_cross(finger):
+    """엄지가 그 손가락을 지나칠 수 있는 최대 반음 (내림, 음수는 0)."""
+    semis = hand_model.max_thumb_cross_semitones(finger, OCTAVE_WIDTH_MM)
+    return max(0, int(semis))
+
+MAX_THUMB_CROSS = {f: _geometric_max_thumb_cross(f) for f in (2, 3, 4, 5)}
+#   실측 손 기준 결과: {2: 4, 3: 3, 4: 1, 5: 0} 반음
+#   소지가 0 인 것은 엄지가 소지를 아예 지나칠 수 없다는 뜻이다(기하적으로 −0.48 cm).
+
 # 피아노 교육학 기반 손가락 난이도 (DP 비용 항목)
 FINGER_DIFFICULTY = {1: 0, 2: 0, 3: 0, 4: 6, 5: 3}
 

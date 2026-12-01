@@ -43,6 +43,7 @@ PIANO_MAX_PITCH = shared_constants.MIDI_MAX
 
 # 손가락 쌍별 최대 허용 반음 간격 (하드 제약)
 MAX_SPAN = shared_constants.MAX_SPAN
+MAX_THUMB_CROSS = shared_constants.MAX_THUMB_CROSS
 
 # 손목 가동 범위 (도)
 WRIST_ROM = {
@@ -823,7 +824,63 @@ def _occupies_at(note, t_ms):
     """
     return note.start_ms + note.required_hold_ms > t_ms + OCCUPANCY_TOL_MS
 
-def _state_violates(curr_f, held, curr_chord, chord_sequence):
+def count_order_violations(items, hand_id):
+    """(pitch, finger) 쌍 목록이 손가락 순서 제약(C3)을 어기는 횟수.
+
+    한 순간에 **동시에 눌려 있는** 건반 집합에 대해 쓴다. 두 부분으로 나뉜다.
+
+    **(1) 2~5번의 상호 순서** — pitch 순으로 늘어놓았을 때 손가락 번호도
+    단조여야 한다(오른손 증가, 왼손 감소). 어기면 손가락이 서로를 통과한
+    자세가 된다.
+
+    **(2) 엄지의 교차량** — 엄지는 손바닥 아래로 들어가므로 다른 손가락보다
+    새끼 쪽 건반에 놓일 수 있다(엄지 넘기기). 다만 **무한히는 아니다.**
+    `MAX_THUMB_CROSS` 가 실측 손에서 계산한 손가락별 한계이며, 이를 넘으면
+    손을 뒤집어야 하는 자세다.
+
+    예전에는 (2) 를 검사하지 않고 엄지를 판정에서 통째로 뺐다. 그래서 1.1초
+    동안 소지보다 높은 건반을 잡고 있는 엄지가 통과했다.
+    근거와 실측: `01_Design/20_Thumb_Cross_Constraint.md`
+    """
+    items = sorted(items)
+    count = 0
+
+    others = [f for _p, f in items if f != 1]
+    for k in range(len(others) - 1):
+        if hand_id == 1:
+            if others[k] >= others[k + 1]:
+                count += 1
+        else:
+            if others[k] <= others[k + 1]:
+                count += 1
+
+    return count + count_thumb_cross_violations(items, hand_id)
+
+
+def count_thumb_cross_violations(items, hand_id):
+    """엄지가 다른 손가락을 `MAX_THUMB_CROSS` 보다 많이 지나친 쌍의 수.
+
+    `count_order_violations` 의 (2) 부분만 따로 뽑은 것이다. 2~5번의 상호 순서는
+    "바람직한가" 가 섞인 선호도 성격이 있지만, 이쪽은 실측 손의 기하 한계이므로
+    **span 과 같은 등급의 하드 제약**이다. 빔 가지치기(`_state_violates`)가
+    이것만 보는 이유다.
+    """
+    thumbs = [p for p, f in items if f == 1]
+    if not thumbs:
+        return 0
+    count = 0
+    for p, f in items:
+        if f == 1:
+            continue
+        limit = MAX_THUMB_CROSS.get(f, 0)
+        for tp in thumbs:
+            cross = (tp - p) if hand_id == 1 else (p - tp)
+            if cross > limit:
+                count += 1
+    return count
+
+
+def _state_violates(curr_f, held, curr_chord, chord_sequence, hand_id):
     """이 DP 상태가 하드 제약을 어기는가 (빔 가지치기 정렬용).
 
     0 = 위반 없음, 1 = 위반. 비용과 달리 '정도'를 재지 않고 있고/없고만 본다.
@@ -833,7 +890,9 @@ def _state_violates(curr_f, held, curr_chord, chord_sequence):
     판단해 남긴 상태가 실제로는 위반인 경우가 생겨, 정렬이 의도대로 동작하지 않는다.
       - 한 손가락이 두 건반을 동시에 (현재 화음 + 아직 눌려 있는 음)
       - 현재 화음과 점유 중인 음을 합친 집합에서 손가락 쌍의 손 범위 초과
-    순서 역전은 선호도 성격이 섞여 있어 제외한다.
+      - 엄지가 다른 손가락을 MAX_THUMB_CROSS 보다 많이 지나침
+    2~5번의 상호 순서 역전은 선호도 성격이 섞여 있어 제외한다. 엄지 교차량은
+    실측 손의 기하 한계이므로 span 과 같은 등급으로 보고 포함한다.
     """
     items = [(n.pitch, f) for n, f in zip(curr_chord, curr_f)]
     for (ci, pi, f) in held:
@@ -850,6 +909,8 @@ def _state_violates(curr_f, held, curr_chord, chord_sequence):
             lim = MAX_SPAN.get(tuple(sorted((items[a][1], items[b][1]))), 12)
             if items[b][0] - items[a][0] > lim:
                 return 1
+    if count_thumb_cross_violations(items, hand_id):
+        return 1
     return 0
 
 
@@ -908,17 +969,9 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                 if items[b][0] - items[a][0] > limit:
                     penalty += OCCUPANCY_SPAN_PENALTY
 
-        # 엄지(1번)는 순서 판정에서 제외한다. 엄지 넘기기 중에는 엄지가 다른 손가락보다
-        # 높은(오른손) 또는 낮은(왼손) 건반에 놓이는 것이 정상이며, 이는 손바닥 아래로
-        # 지나가는 동작이라 2~5번의 상호 순서만 유지되면 물리적으로 가능하다.
-        others = [f for f in fingers if f != 1]
-        for k in range(len(others) - 1):
-            if hand_id == 1:
-                if others[k] >= others[k + 1]:
-                    penalty += OCCUPANCY_ORDER_PENALTY
-            else:
-                if others[k] <= others[k + 1]:
-                    penalty += OCCUPANCY_ORDER_PENALTY
+        # 2~5번의 상호 순서 + 엄지의 교차량 한계. 엄지 넘기기는 정상 주법이지만
+        # 지나칠 수 있는 양에는 실측 손 기준 한계가 있다 (count_order_violations 주석).
+        penalty += count_order_violations(items, hand_id) * OCCUPANCY_ORDER_PENALTY
         return penalty
 
     dp = []
@@ -1151,7 +1204,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             kept = sorted(
                 curr_states.items(),
                 key=lambda kv: (_state_violates(kv[0][0], kv[0][1], curr_chord,
-                                                chord_sequence),
+                                                chord_sequence, hand_id),
                                 kv[1][0]))[:DP_BEAM_WIDTH]
             curr_states = dict(kept)
 
@@ -1177,14 +1230,8 @@ def _instant_violation(held, hand_id):
             limit = MAX_SPAN.get(tuple(sorted((items[a][1], items[b][1]))), 12)
             if items[b][0] - items[a][0] > limit:
                 return True
-    # 엄지(1번)는 순서 판정에서 제외 — 엄지 넘기기는 정상 주법이다 (위 주석 참조)
-    others = [f for f in fingers if f != 1]
-    for k in range(len(others) - 1):
-        if hand_id == 1 and others[k] >= others[k + 1]:
-            return True
-        if hand_id == 0 and others[k] <= others[k + 1]:
-            return True
-    return False
+    # 2~5번의 상호 순서 + 엄지의 교차량 한계 (count_order_violations 주석 참조)
+    return count_order_violations(items, hand_id) > 0
 
 def resolve_instant_conflicts(all_notes):
     """순간 단위 물리 제약 위반을 해소한다 (설계안 11번 문서 4단계).

@@ -3,7 +3,7 @@
         "pitch": 36,
         "start_ms": 0.0,
         "duration_ms": 950.0,
-        "key_hold_ms": 950.0,
+        "key_hold_ms": 500.0,
         "pedal_down": true,
         "hand": "Left",
         "role": "BASS",

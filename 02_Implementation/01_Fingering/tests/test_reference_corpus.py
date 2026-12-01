@@ -183,14 +183,23 @@ def engine_violations(path, resolve=True):
             fingers = [n["finger"] for n in held]
             if len(set(fingers)) != len(fingers):
                 dup_bad += 1
-            # 엄지(1번)는 순서 판정에서 제외한다. 엄지 넘기기(thumb-under) 중에는
-            # 엄지가 다른 손가락보다 높은(오른손)/낮은(왼손) 건반에 놓이며, 손바닥
-            # 아래로 지나가므로 2~5번의 상호 순서만 유지되면 연주 가능하다.
-            # 엄지와 다른 손가락 사이의 간격은 위 MAX_SPAN 검사가 계속 제한한다.
+            # 2~5번의 상호 순서. 엄지는 손바닥 아래로 지나가므로 이 줄에서는 뺀다.
             others = [f for f in fingers if f != 1]
             ordered = (all(others[k] < others[k + 1] for k in range(len(others) - 1))
                        if hand == 1 else
                        all(others[k] > others[k + 1] for k in range(len(others) - 1)))
+            # 엄지 넘기기는 정상 주법이지만 **지나칠 수 있는 양에 한계가 있다.**
+            # 1.1초간 소지보다 높은 건반을 잡고 있는 엄지는 손을 뒤집은 자세다.
+            # 한계는 실측 손에서 계산한 engine.MAX_THUMB_CROSS 다.
+            # (엔진 비의존 검증이므로 판정 로직은 여기서 따로 구현한다.)
+            for t_note in (n for n in held if n["finger"] == 1):
+                for o in held:
+                    if o["finger"] == 1:
+                        continue
+                    cross = ((t_note["pitch"] - o["pitch"]) if hand == 1
+                             else (o["pitch"] - t_note["pitch"]))
+                    if cross > engine.MAX_THUMB_CROSS.get(o["finger"], 0):
+                        ordered = False
             if not ordered:
                 mono_bad += 1
     return instants, span_bad, dup_bad, mono_bad, rs
