@@ -1720,19 +1720,26 @@ private:
         //ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
         ubo.model = glm::mat4(1.0f);
         //ubo.view = glm::lookAt(glm::vec3(0.0f, 0.0f, -4.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
-        // 카메라를 오른손(wristPos[1]) 뒤쪽 위에 고정하고 오른손 Z(좌우)를 따라감. 손목 자체가 이미 보간되어
-        // 움직이지만 도약할 때 화면이 덜 흔들리도록 한 번 더 부드럽게 보간
+        // 카메라가 오른손 중심(손목 + 손가락 관절 평균)을 바라보며 그 주위를 공전한다.
+        // 손 중심은 도약할 때 화면이 덜 흔들리도록 한 번 더 부드럽게 보간한다.
+        glm::vec3 handCenter = wristPos[1];
+        for (int f = 0; f < 5; f++)
+            for (int j = 0; j < 4; j++) handCenter += hand[5 + f].joints[j].pos;
+        handCenter /= 21.0f;
         static float lastCamTime = time;
-        static float cameraZ = wristPos[1].z;
+        static glm::vec3 camCenter = handCenter;
         float camDt = glm::clamp(time - lastCamTime, 0.0f, 0.1f);
         lastCamTime = time;
         const float cameraFollowRate = 3.0f;
-        cameraZ = glm::mix(cameraZ, wristPos[1].z, 1.0f - std::exp(-cameraFollowRate * camDt));
+        camCenter = glm::mix(camCenter, handCenter, 1.0f - std::exp(-cameraFollowRate * camDt));
 
-        // 오른손 손목 뒤(X-)·위(Y+)에서 손가락이 건반에 닿는 지점(X 약 0.9, 건반 높이)을 내려다봄
-        const glm::vec3 camTarget(0.9f, -0.4f, cameraZ);
-        const glm::vec3 eye(-3.0f, 3.0f, cameraZ);
-        ubo.view = glm::lookAt(eye, camTarget, glm::vec3(0.0f, 1.0f, 0.0f));
+        const float orbitRadius = 3.5f;                          // 손 중심에서 수평 거리 (IK 단위, 약 18 cm)
+        const float orbitHeight = 2.0f;                          // 손 중심보다 위
+        const float orbitSpeed = glm::radians(30.0f);            // 초당 30도 -> 12초에 한 바퀴
+        const float orbitAngle = time * orbitSpeed;
+        const glm::vec3 eye = camCenter + glm::vec3(-std::cos(orbitAngle) * orbitRadius, orbitHeight,
+                                                    std::sin(orbitAngle) * orbitRadius);   // 0도 = 손 뒤(X-)에서 시작
+        ubo.view = glm::lookAt(eye, camCenter, glm::vec3(0.0f, 1.0f, 0.0f));
         //float camRadius = 3.5f;
         //float camX = 1.0f + sin(time * 0.5f) * camRadius;
         //float camZ = cos(time * 0.5f) * camRadius;
