@@ -258,6 +258,11 @@ const float kThumbRestLiftMm = static_cast<float>(envInt("PH_THUMB_REST_LIFT_MM"
 //   deb_clai 오른손 0 / 2 / 3 / 5 mm: 쉬는 중지 손끝 1.32 / 1.13 / 1.03 / 0.82 cm, 새끼 p10 0.53 / 0.33 / 0.23 / 0.03 cm,
 //   이웃 겹침 5.1 / 6.0 / 6.8 / 9.0%, 손끝 정확도는 변화 없음. 5 mm 는 새끼가 건반에 닿을 정도라 3 mm.
 const float kRestDropMm = static_cast<float>(envInt("PH_REST_DROP_MM", 3));
+//   PH_REST_SPLAY_PCT  쉬는 손가락 좌우 줄의 벌림을 중지 기준으로 몇 % 남길지(기본 50, 100 = MetaHuman 기준 자세 벌림 그대로).
+//   기준 자세는 손가락을 펼친 자세(약지 16.9 / 소지 25.5도, 중지 7.3도)라 쉬는 약지가 중지에서 멀리 뻗었다.
+//   deb_clai 오른손, 중지도 쉬는 프레임의 약지-중지 손끝 간격(뿌리 간격 1.87 cm) 100 / 50 / 0%: 2.74 / 2.28 / 1.83 cm,
+//   약지 거의 다 편(뿌리->손끝 > 0.9 길이) 프레임 35.8 / 24.1 / 17.0%, 손끝 정확도·겹침 변화 없음. 0% 는 손가락이 나란해 뻣뻣해 보여 50%.
+const float kRestSplayPct = static_cast<float>(envInt("PH_REST_SPLAY_PCT", 50));
 //   PH_PINKY_SIDE_MM  새끼가 누르는 동안 손목 목표를 손 좌표계 새끼 쪽으로 옮기는 거리(mm, 기본 10, 0 = 끔).
 //   새끼는 짧아 화음(특히 엄지와 옥타브)에서 손목 평균 위치로는 옆으로도 모자랐다(손끝이 목표보다 0.89 cm 엄지 쪽).
 //   deb_clai 오른손 0 / 5 / 10 / 15 / 20 / 30 mm: 새끼 실패(>= 1 cm) 40.5 / 37.7 / 25.3 / 24.3 / 22.7 / 42.7%,
@@ -2125,7 +2130,9 @@ private:
         const float kRestFollowMax = 0.8f;                               // 최대 따라가는 비율
         // 쉬는 손가락의 좌우 줄: 뿌리에서 기준 자세 벌림 각도 방향으로 fwd 만큼 뻗었을 때의 손 좌표계 z
         auto restSplay = [&](int i, float fwd) {
-            return hand[i].rootOffset.z - fwd * std::tan(glm::radians(hand[i].refAbdDeg)); // abd + 는 +y 회전 = -z 쪽
+            const float midAbd = hand[(i / 5) * 5 + 2].refAbdDeg;
+            const float abd = midAbd + kRestSplayPct * 0.01f * (hand[i].refAbdDeg - midAbd);   // 중지 방향 기준으로 벌림을 줄임
+            return hand[i].rootOffset.z - fwd * std::tan(glm::radians(abd)); // abd + 는 +y 회전 = -z 쪽
         };
         // [타건 깊이 최적화] 예전에는 손가락마다 고정된 깊이(흰 0.8 / 검은 1.3)를 눌러서, 손목이 조금만 어긋나도
         // 손가락이 무리하게 뻗거나 접혔다. 좌우(z)는 건반 중앙, 높이(y)는 눌린 높이로 두고, 앞뒤(x)만 건반 길이 안에서
@@ -2240,7 +2247,9 @@ private:
                     fwd = std::clamp(fwd, fMin, fMax);
                 }
                 // 좌우: 기준 자세의 벌림 방향(새끼 쪽일수록 더 벌어짐)으로 뻗은 줄
-                glm::vec3 tip = wristPos[h] + wristRot[h] * (hand[i].rootOffset + glm::vec3(fwd, 0.0f, restSplay(i, fwd)));
+                // restSplay 는 뿌리 z 를 포함한 손 좌표계 z 다. 예전에는 rootOffset 에 더해 뿌리 z 가 두 번 들어가, 쉬는 검지·약지·소지가
+                // 뿌리 간격만큼 더 벌어졌다(약지 손끝이 중지에서 4.0 cm, 뿌리 간격 1.87 cm). fea4c8a 부터 있던 버그 (12/2 수정).
+                glm::vec3 tip = wristPos[h] + wristRot[h] * glm::vec3(hand[i].rootOffset.x + fwd, hand[i].rootOffset.y, restSplay(i, fwd));
                 tip.y = keyTopY + kRestLift;
                 return tip;
             };
@@ -2616,6 +2625,7 @@ private:
         double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
         std::vector<float> restTipAboveKeyCm[5]; double restTipVsTargetYCm[5] = {};               // 쉬는 손끝 높이
+        std::vector<float> restReach[5]; std::vector<glm::vec2> restVsMiddle[5], restVsMiddleBoth[5]; double restAbd[5] = {};   // 쉬는 손가락 모양
         glm::dvec3 pressErrVec[5] = {}; double pressNeedSum[5] = {}, pressAngSum[5][3] = {}; long pressNeedOver[5] = {};   // 누르는 손가락
         std::vector<float> wristOverCm; long wristOverAt[5][4] = {}; double wristAboveKeyCmSum = 0.0;   // 손목 높이 진단
         long thumbHypN[2] = {}, thumbHyp[2][2] = {}, thumbHyp10[2][2] = {};   // [누름/쉼][MCP/IP] 젖힘 프레임
@@ -2691,6 +2701,15 @@ private:
                 if (eD >= 1.0f) ++restMissD[f];
                 restErrSamples[f].push_back(eS);
                 restTipAboveKeyCm[f].push_back((tip.y - (-0.5f)) * cmPerUnit);          // 손끝의 흰 건반 윗면 위 높이
+                if (f >= 1) {   // 쉬는 손가락 모양: 뿌리->손끝 / 손가락 길이(1 = 다 폄), 중지 손끝과의 좌우·앞뒤 차, 벌림 각도
+                    const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
+                    const float len = kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2];
+                    restReach[f].push_back(glm::distance(hand[i].joints[0].pos, tip) * cmPerUnit / len);
+                    const glm::vec3 d = Rt * (tip - hand[7].joints[3].pos) * cmPerUnit;   // 중지 손끝 기준
+                    restVsMiddle[f].push_back(glm::vec2(d.x, std::abs(d.z)));
+                    if (!diagPressing[7]) restVsMiddleBoth[f].push_back(glm::vec2(d.x, std::abs(d.z)));   // 중지도 쉬는 프레임
+                    restAbd[f] += glm::degrees(hand[i].joints[0].angle.y);
+                }
                 restTipVsTargetYCm[f] += (tip.y - diagDesired[i].y) * cmPerUnit;        // 최종 대기 목표보다 위(+) / 아래(-)
                 for (int j = 0; j < 3; ++j) restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
                 if (f == 0) {
@@ -2797,6 +2816,26 @@ private:
                 std::cout << std::fixed << std::setprecision(2) << "[Export] REST height " << fingerNames[f] << ": tip above white key top median "
                           << v[v.size() / 2] << " cm, p10 " << v[v.size() / 10] << ", p90 " << v[v.size() * 9 / 10]
                           << " | tip vs rest target height mean " << restTipVsTargetYCm[f] / v.size() << " cm" << std::endl;
+            }
+            if (!restReach[f].empty()) {
+                auto r = restReach[f];
+                std::sort(r.begin(), r.end());
+                std::vector<float> fx, sz;
+                for (const auto& v : restVsMiddle[f]) { fx.push_back(v.x); sz.push_back(v.y); }
+                std::sort(fx.begin(), fx.end()); std::sort(sz.begin(), sz.end());
+                long straight = 0; for (float x : r) if (x > 0.9f) ++straight;
+                const size_t n = r.size();
+                std::cout << std::fixed << std::setprecision(2) << "[Export] REST shape " << fingerNames[f] << ": root->tip / length median "
+                          << r[n / 2] << ", p90 " << r[n * 9 / 10] << ", > 0.9 " << std::setprecision(1) << 100.0 * straight / n
+                          << "% | vs middle tip: fwd median " << std::setprecision(2) << fx[n / 2] << " p90 " << fx[n * 9 / 10]
+                          << " cm, side gap median " << sz[n / 2] << " p90 " << sz[n * 9 / 10] << " cm | abd mean "
+                          << std::setprecision(1) << restAbd[f] / n << " deg";
+                if (restVsMiddleBoth[f].size() > 10) {
+                    std::vector<float> g; for (const auto& v : restVsMiddleBoth[f]) g.push_back(v.y);
+                    std::sort(g.begin(), g.end());
+                    std::cout << std::setprecision(2) << " | middle also resting (" << g.size() << "): side gap median " << g[g.size() / 2] << " p90 " << g[g.size() * 9 / 10] << " cm";
+                }
+                std::cout << std::endl;
             }
             if (pressCount[f] > 0) {
                 const double n = pressCount[f];
