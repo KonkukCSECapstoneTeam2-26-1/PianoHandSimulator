@@ -729,8 +729,11 @@ private:
                     // CMC 젖힘 15 -> 25도 (12/2): 15도에서는 쉬는 엄지를 더 들 수 없어 스키닝 후 흰 건반에 파묻혔다
                     // (뼈대 최저점 중앙값 0.98 cm 에서 포화). MCP 한계가 60도라 갈고리 해는 다시 나오지 않았다(쉬는 MCP/IP 약 0도).
                     hand[i].joints[0].limits = deg2rad(50.0f, kThumbCmcExtDeg, -40.0f, 40.0f, 0.0f, 15.0f);
-                    hand[i].joints[1].limits = deg2rad(60.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                    hand[i].joints[2].limits = deg2rad(32.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f); // IP(끝마디)는 요청대로 좁게 유지
+                    // MCP / IP 젖힘 15 -> 0도 (12/2): 솔버가 손끝만 맞추느라 MCP/IP 를 손등 쪽으로 젖혀(쉬는 프레임 70% 이상,
+                    // 최대 -15도) UE 에서 엄지 관절이 역으로 꺾여 보였다. 젖힘이 필요하면 CMC 젖힘(kThumbCmcExtDeg)이 맡는다.
+                    // deb_clai 오른손: 엄지 흰 건반 1 cm 이내 72.9 -> 76.9%, 미수렴 35.2 -> 37.4%.
+                    hand[i].joints[1].limits = deg2rad(60.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                    hand[i].joints[2].limits = deg2rad(32.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f); // IP(끝마디)는 요청대로 좁게 유지
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     // rootOffset 은 손 좌표계(손목 = 원점)에서 잰다. 손가락 뿌리 줄은 손목에서 손바닥 길이만큼 앞이고,
                     // 엄지 CMC 는 그 줄에서 kThumbRootBackCm 만큼 다시 손목 쪽이다.
@@ -2560,6 +2563,7 @@ private:
         std::vector<float> restErrSamples[5];
         double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
+        long thumbHypN[2] = {}, thumbHyp[2][2] = {}, thumbHyp10[2][2] = {};   // [누름/쉼][MCP/IP] 젖힘 프레임
         std::vector<float> thumbRestClearCm;   // 쉬는 엄지 뼈대(MCP/IP/끝) 최저점의 흰 건반 윗면 위 높이 (cm)
         for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
         float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
@@ -2576,6 +2580,17 @@ private:
                 updateJacobianKinematics(t, getActiveNotesForCurrentTime(t));
             }
             const float timeMs = frame * 1000.0f / fps;
+
+            // 엄지 젖힘 진단: MCP / IP 가 일자(0도)보다 손등 쪽으로 젖혀진 프레임 (누름 / 쉼). UE 에서 역으로 꺾여 보이는 자세
+            {
+                const int k = diagPressing[5] ? 0 : 1;
+                ++thumbHypN[k];
+                for (int j = 1; j <= 2; ++j) {
+                    const float flexDeg = -glm::degrees(hand[5].joints[j].angle.x);
+                    if (flexDeg < 0.0f) ++thumbHyp[k][j - 1];
+                    if (flexDeg < -10.0f) ++thumbHyp10[k][j - 1];
+                }
+            }
 
             // 겹침 진단: 이웃(검지~소지) 중 한쪽만 누르는 프레임에서 (a) 손끝 좌우 순서 뒤집힘, (b) 뼈대 최소 거리 < 1.0 cm
             for (int f = 1; f < 4; ++f) {
@@ -2695,6 +2710,13 @@ private:
                       << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
                       << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
                       << " / " << restAngSum[f][2] / restCount[f] << std::endl;
+        }
+        for (int k = 0; k < 2; ++k) {
+            const double n = std::max(1L, thumbHypN[k]);
+            std::cout << std::fixed << std::setprecision(1) << "[Export] THUMB hyperextension (" << (k ? "rest" : "press")
+                      << ", " << thumbHypN[k] << " frames): MCP < 0 " << 100.0 * thumbHyp[k][0] / n << "% (< -10 "
+                      << 100.0 * thumbHyp10[k][0] / n << "%), IP < 0 " << 100.0 * thumbHyp[k][1] / n << "% (< -10 "
+                      << 100.0 * thumbHyp10[k][1] / n << "%)" << std::endl;
         }
         if (!thumbRestClearCm.empty()) {   // 스키닝 엄지 살 두께보다 낮으면 흰 건반 속으로 파묻혀 보인다
             auto& v = thumbRestClearCm;

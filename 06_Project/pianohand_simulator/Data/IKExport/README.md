@@ -12,7 +12,16 @@ exec(open(unreal.Paths.project_dir() + 'Scripts/run_ik_import_deb_clai.py').read
 | `deb_clai_joints.csv` | 손가락 관절 각도 (기준 자세 대비 변화량, 형식은 `Docs/Kyungmin/IK_Handoff_Format.md`) |
 | `deb_clai_wrist.csv` | 손목 위치·회전 |
 
-## 현재 버전 (2026-12-02)
+## 현재 버전 (2026-12-02, 2차)
+
+- 엄지 MCP / IP 가 손등 쪽으로 젖혀져 UE 에서 역으로 꺾여 보이던 문제 수정
+  - IK 엄지 MCP / IP 젖힘 한계 15 → 0도 (CMC 젖힘 25도는 유지)
+  - 젖힘 프레임: 쉬는 엄지 MCP 71.3 / IP 74.3% → 0%, 누르는 엄지 17.7 / 34.1% → 0%
+  - CSV 확인: UE 최종 각도(기준 자세 + CSV) thumb_02 / thumb_03 최솟값 0.00도
+  - 엄지 흰 건반 1 cm 이내 72.9 → 76.9%, IK 미수렴 35.2 → 37.4%, 쉬는 엄지 높이 그대로(중앙값 1.86 cm)
+  - 엄지 한 프레임 관절 변화 경고 감소: thumb_02 73.3 → 58.8도, thumb_03 47.0 → 32.0도
+
+## 이전 버전 (2026-12-02, 1차)
 
 - 생성: `02_Implementation/02_IK` Release, `PH_EXPORT_CSV=1 PH_EXPORT_ONLY=1` (deb_clai, 7447 프레임, 30 FPS)
 - 변경: 쉬는 엄지가 스키닝 후 흰 건반에 파묻히던 문제 수정
