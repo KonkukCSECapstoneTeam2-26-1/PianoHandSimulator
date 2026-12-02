@@ -3,7 +3,7 @@
     exec(open(r'<project>/Scripts/add_wrist_motion.py').read())
 
 On by default: Play moves the hand (and the Flesh actor with it)
-along the IK wrist path (Saved/IKExport/deb_clai_wrist.csv). Press M in Play to turn it off / on.
+along the IK wrist path (Data/IKExport/deb_clai_wrist.csv). Press M in Play to turn it off / on.
 Running it again only updates the settings below; the component is not added twice.
 """
 import unreal
@@ -13,7 +13,7 @@ HAND = 'PH_MH_Hand'
 CAMERA = 'PH_PlayCamera'
 SETTINGS = dict(
     enabled=True,
-    wrist_csv='Saved/IKExport/deb_clai_wrist.csv',
+    wrist_csv='Data/IKExport/deb_clai_wrist.csv',     # git-tracked IK export (Data/IKExport/README.md)
     motion_scale=1.0,
     smoothing_seconds=0.0,
     camera_follow=globals().get('PH_WRIST_CAMERA_FOLLOW', 0.0),
