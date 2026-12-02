@@ -58,6 +58,42 @@ FINGER_WRIST_OFFSET_R = shared_constants.FINGER_WRIST_OFFSET_R
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
 
+# 성부별 손가락 선호. 실험 시 이 이름들을 바꿔치기한다 (tools/measure_finger_balance.py).
+ROLE_AFFINITY = shared_constants.ROLE_AFFINITY
+ROLE_AFFINITY_CHORD_ONLY = shared_constants.ROLE_AFFINITY_CHORD_ONLY
+HAND_SHAPE_PENALTY = shared_constants.HAND_SHAPE_PENALTY
+
+#: 손가락 쌍의 '자연 간격' (반음). 실측 손의 기준 자세 손끝 위치에서 나온다.
+#: 오른손 기준이지만 간격의 절댓값이므로 양손 공통이다.
+NATURAL_GAP = {
+    (a, b): abs(shared_constants.FINGER_WRIST_OFFSET_R[b]
+                - shared_constants.FINGER_WRIST_OFFSET_R[a])
+    for a in range(1, 6) for b in range(a + 1, 6)
+}
+
+
+def hand_shape_cost(notes, fingers):
+    """간격 배분이 손의 자연 모양에서 벗어난 양 (반음 합).
+
+    `MAX_SPAN` 은 상한만 보므로, 그 안에서 간격을 어떻게 나눠 짚을지에 대한
+    기준이 없었다. 그 결과 도-미-솔을 1-2-5 로 짚어 중지·약지가 가운데서
+    떠 있는 모양이 나왔다 (1-3-5 와 비용이 동률이어서 조합 순서로 갈렸다).
+
+    쌍마다 `|실제 간격 − 자연 간격|` 을 더한다. 호출 측이 가중치를 곱한다.
+    상세: `01_Design/22_Finger_Balance.md`
+    """
+    if len(notes) < 2:
+        return 0.0
+    dev = 0.0
+    for i in range(len(notes)):
+        for j in range(i + 1, len(notes)):
+            fa, fb = fingers[i], fingers[j]
+            if fa == fb:
+                continue
+            nat = NATURAL_GAP[(fa, fb) if fa < fb else (fb, fa)]
+            dev += abs(abs(notes[j].pitch - notes[i].pitch) - nat)
+    return dev
+
 # 포지션(5지 묶음) 전환 임계값 (반음)
 POSITION_SHIFT_THRESHOLD = shared_constants.POSITION_SHIFT_THRESHOLD
 
@@ -987,7 +1023,8 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     is_possible = False; break
             if not is_possible: break
         if is_possible:
-            cost = sum(FINGER_DIFFICULTY[f] for f in f_tuple)
+            cost = (sum(FINGER_DIFFICULTY[f] for f in f_tuple)
+                    + HAND_SHAPE_PENALTY * hand_shape_cost(first_chord, f_tuple))
             first_states[(f_tuple, EMPTY_HELD)] = (cost, None)
 
     if not first_states:
@@ -1013,29 +1050,19 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     hard += 5000
 
         # 2. Role Affinity (손마다 해부학적으로 다르게 적용)
+        #
+        # 표는 `shared_constants.ROLE_AFFINITY` 가 단일 출처다.
+        #
+        # **단음에는 적용하지 않는다.** 성부 선호는 "화음 안에서 어느 음이 위냐" 를
+        # 말하는 규칙인데, 오른손 단음은 파싱 단계에서 전부 MELODY 로 태깅되므로
+        # (비교 대상이 없는데도 그 순간의 최상성부이기 때문) 선호가 "특정 손가락을
+        # 무조건 좋아하는" 규칙으로 변질된다. 실측상 그 결과가 오른손 약지
+        # 27.2% · 중지 12.8% 였다. 상세: `01_Design/22_Finger_Balance.md`
         role_penalty = 0
-        for i, f in enumerate(curr_f_tuple):
-            note = curr_notes[i]
-            if note.role == "MELODY":
-                # 오른손: 4번(약지) 선호, 5번은 소폭 선호, 1번은 기피
-                # 왼손: 1번(엄지=가장 높은 음) 선호
-                if hand_id == 1:
-                    if f == 4:      role_penalty -= 12
-                    elif f == 5:    role_penalty -= 6
-                    elif f == 1:    role_penalty += 20
-                else:
-                    if f == 1:      role_penalty -= 12
-                    elif f == 2:    role_penalty -= 6
-                    elif f == 5:    role_penalty += 15
-            elif note.role == "BASS":
-                # 오른손 베이스: 1번(엄지) 선호
-                # 왼손 베이스: 5번(새끼=가장 낮은 음) 선호
-                if hand_id == 1:
-                    if f == 1:      role_penalty -= 10
-                else:
-                    if f == 5:      role_penalty -= 12
-            elif note.role == "INNER":
-                if f in [2, 3]:     role_penalty -= 5
+        if not (ROLE_AFFINITY_CHORD_ONLY and len(curr_notes) == 1):
+            table = ROLE_AFFINITY[hand_id]
+            for i, f in enumerate(curr_f_tuple):
+                role_penalty += table.get(curr_notes[i].role, {}).get(f, 0)
 
         # 3. Melody Continuity
         # step motion(반음~온음)에서 같은 손가락을 유지하면 레가토에 유리 → 보상
@@ -1128,7 +1155,13 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             if curr_notes[i].is_black and f == 1: note_penalty += 25
             if curr_notes[i].is_black and f == 5: note_penalty += 10
 
-        return wrist_move * 2.0 + note_penalty + penalty + role_penalty, hard
+        # 7. 손 모양 — 간격 배분이 손의 자연 모양에서 벗어난 양.
+        #    MAX_SPAN 은 상한만 보므로 그 안의 배분에는 기준이 없었다
+        #    (hand_shape_cost 주석 참조).
+        shape = HAND_SHAPE_PENALTY * hand_shape_cost(curr_notes, curr_f_tuple)
+
+        return (wrist_move * 2.0 + note_penalty + penalty + role_penalty + shape,
+                hard)
 
     # 경로 누적값 acc = (전체 비용 합, 위반 합, 한 전이의 최대 위반, 실현 가능성 곱,
     #                    위반한 전이의 개수).
