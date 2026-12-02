@@ -7,8 +7,10 @@
       하드 제약으로 규정한 항목. 정상이라면 모두 0건이어야 한다.
   [B] 분포·품질 지표 — 좋음/나쁨의 절대 기준이 없는 참고값.
 
-주의: "실제 피아니스트 일치율"은 정답 운지 데이터셋이 필요하므로 본 도구의
-범위가 아니다. 상세는 01_Design/10_Fingering_Metrics_Definition.md 참조.
+  [C] 실연 운지 일치율 — 본 도구의 범위가 **아니다.** 정답(기준) 운지 주석을
+      입력으로 받아야 하므로 별도 도구 `tools/pig_match.py` 가 담당한다
+      (Mgen / Mhigh / Msoft). 지표 정의는
+      01_Design/10_Fingering_Metrics_Definition.md §4 참조.
 
 실행:
     python tools/metrics.py <result.json>   # 단일 파일
@@ -739,8 +741,8 @@ def evaluate(path):
     if arp_ex or hs["examples"]:
         print()
 
-    print("  ※ 실제 피아니스트와의 운지 일치율은 기준(정답) 운지 데이터셋이 없어")
-    print("    본 도구로 측정할 수 없음. 01_Design/10_Fingering_Metrics_Definition.md 참조.")
+    print("  ※ 실연 운지 일치율(Mgen/Mhigh/Msoft)은 정답 운지 주석이 필요하므로")
+    print("    본 도구의 범위가 아님. 측정: python tools/pig_match.py")
     print()
     return hard_total
 
