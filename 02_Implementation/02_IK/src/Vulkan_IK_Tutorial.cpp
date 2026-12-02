@@ -254,6 +254,26 @@ const float kAbdDiffMaxDeg = static_cast<float>(envInt("PH_ABD_DIFF_MAX", 30)); 
 // deb_clai 오른손 비교(뼈대 최저점 < 1 cm 비율 / 엄지 흰 건반 1 cm 이내): 예전 85.8 / 74.3%, 젖힘 15 + 18 mm 52.1 / 74.3%
 // (젖힘 한계에 걸려 포화), 20 + 18 mm 5.2 / 73.3%, 25 + 18 mm 0.8 / 72.9%, 30 + 18 mm 0.8 / 72.7%.
 const float kThumbRestLiftMm = static_cast<float>(envInt("PH_THUMB_REST_LIFT_MM", 18));
+//   PH_REST_DROP_MM  쉬는 손가락 대기 목표 높이를 엄지 포함 전부 같은 만큼 낮춤(mm, 기본 3, 0 = 낮추기 전).
+//   deb_clai 오른손 0 / 2 / 3 / 5 mm: 쉬는 중지 손끝 1.32 / 1.13 / 1.03 / 0.82 cm, 새끼 p10 0.53 / 0.33 / 0.23 / 0.03 cm,
+//   이웃 겹침 5.1 / 6.0 / 6.8 / 9.0%, 손끝 정확도는 변화 없음. 5 mm 는 새끼가 건반에 닿을 정도라 3 mm.
+const float kRestDropMm = static_cast<float>(envInt("PH_REST_DROP_MM", 3));
+//   PH_PINKY_SIDE_MM  새끼가 누르는 동안 손목 목표를 손 좌표계 새끼 쪽으로 옮기는 거리(mm, 기본 10, 0 = 끔).
+//   새끼는 짧아 화음(특히 엄지와 옥타브)에서 손목 평균 위치로는 옆으로도 모자랐다(손끝이 목표보다 0.89 cm 엄지 쪽).
+//   deb_clai 오른손 0 / 5 / 10 / 15 / 20 / 30 mm: 새끼 실패(>= 1 cm) 40.5 / 37.7 / 25.3 / 24.3 / 22.7 / 42.7%,
+//   엄지 25.7 / 28.6 / 30.2 / 33.1 / 34.2 / 35.9%, 중지 6.4 / 6.4 / 6.3 / 16.8 / 17.0 / 19.6%. 엄지가 같이 누를 때 빼면 효과가 거의 없었다(38.0%). (운지 3fc7022 이전 측정)
+const float kPinkySideMm = static_cast<float>(envInt("PH_PINKY_SIDE_MM", 10));
+//   PH_PINKY_DROP_MM  새끼가 누르는 동안 손목을 낮추는 거리(mm, 0 = 끔). 새끼는 손목 높이에서 아래로 닿지 않아 PIP/DIP 를 다 편
+//   막대 자세로 뻗었다(뿌리->목표 거리가 손가락 길이의 1.1 배 이상). 이 동안은 다른 손가락 관절이 손목보다 위로 올라올 수 있다.
+//   deb_clai 오른손(새 운지 3fc7022, yaw 6 + 옆 10 mm 기준) 0 / 10 / 15 / 20 mm: 새끼 실패 32.2 / 22.7 / 21.6 / 21.2%, 새끼 MCP/PIP/DIP
+//   65/-1/3 -> 42/20/21 -> 30/33/26 -> 17/47/29도, 전체 손끝 평균 0.55 / 0.52 / 0.51 / 0.51 cm, 손가락 관절이 손목 위인 프레임
+//   0.1 / 20 / 26 / 28% (새끼가 누르는 동안). 새끼가 자연스럽게 굽는 15 mm.
+const float kPinkyDropMm = static_cast<float>(envInt("PH_PINKY_DROP_MM", 15));
+//   PH_WRIST_YAW_BASE_DEG  운지법 손목 yaw 에 더하는 기본 각도(도, + = 새끼 쪽으로 꺾음, 기본 6). 손가락을 편 손에서 새끼 끝이
+//   엄지 끝보다 2.7 cm 앞이라 엄지-새끼 선이 건반 줄과 약 12도 어긋난다. 새끼 쪽으로 꺾으면 엄지가 앞으로 나와 덜 뻗는다.
+//   deb_clai 오른손(옆 10 mm) 0 / 6 / 12 / 18도: 엄지 실패 30.2 / 19.0 / 13.7 / 31.6%, 새끼 25.3 / 35.4 / 37.4 / 48.6%, 전체 0.54 / 0.50 / 0.52 / 0.57 cm
+//   (운지 3fc7022 이전 측정). 12도 이상은 운지법 yaw 와 더해 한계 25도에 자주 걸린다.
+const float kWristYawBaseDeg = static_cast<float>(envInt("PH_WRIST_YAW_BASE_DEG", 6));
 const float kThumbCmcExtDeg = static_cast<float>(envInt("PH_THUMB_CMC_EXT", 25));
 // 손목 위치 (UE 쪽에서도 코드 수정 없이 다시 내보낼 수 있게 환경 변수로 연다. 문서: 06_Project/.../Data/IKExport/README.md)
 //   PH_WRIST_HEIGHT_MM  손목 기본 높이 = 흰 건반 윗면 위 거리(mm, 기본 59 = 0.65 단위). 이동 중 아치·검은 건반 보정은 이 위에 더해진다
@@ -1887,7 +1907,7 @@ private:
             // 운지법 값은 화음(온셋) 단위다. 지속음이 겹치면 가장 최근에 시작한 화음의 목표를 따른다.
             if (gUseWristRotation && note.time_ms > latestOnsetMs[h]) {
                 latestOnsetMs[h] = note.time_ms;
-                wristYawTargetDeg[h] = std::clamp(note.wrist_yaw_deg, -kWristYawLimitDeg, kWristYawLimitDeg);
+                wristYawTargetDeg[h] = std::clamp(note.wrist_yaw_deg + kWristYawBaseDeg, -kWristYawLimitDeg, kWristYawLimitDeg);
                 wristRollTargetDeg[h] = std::clamp(kWristRollGain * note.wrist_roll_deg, -kWristRollLimitDeg, kWristRollLimitDeg);
             }
         }
@@ -1940,10 +1960,20 @@ private:
             const glm::vec3 w = key - wristRot[h] * lane;
             wristXZSum[h] += glm::vec2(w.x, w.z);
         }
+        bool pinkyPressingHand[2] = { false, false };   // 새끼가 누르는 중 (손목 옆 이동·낮추기)
         for (int h = 0; h < 2; h++) {
             if (noteCount[h] == 0) continue;
             wristTargetPos[h].x = wristXZSum[h].x / noteCount[h];
             wristTargetPos[h].z = wristXZSum[h].y / noteCount[h];
+            // 새끼가 누르는 동안 손목을 새끼 쪽으로 (PH_PINKY_SIDE_MM). 손 좌표계 옆 축이라 손목 yaw 를 따라 돈다.
+            bool& pinkyPressing = pinkyPressingHand[h];
+            for (const auto& note : activeNotes) if (note.hand == h && note.finger == 5) pinkyPressing = true;
+            if (pinkyPressing && kPinkySideMm != 0.0f) {
+                const float pinkySide = (h == 0) ? -1.0f : 1.0f;
+                const glm::vec3 s = wristRot[h] * glm::vec3(0.0f, 0.0f, pinkySide * kPinkySideMm * 0.1f * kIkUnitPerCm);
+                wristTargetPos[h].x += s.x;
+                wristTargetPos[h].z += s.z;
+            }
             if (gUseFingeringWristX && !std::isnan(latestWristXmm[h])) {
                 // 운지법 가로 좌표(mm, A0 왼쪽 모서리 원점, 백건 중심 = index*W + W/2) -> IK z (C4 중심 = 0).
                 // C4 는 A0 부터 23번째 흰 건반이라 C4 중심 = 23.5 W.
@@ -1978,7 +2008,9 @@ private:
             cur.z = glm::mix(cur.z, target.z, wristMoveAlpha);
             // Y축(상하) 아치형 곡선 + 검은 건반 보정: 남은 이동 거리(XZ)가 멀수록, 검은 건반을 누를수록 손목을 들어올림
             const float remainingTravel = glm::length(glm::vec2(target.x - cur.x, target.z - cur.z));
-            const float targetY = baseWristY + remainingTravel * arcMultiplier + wristBlackBias[h];
+            // 새끼가 누르는 동안 손목을 낮춘다 (PH_PINKY_DROP_MM): 새끼는 손목 높이에서 아래로 닿지 않아 막대처럼 뻗었다
+            const float pinkyDrop = pinkyPressingHand[h] ? kPinkyDropMm * 0.1f * kIkUnitPerCm : 0.0f;
+            const float targetY = baseWristY + remainingTravel * arcMultiplier + wristBlackBias[h] - pinkyDrop;
             cur.y = glm::mix(cur.y, targetY, wristLiftAlpha);
         }
 
@@ -2082,8 +2114,8 @@ private:
         // - 높이: 손끝 아래 건반 윗면에서 kRestLift 만큼만 띄움 (타건 높이 바로 위)
         // - 앞뒤: 그 높이에서 "편한 곡선 자세"(PIP/DIP 는 이완 각도로 고정, MCP 만 돌림)로 닿는 거리
         // - 좌우: 자기 손가락 줄 (손 좌표계, 손목 회전을 따라 돎)
-        const float kRestLift = 0.5f * kIkUnitPerCm;          // 건반 위 0.5 cm
-        const float kThumbRestLift = kThumbRestLiftMm * 0.1f * kIkUnitPerCm;   // 엄지: 뼈대 최저점 높이 (아래 thumbRestTip)
+        const float kRestLift = (5.0f - kRestDropMm) * 0.1f * kIkUnitPerCm;          // 건반 위 0.5 cm - PH_REST_DROP_MM (기본 0.2 cm)
+        const float kThumbRestLift = (kThumbRestLiftMm - kRestDropMm) * 0.1f * kIkUnitPerCm;   // 엄지: 뼈대 최저점 높이 (아래 thumbRestTip)
         const float kWhiteTopY = -0.5f, kBlackTopY = -0.35f;  // initPianoKeyboard 와 동일
         const float kBlackKeyStartX = kBlackKeyFrontX;        // 검은 건반이 시작되는 깊이(손목 쪽 끝)
         // [이웃 깊이 따라가기] 쉬는 손가락이 혼자 앞쪽(편한 깊이)에 있고 이웃이 검은 건반처럼 깊이 누르면,
@@ -2106,7 +2138,9 @@ private:
         const float kBlackKeyMinX = kBlackKeyFrontX + kPressEdge, kBlackKeyMaxX = kBlackKeyBackX - kPressEdge;
         auto comfortPressX = [&](int i, int h, float keyY) {
             const int f = i % 5;
-            const glm::vec3 wristAt(wristTargetPos[h].x, wristPos[h].y, wristTargetPos[h].z);
+            // 높이는 기본 높이 아래로 내려가지 않게 한다: 새끼가 누르느라 손목이 잠깐 낮아진(PH_PINKY_DROP_MM) 순간에 시작한 음은
+            // 낮은 손목 기준 깊이로 고정되어, 손목이 다시 올라가면 닿지 않았다(약지 실패 38 -> 56%).
+            const glm::vec3 wristAt(wristTargetPos[h].x, std::max(wristPos[h].y, kWristBaseY), wristTargetPos[h].z);
             if (f == 0) {   // 엄지: 거의 편 MCP/IP 5도, CMC 굽힘만 이분 탐색해 손끝이 keyY 에 오는 깊이
                 const JointLimits& lim = hand[i].joints[0].limits;
                 float lo = lim.flexionExtension.x, hi = lim.flexionExtension.y;
@@ -2581,6 +2615,8 @@ private:
         std::vector<float> restErrSamples[5];
         double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
+        std::vector<float> restTipAboveKeyCm[5]; double restTipVsTargetYCm[5] = {};               // 쉬는 손끝 높이
+        glm::dvec3 pressErrVec[5] = {}; double pressNeedSum[5] = {}, pressAngSum[5][3] = {}; long pressNeedOver[5] = {};   // 누르는 손가락
         std::vector<float> wristOverCm; long wristOverAt[5][4] = {}; double wristAboveKeyCmSum = 0.0;   // 손목 높이 진단
         long thumbHypN[2] = {}, thumbHyp[2][2] = {}, thumbHyp10[2][2] = {};   // [누름/쉼][MCP/IP] 젖힘 프레임
         std::vector<float> thumbRestClearCm;   // 쉬는 엄지 뼈대(MCP/IP/끝) 최저점의 흰 건반 윗면 위 높이 (cm)
@@ -2654,6 +2690,8 @@ private:
                 if (eS >= 1.0f) ++restMissS[f];
                 if (eD >= 1.0f) ++restMissD[f];
                 restErrSamples[f].push_back(eS);
+                restTipAboveKeyCm[f].push_back((tip.y - (-0.5f)) * cmPerUnit);          // 손끝의 흰 건반 윗면 위 높이
+                restTipVsTargetYCm[f] += (tip.y - diagDesired[i].y) * cmPerUnit;        // 최종 대기 목표보다 위(+) / 아래(-)
                 for (int j = 0; j < 3; ++j) restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
                 if (f == 0) {
                     float lowY = 1e9f;
@@ -2671,6 +2709,16 @@ private:
                 {   // 고른 타건 깊이 분포 (건반 앞 끝 기준 cm)
                     const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
                     pxSum[f][c] += (pressTarget[5 + f].x - (c ? kBlackKeyFrontX : kWhiteKeyFrontX)) * cmPerUnit; ++pxCnt[f][c];
+                }
+                {   // 누르는 손가락 진단: 손 좌표계 오차 성분(손끝 - 목표), 뿌리->목표 거리 / 손가락 길이(1 이상이면 닿을 수 없음)
+                    const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
+                    const glm::vec3 d = Rt * (hand[5 + f].joints[3].pos - pressTarget[5 + f]) * cmPerUnit;
+                    pressErrVec[f] += glm::dvec3(d);
+                    const float len = (kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2]);
+                    const float need = glm::distance(hand[5 + f].joints[0].pos, pressTarget[5 + f]) * cmPerUnit / len;
+                    pressNeedSum[f] += need;
+                    if (need > 0.95f) ++pressNeedOver[f];
+                    for (int j = 0; j < 3; ++j) pressAngSum[f][j] += -glm::degrees(hand[5 + f].joints[j].angle.x);
                 }
                 ++pressCount[f];
                 if (errCm >= 1.0f) ++missCount[f];
@@ -2741,6 +2789,23 @@ private:
                       << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
                       << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
                       << " / " << restAngSum[f][2] / restCount[f] << std::endl;
+        }
+        for (int f = 0; f < 5; ++f) {
+            if (!restTipAboveKeyCm[f].empty()) {
+                auto v = restTipAboveKeyCm[f];
+                std::sort(v.begin(), v.end());
+                std::cout << std::fixed << std::setprecision(2) << "[Export] REST height " << fingerNames[f] << ": tip above white key top median "
+                          << v[v.size() / 2] << " cm, p10 " << v[v.size() / 10] << ", p90 " << v[v.size() * 9 / 10]
+                          << " | tip vs rest target height mean " << restTipVsTargetYCm[f] / v.size() << " cm" << std::endl;
+            }
+            if (pressCount[f] > 0) {
+                const double n = pressCount[f];
+                std::cout << std::fixed << std::setprecision(2) << "[Export] PRESS " << fingerNames[f] << ": tip - target (hand frame) fwd "
+                          << pressErrVec[f].x / n << " / up " << pressErrVec[f].y / n << " / side " << pressErrVec[f].z / n
+                          << " cm | root->target / finger length mean " << pressNeedSum[f] / n << ", > 0.95 " << std::setprecision(1)
+                          << 100.0 * pressNeedOver[f] / n << "% | flex deg j0/j1/j2 " << pressAngSum[f][0] / n << " / "
+                          << pressAngSum[f][1] / n << " / " << pressAngSum[f][2] / n << std::endl;
+            }
         }
         if (!wristOverCm.empty()) {
             auto v = wristOverCm;
