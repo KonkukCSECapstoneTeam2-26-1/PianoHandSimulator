@@ -238,6 +238,15 @@ const bool gUseWristDepth = envFlagOn("PH_WRIST_DEPTH");
 //   PH_PRESS_X=0     타건 깊이를 예전 고정값(흰 0.8 / 검은 1.3, 엄지만 앞으로 당김)으로 되돌림
 const bool gUseBestPressX = envFlagOn("PH_PRESS_X");
 const bool gUseFingeringWristX = std::getenv("PH_WRIST_X_FINGERING") && std::string(std::getenv("PH_WRIST_X_FINGERING")) == "1";
+//   PH_ABD_DIFF=1    이웃 손가락(검지~소지) 뿌리 벌림 차이 제한, 쉬는 손가락만 고침 (기본 꺼짐, 비교 실험용)
+//   PH_ABD_DIFF=2    같은 제한을 누르는 손가락까지 반씩 나눠 고침
+static int envInt(const char* name, int def) {
+    const char* v = std::getenv(name);
+    return v ? std::atoi(v) : def;
+}
+const int gAbdDiffMode = envInt("PH_ABD_DIFF", 0);
+const float kAbdDiffMinDeg = static_cast<float>(envInt("PH_ABD_DIFF_MIN", -5));   // 서로 다가감 한계 (- = 모임)
+const float kAbdDiffMaxDeg = static_cast<float>(envInt("PH_ABD_DIFF_MAX", 30));   // 서로 벌어짐 한계
 
 // 손바닥: 손목(MetaHuman hand_r) -> 손가락 뿌리 줄(MCP) 거리(cm). 실측 7.2~8.1 cm(dump_hand_proportions.py)의 중간값.
 // 손바닥이 없으면 손목을 돌려도 손가락 뿌리가 제자리에서 돌기만 해서, 회전이 손 전체 위치에 영향을 주지 못한다.
@@ -603,6 +612,7 @@ private:
     glm::vec3 pressTarget[10] = {};
     std::map<uint64_t, float> lockedPressX;
     bool diagPressing[10] = {};
+    long abdDiffFixCount = 0;   // 이웃 벌림 차이 제한이 고친 쌍 수 (PH_ABD_DIFF)
 
     VkBuffer vertexBuffer;
     VkDeviceMemory vertexBufferMemory;
@@ -2407,6 +2417,45 @@ private:
             if (!converged) ikFailCount[fingerIdx]++;
         }
 
+        // 3-1. [이웃 벌림 차이 제한] 손가락을 따로 풀어서, 한 손가락만 옆 건반으로 크게 꺾이면 쉬는 이웃과 엇갈렸다.
+        // 이웃(검지-중지, 중지-약지, 약지-소지)의 뿌리 벌림 각 차이 d(+ = 벌어짐, - = 모임)를 [min, max] 안으로 넣는다.
+        // 각도는 손 앞 축 기준 IK 각 그대로(기준 자세 벌림 포함)라 실제로 손가락이 향하는 방향의 차이다.
+        if (gAbdDiffMode > 0) {
+            const float lo = glm::radians(kAbdDiffMinDeg), hi = glm::radians(kAbdDiffMaxDeg);
+            for (int h = 0; h < 2; h++) {
+                const float thumbSign = (h == 1) ? 1.0f : -1.0f;   // IK abd + = 오른손 엄지 쪽, 왼손 새끼 쪽
+                bool changed[5] = {};
+                for (int pass = 0; pass < 3; pass++) {             // 한 쌍을 고치면 옆 쌍이 바뀌므로 몇 번 훑는다
+                    for (int g = 1; g < 4; g++) {
+                        Finger& A = hand[h * 5 + g];          // 엄지 쪽
+                        Finger& C = hand[h * 5 + g + 1];      // 새끼 쪽
+                        const float d = thumbSign * (A.joints[0].angle.y - C.joints[0].angle.y);
+                        const float delta = std::clamp(d, lo, hi) - d;   // d 에 더해야 할 양
+                        if (std::abs(delta) < 1e-5f) continue;
+                        const bool pa = diagPressing[h * 5 + g], pc = diagPressing[h * 5 + g + 1];
+                        float wa, wc;                         // delta 를 A, C 가 나눠 갖는 비율
+                        if (gAbdDiffMode == 1) {
+                            if (pa && pc) continue;           // 둘 다 누르면 건반 정확도가 우선
+                            wa = pa ? 0.0f : (pc ? 1.0f : 0.5f);
+                        } else {
+                            wa = 0.5f;                        // 누르든 쉬든 반씩
+                        }
+                        wc = 1.0f - wa;
+                        auto clampAbd = [](Finger& F) {
+                            const JointLimits& L = F.joints[0].limits;
+                            F.joints[0].angle.y = std::clamp(F.joints[0].angle.y, L.abductionAdduction.x, L.abductionAdduction.y);
+                        };
+                        A.joints[0].angle.y += thumbSign * delta * wa;   // d 가 +delta*wa 만큼 변함
+                        C.joints[0].angle.y -= thumbSign * delta * wc;   // d 가 +delta*wc 만큼 변함
+                        clampAbd(A); clampAbd(C);
+                        changed[g] = changed[g + 1] = true;
+                        abdDiffFixCount++;
+                    }
+                }
+                for (int g = 1; g < 5; g++) if (changed[g]) computeFK(h * 5 + g);
+            }
+        }
+
         // 4. 렌더링용 Vertex 배열 데이터 매핑 
         for (int fingerIdx = 0; fingerIdx < 10; fingerIdx++) {
             for (int i = 0; i < 4; i++) {
@@ -2458,7 +2507,9 @@ private:
         wf << std::fixed << std::setprecision(4);
 
         std::cout << "[Export] palm " << (gUsePalm ? "on" : "off") << ", wrist rotation " << (gUseWristRotation ? "on" : "off")
-                  << ", wrist depth gain " << kWristDepthGain << std::endl;
+                  << ", wrist depth gain " << kWristDepthGain << ", abd diff limit mode " << gAbdDiffMode
+                  << " [" << kAbdDiffMinDeg << ", " << kAbdDiffMaxDeg << "] deg" << std::endl;
+        abdDiffFixCount = 0;
 
         const float innerHz = 60.0f;                                   // 화면에서 보이는 움직임과 같은 갱신 속도
         const int subSteps = static_cast<int>(innerHz / fps);          // 30 FPS 기록이면 2
@@ -2634,6 +2685,7 @@ private:
                   << " cm (" << thumbBlackCount << " frames)\n"
                   << "[Export] IK not converged in 40 iterations: " << std::setprecision(1) << (solves ? 100.0 * fails / solves : 0.0)
                   << "% of " << solves << " right-hand solves\n"
+                  << "[Export] abd diff limit fixes (both hands, 60 Hz steps): " << abdDiffFixCount << "\n"
                   << "[Export] max joint angle change between frames: " << maxAngleStepDeg << " deg (" << angleStepsOver20 << " steps > 20 deg)\n"
                   << std::setprecision(2)
                   << "[Export] wrist x (depth) range: " << wristXMin * cmPerUnit << " ~ " << wristXMax * cmPerUnit << " cm ("
