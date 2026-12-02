@@ -255,6 +255,18 @@ const float kAbdDiffMaxDeg = static_cast<float>(envInt("PH_ABD_DIFF_MAX", 30)); 
 // (젖힘 한계에 걸려 포화), 20 + 18 mm 5.2 / 73.3%, 25 + 18 mm 0.8 / 72.9%, 30 + 18 mm 0.8 / 72.7%.
 const float kThumbRestLiftMm = static_cast<float>(envInt("PH_THUMB_REST_LIFT_MM", 18));
 const float kThumbCmcExtDeg = static_cast<float>(envInt("PH_THUMB_CMC_EXT", 25));
+// 손목 위치 (UE 쪽에서도 코드 수정 없이 다시 내보낼 수 있게 환경 변수로 연다. 문서: 06_Project/.../Data/IKExport/README.md)
+//   PH_WRIST_HEIGHT_MM  손목 기본 높이 = 흰 건반 윗면 위 거리(mm, 기본 59 = 0.65 단위). 이동 중 아치·검은 건반 보정은 이 위에 더해진다
+//   PH_WRIST_REACH_MM   손가락 뿌리 줄 -> 누를 건반까지 앞쪽 거리(mm, 기본 36 = 0.7 단위). 작을수록 손목이 건반 쪽(앞)으로 간다
+static float envFloat(const char* name, float def) {
+    const char* v = std::getenv(name);
+    return v ? static_cast<float>(std::atof(v)) : def;
+}
+const float kWhiteKeyTopY = -0.5f;   // 흰 건반 윗면 높이 (initPianoKeyboard 의 whiteTopY 와 같음)
+const float kWristBaseY = std::getenv("PH_WRIST_HEIGHT_MM")
+    ? kWhiteKeyTopY + envFloat("PH_WRIST_HEIGHT_MM", 0.0f) * 0.1f * kIkUnitPerCm : 0.65f;
+const float kWristReachMargin = std::getenv("PH_WRIST_REACH_MM")
+    ? envFloat("PH_WRIST_REACH_MM", 0.0f) * 0.1f * kIkUnitPerCm : 0.7f;
 
 // 손바닥: 손목(MetaHuman hand_r) -> 손가락 뿌리 줄(MCP) 거리(cm). 실측 7.2~8.1 cm(dump_hand_proportions.py)의 중간값.
 // 손바닥이 없으면 손목을 돌려도 손가락 뿌리가 제자리에서 돌기만 해서, 회전이 손 전체 위치에 영향을 주지 못한다.
@@ -1903,7 +1915,9 @@ private:
         // 2. 위치 목표. 손목이 누르는 건반 쪽으로 미리 다가가야 손가락이 거의 다 펴지지 않고 자연스럽게 굽혀짐
         // (손가락 뿌리에서 wristReachMargin 만큼 앞에 건반이 오게 함). 검은 건반은 더 안쪽(X+)이라 그 깊이 차이의
         // kWristDepthGain 만큼 손목이 따라 들어가고, 나머지는 손가락이 뻗어서 처리한다.
-        const float wristReachMargin = 1.2f;   // 갈고리 손 완화: 뿌리→타건 거리를 손가락 길이의 약 85%로 (기존 0.8f)
+        // 1.2 -> 0.7 (12/2): 손목을 높이면서(baseWristY) 손가락이 아래로 더 뻗어야 해 손끝 오차가 커졌다(0.51 -> 0.72 cm).
+        // 손목을 앞으로(뿌리→타건 거리를 줄여) 옮겨 되찾는다. 1.2 / 1.0 / 0.9 / 0.8 / 0.7 / 0.6 / 0.5 비교에서 0.7 이 균형이 가장 좋았다.
+        const float wristReachMargin = kWristReachMargin;   // 갈고리 손 완화 1.2 (기존 0.8f) -> 손목 높임과 함께 0.7 (PH_WRIST_REACH_MM)
         const float whiteKeyPressX = 0.8f;
         glm::vec2 wristXZSum[2] = { glm::vec2(0.0f), glm::vec2(0.0f) };
         for (const auto& note : activeNotes) {
@@ -1953,7 +1967,9 @@ private:
         const float wristLiftRate = 9.75f;
         const float wristMoveAlpha = 1.0f - std::exp(-wristMoveRate * dt);
         const float wristLiftAlpha = 1.0f - std::exp(-wristLiftRate * dt);
-        const float baseWristY = 0.35f;    // 갈고리 손 완화를 위해 다시 높임 (기존 0.1f, 그 전 0.3f)
+        // 0.35 -> 0.65 (12/2, 흰 건반 윗면 위 약 4.7 -> 6.2 cm): 손목이 낮아 손가락 관절(주로 중지 PIP)이 손목보다 위로
+        // 올라왔다(프레임 72.8%, 최대 1.4 cm). 0.35 / 0.45 / 0.55 / 0.60 / 0.65 비교에서 0.65 부터 0.3% 이하.
+        const float baseWristY = kWristBaseY;    // 갈고리 손 완화 (기존 0.1f, 그 전 0.3f, 0.35f) -> 0.65 (PH_WRIST_HEIGHT_MM)
         const float arcMultiplier = 0.2f;  // 이동 중 손목이 들리는 높이 가중치
         for (int h = 0; h < 2; h++) {
             glm::vec3& cur = wristPos[h];
@@ -2546,7 +2562,9 @@ private:
 
         std::cout << "[Export] palm " << (gUsePalm ? "on" : "off") << ", wrist rotation " << (gUseWristRotation ? "on" : "off")
                   << ", wrist depth gain " << kWristDepthGain << ", abd diff limit mode " << gAbdDiffMode
-                  << " [" << kAbdDiffMinDeg << ", " << kAbdDiffMaxDeg << "] deg" << std::endl;
+                  << " [" << kAbdDiffMinDeg << ", " << kAbdDiffMaxDeg << "] deg"
+                  << ", wrist base height " << (kWristBaseY - kWhiteKeyTopY) / kIkUnitPerCm * 10.0f << " mm above white keys"
+                  << ", wrist reach " << kWristReachMargin / kIkUnitPerCm * 10.0f << " mm" << std::endl;
         abdDiffFixCount = 0;
 
         const float innerHz = 60.0f;                                   // 화면에서 보이는 움직임과 같은 갱신 속도
@@ -2563,6 +2581,7 @@ private:
         std::vector<float> restErrSamples[5];
         double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
+        std::vector<float> wristOverCm; long wristOverAt[5][4] = {}; double wristAboveKeyCmSum = 0.0;   // 손목 높이 진단
         long thumbHypN[2] = {}, thumbHyp[2][2] = {}, thumbHyp10[2][2] = {};   // [누름/쉼][MCP/IP] 젖힘 프레임
         std::vector<float> thumbRestClearCm;   // 쉬는 엄지 뼈대(MCP/IP/끝) 최저점의 흰 건반 윗면 위 높이 (cm)
         for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
@@ -2580,6 +2599,18 @@ private:
                 updateJacobianKinematics(t, getActiveNotesForCurrentTime(t));
             }
             const float timeMs = frame * 1000.0f / fps;
+
+            // 손목 높이 진단: 오른손 손가락 관절(엄지 포함, 뿌리~끝) 중 가장 높은 점이 손목(hand_r)보다 얼마나 위에 있나
+            {
+                float maxY = -1e9f; int maxF = 0, maxJ = 0;
+                for (int f = 0; f < 5; ++f)
+                    for (int j = 0; j < 4; ++j)
+                        if (hand[5 + f].joints[j].pos.y > maxY) { maxY = hand[5 + f].joints[j].pos.y; maxF = f; maxJ = j; }
+                const float over = (maxY - wristPos[1].y) * cmPerUnit;
+                wristOverCm.push_back(over);
+                if (over > 0.0f) ++wristOverAt[maxF][maxJ];
+                wristAboveKeyCmSum += (wristPos[1].y - (-0.5f)) * cmPerUnit;
+            }
 
             // 엄지 젖힘 진단: MCP / IP 가 일자(0도)보다 손등 쪽으로 젖혀진 프레임 (누름 / 쉼). UE 에서 역으로 꺾여 보이는 자세
             {
@@ -2710,6 +2741,18 @@ private:
                       << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
                       << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
                       << " / " << restAngSum[f][2] / restCount[f] << std::endl;
+        }
+        if (!wristOverCm.empty()) {
+            auto v = wristOverCm;
+            std::sort(v.begin(), v.end());
+            long over = 0; for (float c : v) if (c > 0.0f) ++over;
+            int bf = 0, bj = 0;
+            for (int f = 0; f < 5; ++f) for (int j = 0; j < 4; ++j) if (wristOverAt[f][j] > wristOverAt[bf][bj]) { bf = f; bj = j; }
+            static const char* jointNames[4] = { "root", "joint1", "joint2", "tip" };
+            std::cout << std::fixed << std::setprecision(2) << "[Export] WRIST height: wrist above white key top mean "
+                      << wristAboveKeyCmSum / v.size() << " cm | highest finger point above wrist: median " << v[v.size() / 2]
+                      << " cm, p90 " << v[v.size() * 9 / 10] << ", max " << v.back() << " cm, frames above wrist "
+                      << std::setprecision(1) << 100.0 * over / v.size() << "% (most often " << fingerNames[bf] << " " << jointNames[bj] << ")" << std::endl;
         }
         for (int k = 0; k < 2; ++k) {
             const double n = std::max(1L, thumbHypN[k]);
