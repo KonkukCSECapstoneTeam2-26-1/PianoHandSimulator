@@ -222,6 +222,8 @@ const float kThumbLaneReachCm = -1.0f;
 // 엄지 뿌리(CMC)가 다른 손가락 뿌리(MCP 줄 = 손목 x)보다 손목 쪽으로 물러난 거리(cm). 해부학 추정값, thumb_01 실측 전.
 // 뿌리만 빼면 엄지가 건반에 닿지 않으므로(오차 1 cm 이상 26% -> 72%) 엄지 타건 지점을 앞으로 당긴다(getFingerPressPosition).
 const float kThumbRootBackCm = 4.5f;
+// 엄지 뼈대 축에서 스키닝된 피부 아래쪽(건반 쪽)까지 두께(cm). 진단 출력(REST thumb clearance)의 기준.
+const float kThumbSkinCm = 1.0f;
 
 // 비교 측정용 스위치. 환경 변수를 "0" 으로 주면 끈다 (기본은 켬). 셋 다 끄면 손바닥·손목 회전 도입 전과 같은 결과가 나온다.
 //   PH_PALM=0        손바닥 길이 0 (손가락 뿌리가 손목 위치에 붙음)
@@ -247,6 +249,12 @@ static int envInt(const char* name, int def) {
 const int gAbdDiffMode = envInt("PH_ABD_DIFF", 0);
 const float kAbdDiffMinDeg = static_cast<float>(envInt("PH_ABD_DIFF_MIN", -5));   // 서로 다가감 한계 (- = 모임)
 const float kAbdDiffMaxDeg = static_cast<float>(envInt("PH_ABD_DIFF_MAX", 30));   // 서로 벌어짐 한계
+//   PH_THUMB_REST_LIFT_MM  쉬는 엄지 뼈대 최저점(MCP/IP/끝)의 건반 윗면 위 높이(mm, 기본 18 = 피부 약 1 cm + 틈 0.8 cm)
+//   PH_THUMB_CMC_EXT       엄지 CMC 젖힘 한계(도, 기본 25). 5 / 15 를 함께 주면 예전 대기 자세와 거의 같다
+// deb_clai 오른손 비교(뼈대 최저점 < 1 cm 비율 / 엄지 흰 건반 1 cm 이내): 예전 85.8 / 74.3%, 젖힘 15 + 18 mm 52.1 / 74.3%
+// (젖힘 한계에 걸려 포화), 20 + 18 mm 5.2 / 73.3%, 25 + 18 mm 0.8 / 72.9%, 30 + 18 mm 0.8 / 72.7%.
+const float kThumbRestLiftMm = static_cast<float>(envInt("PH_THUMB_REST_LIFT_MM", 18));
+const float kThumbCmcExtDeg = static_cast<float>(envInt("PH_THUMB_CMC_EXT", 25));
 
 // 손바닥: 손목(MetaHuman hand_r) -> 손가락 뿌리 줄(MCP) 거리(cm). 실측 7.2~8.1 cm(dump_hand_proportions.py)의 중간값.
 // 손바닥이 없으면 손목을 돌려도 손가락 뿌리가 제자리에서 돌기만 해서, 회전이 손 전체 위치에 영향을 주지 못한다.
@@ -718,7 +726,9 @@ private:
                     // [엄지] joints[0..2] = CMC / MCP / IP (MetaHuman thumb_01 / 02 / 03).
                     // CMC 젖힘 50 -> 15도, MCP 굽힘 110 -> 60도: 실제 엄지 범위(MCP 50~60도)로 좁힘. 넓게 두면 솔버가
                     // CMC 를 젖히고 MCP 를 90도 넘게 꺾는 갈고리 해를 쓴다 (대기 타겟 수정과 함께, 손끝 정확도는 변화 없음).
-                    hand[i].joints[0].limits = deg2rad(50.0f, 15.0f, -40.0f, 40.0f, 0.0f, 15.0f);
+                    // CMC 젖힘 15 -> 25도 (12/2): 15도에서는 쉬는 엄지를 더 들 수 없어 스키닝 후 흰 건반에 파묻혔다
+                    // (뼈대 최저점 중앙값 0.98 cm 에서 포화). MCP 한계가 60도라 갈고리 해는 다시 나오지 않았다(쉬는 MCP/IP 약 0도).
+                    hand[i].joints[0].limits = deg2rad(50.0f, kThumbCmcExtDeg, -40.0f, 40.0f, 0.0f, 15.0f);
                     hand[i].joints[1].limits = deg2rad(60.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                     hand[i].joints[2].limits = deg2rad(32.0f, 15.0f, 0.0f, 0.0f, 0.0f, 0.0f); // IP(끝마디)는 요청대로 좁게 유지
                     hand[i].joints[3].limits = deg2rad(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -2054,6 +2064,7 @@ private:
         // - 앞뒤: 그 높이에서 "편한 곡선 자세"(PIP/DIP 는 이완 각도로 고정, MCP 만 돌림)로 닿는 거리
         // - 좌우: 자기 손가락 줄 (손 좌표계, 손목 회전을 따라 돎)
         const float kRestLift = 0.5f * kIkUnitPerCm;          // 건반 위 0.5 cm
+        const float kThumbRestLift = kThumbRestLiftMm * 0.1f * kIkUnitPerCm;   // 엄지: 뼈대 최저점 높이 (아래 thumbRestTip)
         const float kWhiteTopY = -0.5f, kBlackTopY = -0.35f;  // initPianoKeyboard 와 동일
         const float kBlackKeyStartX = kBlackKeyFrontX;        // 검은 건반이 시작되는 깊이(손목 쪽 끝)
         // [이웃 깊이 따라가기] 쉬는 손가락이 혼자 앞쪽(편한 깊이)에 있고 이웃이 검은 건반처럼 깊이 누르면,
@@ -2182,14 +2193,31 @@ private:
             };
             // 엄지: 손허리뼈가 기준 방향으로 기울고 맞섬 roll 이 있어 평면 계산이 맞지 않는다. MCP / IP 는 거의 편 5도로 두고
             // CMC 굽힘(손 기준 축 변화량)만 이분 탐색해 손끝이 건반 위 kRestLift 높이에 오게 한다.
+            // [엄지 대기 높이] 다른 손가락처럼 손끝(뼈 끝)만 건반 위 0.5 cm 에 두면, 스키닝된 엄지는 뼈대 축 아래로
+            // 살이 약 1 cm 있어 흰 건반 속으로 파묻혔다(쉬는 프레임 86% 가 뼈대 최저점 < 1 cm). 엄지는 손끝이 아니라
+            // MCP / IP / 손끝 중 가장 낮은 점을 kThumbRestLift 높이에 둔다.
+            auto thumbLowY = [&](const glm::vec3 ang[3]) {
+                const int hh = (i < 5) ? 0 : 1;
+                glm::mat4 M = glm::translate(glm::mat4(1.0f), wristPos[hh]) * glm::mat4(wristRot[hh]) *
+                              glm::translate(glm::mat4(1.0f), hand[i].rootOffset);
+                float lowY = 1e9f;
+                for (int j = 0; j < 3; j++) {
+                    glm::mat4 R = glm::rotate(glm::mat4(1.0f), ang[j].y, glm::vec3(0.0f, 1.0f, 0.0f));
+                    R = glm::rotate(R, ang[j].x, glm::vec3(0.0f, 0.0f, 1.0f));
+                    R = glm::rotate(R, ang[j].z, glm::vec3(1.0f, 0.0f, 0.0f));
+                    M = M * R * (j == 0 ? hand[i].baseRot : glm::mat4(1.0f)) * glm::translate(glm::mat4(1.0f), hand[i].joints[j + 1].localPos);
+                    lowY = std::min(lowY, M[3].y);
+                }
+                return lowY;
+            };
             auto thumbRestTip = [&](float keyTopY) {
                 const JointLimits& lim = hand[i].joints[0].limits;
                 float lo = lim.flexionExtension.x, hi = lim.flexionExtension.y;  // angle.x: 작을수록 더 굽힘(아래)
                 glm::vec3 ang[3] = { glm::vec3(0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f), glm::vec3(-glm::radians(5.0f), 0.0f, 0.0f) };
-                const float wantY = keyTopY + kRestLift;
+                const float wantY = keyTopY + kThumbRestLift;
                 for (int it = 0; it < 24; it++) {
                     ang[0].x = 0.5f * (lo + hi);
-                    if (fkTip(i, ang).y > wantY) hi = ang[0].x; else lo = ang[0].x;
+                    if (thumbLowY(ang) > wantY) hi = ang[0].x; else lo = ang[0].x;
                 }
                 ang[0].x = 0.5f * (lo + hi);
                 return fkTip(i, ang);
@@ -2532,6 +2560,7 @@ private:
         std::vector<float> restErrSamples[5];
         double restAngSum[5][3] = {};      // 쉬는 프레임 관절 굽힘 평균 (deg, + = 굽힘)
         long thumbBlackCount = 0; double thumbBlackErrSumCm = 0.0;     // 엄지가 검은 건반을 누른 프레임
+        std::vector<float> thumbRestClearCm;   // 쉬는 엄지 뼈대(MCP/IP/끝) 최저점의 흰 건반 윗면 위 높이 (cm)
         for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
         float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
         float maxAngleStepDeg = 0.0f; long angleStepsOver20 = 0;
@@ -2580,6 +2609,11 @@ private:
                 if (eD >= 1.0f) ++restMissD[f];
                 restErrSamples[f].push_back(eS);
                 for (int j = 0; j < 3; ++j) restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
+                if (f == 0) {
+                    float lowY = 1e9f;
+                    for (int j = 1; j <= 3; ++j) lowY = std::min(lowY, hand[i].joints[j].pos.y);
+                    thumbRestClearCm.push_back((lowY - (-0.5f)) * cmPerUnit);   // 흰 건반 윗면 y = -0.5
+                }
             }
 
             // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
@@ -2661,6 +2695,15 @@ private:
                       << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
                       << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
                       << " / " << restAngSum[f][2] / restCount[f] << std::endl;
+        }
+        if (!thumbRestClearCm.empty()) {   // 스키닝 엄지 살 두께보다 낮으면 흰 건반 속으로 파묻혀 보인다
+            auto& v = thumbRestClearCm;
+            std::sort(v.begin(), v.end());
+            double sum = 0.0; long under = 0;
+            for (float c : v) { sum += c; if (c < kThumbSkinCm) ++under; }
+            std::cout << std::fixed << std::setprecision(2) << "[Export] REST thumb clearance (lowest bone point above white key top): mean "
+                      << sum / v.size() << " cm, min " << v.front() << ", p10 " << v[v.size() / 10] << ", median " << v[v.size() / 2]
+                      << " cm, < skin " << kThumbSkinCm << " cm " << std::setprecision(1) << 100.0 * under / v.size() << "%" << std::endl;
         }
         for (int f = 0; f < 5; ++f)
             for (int c = 0; c < 2; ++c) {
