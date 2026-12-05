@@ -44,6 +44,7 @@ PIANO_MAX_PITCH = shared_constants.MIDI_MAX
 # 손가락 쌍별 최대 허용 반음 간격 (하드 제약)
 MAX_SPAN = shared_constants.MAX_SPAN
 MAX_THUMB_CROSS = shared_constants.MAX_THUMB_CROSS
+CONNECTION_DECAY_MS = shared_constants.CONNECTION_DECAY_MS
 
 # 손목 가동 범위 (도)
 WRIST_ROM = {
@@ -70,6 +71,45 @@ NATURAL_GAP = {
                 - shared_constants.FINGER_WRIST_OFFSET_R[a])
     for a in range(1, 6) for b in range(a + 1, 6)
 }
+
+
+def connection_decay(prev_notes, curr_notes):
+    """연결 벌점에 곱할 감쇠 계수 (0.0~1.0).
+
+    전환 비용의 '연결' 항들은 **앞 음과 이어 치는 상황**을 전제한다. 쉼표가
+    길어지면 손이 자유롭게 이동할 수 있으므로 그 전제가 사라진다.
+
+        gap    = (현재 화음의 가장 이른 온셋) − (직전 화음의 발음이 끝나는 시각)
+        factor = clamp(1 − gap / CONNECTION_DECAY_MS, 0, 1)
+
+    **`duration_ms`(발음 구간)를 쓴다.** 세 후보를 비교해 고른 결과다.
+
+      · `key_hold_ms` (손가락 점유) — 운지가 정해져야 알 수 있고 DP 는 그 운지를
+        정하는 중이다. 순환 의존이라 쓸 수 없다.
+      · `required_hold_ms` (페달 고려 최소 점유) — 운지와 무관해 쓸 수 있지만
+        **틀린 값이다.** 이 값은 "손가락이 최소한 눌러야 하는 시간" 이라서 페달이
+        눌린 구간에서는 MIN_STRIKE_HOLD_MS(30ms)까지 떨어진다. 실제로 이것을 쓴
+        첫 구현에서, 레가토로 이어지는 음(실측 간격 1~30ms) 사이에 긴 쉼표가 있는
+        것처럼 계산되어 같은 손가락 반복(B9)이 35건 → 666건으로 늘었다.
+      · `duration_ms` (발음 구간) — 채택. 앞 음이 다음 음까지 울리고 있으면
+        gap <= 0 이 되어 감쇠하지 않는다. 페달로 늘어난 구간도 자동으로
+        "이어진 것" 으로 처리되므로 보수적이다 — 감쇠는 **진짜 쉼표에만** 걸린다.
+
+    `CONNECTION_DECAY_MS` 가 0 또는 None 이면 항상 1.0 — 변경 전 동작과 같다.
+
+    한계: 직전 화음만 본다. 더 앞 화음의 음표가 아직 눌려 있어 손이 자유롭지
+    않은 경우는 반영하지 않는다. 그 상황은 occupancy_penalty 가 따로 본다.
+    근거: 01_Design/13_Cost_Function_Design.md §8
+    """
+    if not CONNECTION_DECAY_MS:
+        return 1.0
+    sound_end = max(n.start_ms + n.duration_ms for n in prev_notes)
+    gap = min(n.start_ms for n in curr_notes) - sound_end
+    if gap <= 0:
+        return 1.0
+    if gap >= CONNECTION_DECAY_MS:
+        return 0.0
+    return 1.0 - gap / CONNECTION_DECAY_MS
 
 
 def hand_shape_cost(notes, fingers):
@@ -1039,6 +1079,10 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         """
         penalty = 0
         hard = 0
+        # 쉼표 길이에 따라 감쇠하는 '연결' 벌점은 따로 모은다.
+        # (현재 화음만 보는 항 — span·성부선호·난이도·손모양 — 은 감쇠하지 않는다)
+        link = 0
+        link_hard = 0
         # 1. Span Check — 인접 쌍뿐 아니라 모든 손가락 쌍을 검사한다.
         #    인접만 보면 2-3(6) · 3-5(9)가 각각 통과하면서 2-5가 15반음(한계 12)이 되는
         #    물리적으로 불가능한 화음이 DP를 통과한다.
@@ -1073,8 +1117,9 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             pm_note, cm_note = prev_notes[prev_m_idx], curr_notes[curr_m_idx]
             pm_f, cm_f = prev_f_tuple[prev_m_idx], curr_f_tuple[curr_m_idx]
             p_dist = abs(cm_note.pitch - pm_note.pitch)
-            if 0 < p_dist <= 2 and pm_f == cm_f: penalty -= 20  # step motion + 같은 손가락 → 보상
-            if p_dist >= 3 and pm_f == cm_f:     penalty += 30  # 도약 + 같은 손가락 → 패널티
+            # 레가토 전제 항 → 쉼표로 감쇠 (connection_decay 주석)
+            if 0 < p_dist <= 2 and pm_f == cm_f: link -= 20  # step motion + 같은 손가락 → 보상
+            if p_dist >= 3 and pm_f == cm_f:     link += 30  # 도약 + 같은 손가락 → 패널티
 
         # 5. 동시 누름 충돌 방지
         # 이전 음표가 아직 눌린 상태(duration 내)인데 현재 화음에서 같은 손가락 재사용 시 패널티
@@ -1096,7 +1141,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             pitch_dir = curr_notes[0].pitch - prev_notes[0].pitch
             if pitch_dir != 0:
                 if p_f == c_f:
-                    penalty += 60  # 단음 연속에서 같은 손가락 반복
+                    link += 60  # 단음 연속에서 같은 손가락 반복
                 else:
                     # 엄지 넘기기(thumb-under)와 손가락 넘어가기(cross-over)는 스케일·
                     # 아르페지오의 표준 주법이다. 방향이 역전되어 보이지만 정상이므로
@@ -1115,16 +1160,16 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                         # '순차 진행 보상'으로 1-2-3 을 쌓은 뒤 넘기도록 유도한다.
                         pivot = p_f if c_f == 1 else c_f
                         if pivot == 5:
-                            penalty += 40   # 5번 밑으로 엄지를 넘기는 것은 과도한 비틀림
+                            link += 40   # 5번 밑으로 엄지를 넘기는 것은 과도한 비틀림
                         elif pivot == 2:
-                            penalty += 20   # 2번에서 넘기면 포지션을 낭비한다
+                            link += 20   # 2번에서 넘기면 포지션을 낭비한다
                     else:
                         # 오른손: 상행=손가락 증가, 하행=손가락 감소
                         # 왼손: 상행=손가락 감소(5→1 방향), 하행=손가락 증가
                         rh_mismatch = (hand_id == 1 and ((pitch_dir > 0 and c_f < p_f) or (pitch_dir < 0 and c_f > p_f)))
                         lh_mismatch = (hand_id == 0 and ((pitch_dir > 0 and c_f > p_f) or (pitch_dir < 0 and c_f < p_f)))
                         if rh_mismatch or lh_mismatch:
-                            penalty += 35
+                            link += 35
 
                     # 순차 진행(반음~온음)에서 손가락이 한 칸씩 이동하면 자연스럽다.
                     # 오른손 상행/왼손 하행은 +1, 그 반대는 -1 방향이 자연스러운 진행이며,
@@ -1132,7 +1177,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     if abs(pitch_dir) <= 2:
                         natural = 1 if ((hand_id == 1) == (pitch_dir > 0)) else -1
                         if c_f - p_f == natural:
-                            penalty -= 20
+                            link -= 20
 
         # 4. Wrist & Crossing (Standard V4 logic updated for LH)
         p_diff = curr_notes[0].pitch - prev_notes[-1].pitch
@@ -1143,9 +1188,10 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         else: # Left Hand (Fingers 5->1)
             if p_diff < 0 and curr_f_tuple[-1] < prev_f_tuple[0] and curr_f_tuple[-1] != 1: crossings += 1
             if p_diff > 0 and curr_f_tuple[0] > prev_f_tuple[-1] and prev_f_tuple[-1] != 1: crossings += 1
+        # 쉰 뒤에는 손을 들어 옮기는 것이지 교차가 아니다 → 감쇠 대상
         for _ in range(crossings):
-            penalty += 2000
-            hard += 2000
+            link += 2000
+            link_hard += 2000
 
         wrist_move = abs((sum(n.pitch for n in curr_notes)/len(curr_notes)) - (sum(n.pitch for n in prev_notes)/len(prev_notes)))
         if wrist_move > POSITION_SHIFT_THRESHOLD: penalty += (wrist_move - POSITION_SHIFT_THRESHOLD) * 2
@@ -1159,6 +1205,12 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         #    MAX_SPAN 은 상한만 보므로 그 안의 배분에는 기준이 없었다
         #    (hand_shape_cost 주석 참조).
         shape = HAND_SHAPE_PENALTY * hand_shape_cost(curr_notes, curr_f_tuple)
+
+        # 연결 항 감쇠. CONNECTION_DECAY_MS 가 0/None 이면 decay == 1.0 이고
+        # link 가 정수이므로 아래 합은 변경 전 식과 비트 단위로 같다.
+        decay = connection_decay(prev_notes, curr_notes)
+        penalty += link * decay
+        hard += link_hard * decay
 
         return (wrist_move * 2.0 + note_penalty + penalty + role_penalty + shape,
                 hard)

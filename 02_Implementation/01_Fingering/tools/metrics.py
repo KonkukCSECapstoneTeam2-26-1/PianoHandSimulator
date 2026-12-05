@@ -375,6 +375,13 @@ def single_note_runs(chords):
     """B9. 단음 연속 구간에서 같은 손가락 반복 횟수 (동음 제외).
 
     엔진 ArpeggioRolling의 '동일 손가락 반복 +60' 조건과 동일 판정.
+
+    **이 지표는 쉼표 길이를 보지 않는다.** 쉰 뒤에 같은 손가락으로 다른 건반을
+    누르는 것은 손을 들어 옮기면 되므로 정상인데, 여기서는 전부 한 건으로 센다.
+    엔진이 연결 벌점에 시간 감쇠(`CONNECTION_DECAY_MS`)를 넣은 뒤 이 값이
+    106 → 318 로 올랐고, 증가분 212건 중 200건이 쉼표 150ms 이상 구간이었다.
+    즉 **올라간 것이 결함이 아니다.** 구분은 B9b 가 분해해서 보여 준다.
+    근거: 01_Design/13_Cost_Function_Design.md §8
     """
     repeats, transitions = 0, 0
     for hand, groups in chords.items():
@@ -389,6 +396,35 @@ def single_note_runs(chords):
                 continue  # 동음 반복은 같은 손가락이 정상
             transitions += 1
             if prev[0].finger == cur[0].finger:
+                repeats += 1
+    return repeats, transitions
+
+
+def single_note_runs_after_rest(chords, rest_ms=FIGURE_BOUNDARY_GAP_MS):
+    """B9b. 단음 연속 중 **쉼표 `rest_ms` 이상** 뒤에서 일어난 같은 손가락 반복.
+
+    B9 는 쉼표 길이를 보지 않는다. 그런데 **쉰 뒤에 같은 손가락으로 다른 건반을
+    누르는 것은 정상**이다 — 손을 들어 옮기면 되기 때문이다. B9 가 높아도 그
+    대부분이 쉼표 뒤라면 결함이 아니다. 이 함수는 B9 를 재정의하지 않고
+    **분해해서** 그 구분을 보여 준다.
+
+    간격은 앞 음표의 점유 종료(`key_hold_ms` 기준 `Note.end`)에서 다음 타건까지로
+    잰다. 반환: (쉼표 뒤 반복 수, 쉼표 뒤 전환 수)
+    """
+    repeats = transitions = 0
+    for hand, groups in chords.items():
+        if hand not in ("Left", "Right"):
+            continue
+        for prev, cur in zip(groups, groups[1:]):
+            if len(prev) != 1 or len(cur) != 1:
+                continue
+            p, c = prev[0], cur[0]
+            if p.finger == 0 or c.finger == 0 or p.pitch == c.pitch:
+                continue
+            if c.start - p.end < rest_ms:
+                continue
+            transitions += 1
+            if p.finger == c.finger:
                 repeats += 1
     return repeats, transitions
 
@@ -805,6 +841,7 @@ def evaluate(path):
     counts, pct, max_dev, tvd, assigned = finger_distribution(notes)
     cs = chord_statistics(chords)
     repeats, run_trans = single_note_runs(chords)
+    rest_rep, rest_trans = single_note_runs_after_rest(chords)
     arp_bad, arp_trans, arp_ex = arpeggio_mismatch(chords)
     hs = hand_separation(chords)
     bk = black_key_thumb_pinky(notes)
@@ -831,6 +868,9 @@ def evaluate(path):
     _row("B8. 단음 화음 비율", f"{cs['single_ratio']:.1f}%", "")
     _row("B9. 단음 연속 같은 손가락 반복",
          f"{repeats} / {run_trans}회 ({_pc(repeats, run_trans)})", "낮을수록 양호")
+    _row(f"B9b. 그중 쉼표 {FIGURE_BOUNDARY_GAP_MS:g}ms 이상 뒤",
+         f"{rest_rep} / {rest_trans}회 ({_pc(rest_rep, rest_trans)})",
+         "쉰 뒤 재사용은 정상")
     _row("B10. 아르페지오 방향성 불일치",
          f"{arp_bad} / {arp_trans}회 ({_pc(arp_bad, arp_trans)})", "낮을수록 양호")
     _row("B11. 왼손 음역", f"{_rng(hs['left_range'])}", "")
