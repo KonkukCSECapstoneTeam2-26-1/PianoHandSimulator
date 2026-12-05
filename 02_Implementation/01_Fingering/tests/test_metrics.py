@@ -67,7 +67,11 @@ def run_all(raw):
     arp, _, _ = M.arpeggio_mismatch(chords)
     hs = M.hand_separation(chords)
     i_span, i_dup, i_key, i_mono, i_inst, _ = M.check_instant_constraints(notes)
+    rf = M.repeated_figures(chords)
     return {
+        "B14_figures": rf["figures"], "B14_repeated": rf["repeated"],
+        "B14_split": rf["inconsistent"], "B14_notes": rf["notes"],
+        "B14_variants": rf["max_variants"],
         "A7_span": i_span, "A8_dup": i_dup, "A8b_key": i_key,
         "A9_mono": i_mono, "A_instants": i_inst,
         "A1_span": span_bad, "A1_pairs": span_total,
@@ -193,6 +197,43 @@ def case_cross():
     return raw
 
 
+def sample_two_figures(second_fingers):
+    """같은 3음 음형을 긴 쉼표(1.45초)로 끊어 두 번 배치.
+
+    쉼표로 양쪽이 끊긴 음형은 앞뒤와 운지를 이어야 할 제약이 없으므로, 같은
+    음높이면 같은 운지가 나와야 한다. 두 번째 운지만 바꿔 B14 를 검증한다.
+    """
+    out = []
+    for start, fingers in ((0, (1, 2, 3)), (2000, second_fingers)):
+        for k, (pitch, finger) in enumerate(zip((60, 62, 64), fingers)):
+            out.append(note(pitch, start + k * 200, 150, "Right", finger,
+                            role="MELODY"))
+    return out
+
+
+def case_figure_consistent():
+    """B14: 같은 음형에 같은 운지 → 비일관 0 (반복 음형 자체는 1개 잡힘)."""
+    return sample_two_figures((1, 2, 3))
+
+
+def case_figure_inconsistent():
+    """B14: 같은 음형에 다른 운지 주입 → 비일관 1."""
+    return sample_two_figures((2, 3, 4))
+
+
+def case_figure_short():
+    """B14: 쉼표가 짧으면(50ms) 두 음형이 한 피겨로 붙어 반복이 아니다.
+
+    경계 임계값(150ms)이 실제로 쓰이는지 확인한다.
+    """
+    out = []
+    for start, fingers in ((0, (1, 2, 3)), (600, (2, 3, 4))):
+        for k, (pitch, finger) in enumerate(zip((60, 62, 64), fingers)):
+            out.append(note(pitch, start + k * 200, 150, "Right", finger,
+                            role="MELODY"))
+    return out
+
+
 # ── 순간 단위 지표(A7~A9) 케이스 ──────────────────────────────────
 # 핵심: 아래 음표들은 모두 **서로 다른 화음**(온셋 100ms 차이 > 30ms 윈도우)이다.
 # 따라서 화음 단위 지표(A1/A2/A4)는 0을 보고하지만, 시간상으로는 겹쳐 있으므로
@@ -245,7 +286,9 @@ CASES = [
         "B9_repeat": 0, "B10_arp": 0, "B11_cross": 0,
         # 인접쌍은 오른손 3음 화음에서만 2쌍 (왼손은 모두 단음 → 0쌍)
         "A1b_span": 0, "A1b_pairs": 1,
-        "A1_pairs": 2, "A2_pairs": 2, "notes": 8, "chords": 6}),
+        "A1_pairs": 2, "A2_pairs": 2, "notes": 8, "chords": 6,
+        # 양손 각각 한 피겨씩. 서로 음형이 달라 반복 음형은 없다
+        "B14_figures": 2, "B14_repeated": 0, "B14_split": 0}),
     ("A1 MAX_SPAN 초과(인접) 주입", case_span, {"A1_span": 1, "A2_mono": 0}),
     ("A1b MAX_SPAN 초과(비인접) 주입", case_span_nonadjacent,
      {"A1_span": 0, "A1b_span": 1, "A1b_pairs": 1}),
@@ -259,6 +302,13 @@ CASES = [
     ("B9 같은 손가락 반복 주입", case_repeat, {"B9_repeat": 1}),
     ("B10 아르페지오 불일치 주입", case_arpeggio, {"B10_arp": 1}),
     ("B11 손 교차 주입", case_cross, {"B11_cross": 1}),
+    ("B14 반복 음형 운지 일치", case_figure_consistent,
+     {"B14_figures": 2, "B14_repeated": 1, "B14_split": 0, "B14_notes": 0}),
+    ("B14 반복 음형 운지 불일치 주입", case_figure_inconsistent,
+     {"B14_figures": 2, "B14_repeated": 1, "B14_split": 1, "B14_notes": 6,
+      "B14_variants": 2}),
+    ("B14 쉼표가 짧으면 한 피겨로 붙음", case_figure_short,
+     {"B14_figures": 1, "B14_repeated": 0, "B14_split": 0}),
     # 순간 단위 — 화음 단위 지표가 0인데도 위반이 잡혀야 한다
     ("A7 순간 손 범위 초과 주입", case_instant_span,
      {"A7_span": 1, "A_instants": 1, "A1_span": 0, "A1b_span": 0}),

@@ -56,6 +56,17 @@ OVERLAP_TOLERANCE_MS = 1.0
 # MAX_SPAN에 등재되지 않은 손가락 쌍의 기본 허용 간격 (엔진의 .get(pair, 12)와 동일)
 DEFAULT_MAX_SPAN = 12
 
+# B14(자기 비일관성)에서 '피겨 경계'로 볼 침묵 길이 (ms).
+# 이보다 긴 공백이면 손이 어디로든 이동할 시간이 있으므로, 공백 양쪽 피겨 사이에
+# 운지를 강제하는 연결 제약이 없다. 따라서 같은 음형이면 같은 운지가 나와야 한다.
+# 150ms = 120BPM 기준 8분음표 절반. 임계값 민감도는 tools/measure_consistency.py
+# 의 --sweep 으로 측정한다.
+FIGURE_BOUNDARY_GAP_MS = 150.0
+
+# 피겨로 인정할 최소 타건 수. 1~2타는 반복돼도 판정 근거가 약하다
+# (단음 하나가 문맥에 따라 다른 손가락을 받는 것은 정상이다).
+MIN_FIGURE_EVENTS = 3
+
 # 성부별 선호/기피 손가락 (설계 명세서 4.2 RoleAffinity)
 ROLE_PREFERENCE = {
     ("MELODY", "Right"): ({4, 5}, {1}),
@@ -417,6 +428,114 @@ def arpeggio_mismatch(chords):
     return bad, transitions, examples
 
 
+def _segment_figures(groups, gap_ms):
+    """화음 목록을 침묵으로 끊어 '피겨' 단위로 나눈다.
+
+    경계 판정은 **그 손의 모든 손가락이 건반에서 떨어진 시각**(지금까지 본
+    음표의 key_hold 종료 최대값)과 다음 타건 사이의 공백으로 한다. 앞 구간의
+    음표가 공백을 가로질러 유지되고 있으면 손이 자유롭지 않으므로 경계가 아니다.
+    """
+    figures, cur, free_at = [], [], None
+    for g in groups:
+        onset = min(n.start for n in g)
+        if cur and onset - free_at >= gap_ms:
+            figures.append(cur)
+            cur = []
+        cur.append(g)
+        end = max(n.end for n in g)
+        free_at = end if free_at is None else max(free_at, end)
+    if cur:
+        figures.append(cur)
+    return figures
+
+
+def repeated_figures(chords, gap_ms=FIGURE_BOUNDARY_GAP_MS,
+                     min_events=MIN_FIGURE_EVENTS):
+    """B14. 같은 피겨가 반복될 때 같은 운지가 나오는가 (자기 비일관성).
+
+    ## 왜 이 지표가 필요한가
+
+    다른 B군 지표는 "좋음/나쁨의 절대 기준이 없다"는 한계를 공유한다. 이 지표는
+    다르다 — **정답 운지가 없어도 결함을 단정할 수 있다.**
+
+    침묵으로 양쪽이 끊긴 피겨는 앞뒤와 운지를 이어야 할 제약이 없다. 그런 피겨가
+    **똑같은 음높이로 다시 나왔다면 똑같은 운지가 나와야 한다.** 어느 운지가
+    정답인지와 무관하게, 같은 입력에 다른 출력이 나오는 것 자체가 결함이다.
+
+    계기: 기준 코퍼스 `ref_06_position_shift` 에서 쉼표로 완전히 분리된 같은 6음
+    피겨가 회차마다 다른 운지를 받는 것이 관측되었다 (반복 포지션 4개 중 2개).
+    상세는 01_Design/23_Fingering_Match_Rate.md §6.3.1.
+
+    ## 판정
+
+    같은 손 · 같은 음높이 열(화음 구성까지 동일) · `min_events` 타 이상인 피겨를
+    묶고, 그 묶음 안에서 운지 열이 2가지 이상이면 **비일관**으로 센다.
+    미배정(finger==0)이 섞인 피겨는 제외한다 (A5 에서 센다).
+
+    ## 한계
+
+    `gap_ms` 선택에 의존한다. 너무 작으면 실제로는 이어 쳐야 하는 악구를 끊어
+    가짜 비일관을 만들고, 너무 크면 반복 피겨 자체가 거의 잡히지 않는다.
+    임계값 민감도는 반드시 함께 보고해야 한다(`tools/measure_consistency.py`).
+
+    반환: dict — figures(피겨 총수) / repeated(2회 이상 나온 음형 수) /
+          inconsistent(그중 운지가 갈린 수) / notes(갈린 음형의 음표 수) /
+          max_variants(한 음형이 받은 운지 가짓수의 최대) / examples
+    """
+    buckets = defaultdict(list)
+    total_figures = 0
+    for hand, groups in chords.items():
+        if hand not in ("Left", "Right"):
+            continue
+        for fig in _segment_figures(groups, gap_ms):
+            total_figures += 1
+            if len(fig) < min_events:
+                continue
+            if any(n.finger == 0 for g in fig for n in g):
+                continue
+            pitch_key = tuple(tuple(n.pitch for n in g) for g in fig)
+            finger_key = tuple(tuple(n.finger for n in g) for g in fig)
+            onset = min(n.start for n in fig[0])
+            buckets[(hand, pitch_key)].append((finger_key, onset, len(
+                [n for g in fig for n in g])))
+
+    repeated = inconsistent = affected = max_variants = 0
+    examples = []
+    for (hand, pitch_key), items in sorted(
+            buckets.items(), key=lambda kv: -len(kv[1])):
+        if len(items) < 2:
+            continue
+        repeated += 1
+        variants = {f for f, _o, _n in items}
+        if len(variants) < 2:
+            continue
+        inconsistent += 1
+        max_variants = max(max_variants, len(variants))
+        affected += sum(n for _f, _o, n in items)
+        if len(examples) < 3:
+            # 음형과 그 음형이 받은 서로 다른 운지들을 함께 보여준다
+            shape = "-".join(
+                (str(g[0]) if len(g) == 1 else "[" + ".".join(map(str, g)) + "]")
+                for g in pitch_key)
+            shown = []
+            for finger_key, onset, _n in sorted(items, key=lambda it: it[1])[:3]:
+                fs = "-".join(
+                    (str(g[0]) if len(g) == 1 else "".join(map(str, g)))
+                    for g in finger_key)
+                shown.append(f"@{onset:.0f}ms {fs}")
+            examples.append(f"{hand} {len(items)}회 음형 {shape} : "
+                            + " / ".join(shown))
+
+    return {
+        "figures": total_figures,
+        "repeated": repeated,
+        "inconsistent": inconsistent,
+        "notes": affected,
+        "max_variants": max_variants,
+        "examples": examples,
+    }
+
+
 def hand_separation(chords):
     """B11. 좌우 음역 중첩 폭과 손 교차(왼손 최고음 > 오른손 최저음) 발생 건수.
 
@@ -690,6 +809,7 @@ def evaluate(path):
     hs = hand_separation(chords)
     bk = black_key_thumb_pinky(notes)
     roles = role_preference(notes)
+    rf = repeated_figures(chords)
 
     print("[B] 분포·품질 지표 — 참고값 (절대 합격 기준 없음)")
     _row("지표", "값", "비고")
@@ -722,6 +842,14 @@ def evaluate(path):
     _row("B12. 흑건에 1번 손가락", f"{bk['f1_pct']:.1f}% ({bk['f1']}개)", "낮을수록 양호")
     _row("B12. 흑건에 5번 손가락", f"{bk['f5_pct']:.1f}% ({bk['f5']}개)", "낮을수록 양호")
     _row("B12. 흑건에 1·5번 합계", f"{bk['both_pct']:.1f}%", "참고")
+    _row("B14. 반복 음형 (침묵으로 끊긴 피겨, 2회+)",
+         f"{rf['repeated']}개 / 피겨 {rf['figures']}개", "")
+    _row("B14. 그중 운지가 갈린 음형",
+         f"{rf['inconsistent']} ({_pc(rf['inconsistent'], rf['repeated'])})",
+         "0이어야 정상" if rf["repeated"] else "반복 음형 없음")
+    _row("B14. 갈린 음형의 음표 수",
+         f"{rf['notes']} / {len(notes)} ({_pc(rf['notes'], len(notes))})",
+         f"최대 {rf['max_variants']}가지" if rf["max_variants"] else "")
     for (role, hand), st in sorted(roles.items()):
         pref = "".join(str(f) for f in sorted(st["pref"]))
         _row(f"B13. {role}/{hand} 선호({pref}번) 실현율",
@@ -738,7 +866,11 @@ def evaluate(path):
         print("  [B11] 교차 예시 (최대 3건)")
         for e in hs["examples"]:
             print(f"    · {e}")
-    if arp_ex or hs["examples"]:
+    if rf["examples"]:
+        print("  [B14] 운지가 갈린 반복 음형 (최대 3건)")
+        for e in rf["examples"]:
+            print(f"    · {e}")
+    if arp_ex or hs["examples"] or rf["examples"]:
         print()
 
     print("  ※ 실연 운지 일치율(Mgen/Mhigh/Msoft)은 정답 운지 주석이 필요하므로")
