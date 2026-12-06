@@ -68,6 +68,13 @@ POSITION_MOVE_WEIGHT = shared_constants.POSITION_MOVE_WEIGHT
 
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
+SEQ_SHAPE_WEIGHT = shared_constants.SEQ_SHAPE_WEIGHT
+STEP_SAME_FINGER_REWARD = shared_constants.STEP_SAME_FINGER_REWARD
+LEAP_SAME_FINGER_PENALTY = shared_constants.LEAP_SAME_FINGER_PENALTY
+DIRECTION_MISMATCH_PENALTY = shared_constants.DIRECTION_MISMATCH_PENALTY
+SEQUENTIAL_STEP_REWARD = shared_constants.SEQUENTIAL_STEP_REWARD
+WRIST_MOVE_WEIGHT = shared_constants.WRIST_MOVE_WEIGHT
+CROSSING_PENALTY = shared_constants.CROSSING_PENALTY
 BLACK_KEY_THUMB_PENALTY = shared_constants.BLACK_KEY_THUMB_PENALTY
 BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 
@@ -75,6 +82,8 @@ BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 ROLE_AFFINITY = shared_constants.ROLE_AFFINITY
 ROLE_AFFINITY_CHORD_ONLY = shared_constants.ROLE_AFFINITY_CHORD_ONLY
 HAND_SHAPE_PENALTY = shared_constants.HAND_SHAPE_PENALTY
+HAND_SHAPE_FORM = shared_constants.HAND_SHAPE_FORM
+HAND_SHAPE_TOLERANCE = shared_constants.HAND_SHAPE_TOLERANCE
 
 #: 손가락 쌍의 '자연 간격' (반음). 실측 손의 기준 자세 손끝 위치에서 나온다.
 #: 오른손 기준이지만 간격의 절댓값이므로 양손 공통이다.
@@ -160,15 +169,24 @@ def hand_shape_cost(notes, fingers):
     """
     if len(notes) < 2:
         return 0.0
-    dev = 0.0
+    devs = []
     for i in range(len(notes)):
         for j in range(i + 1, len(notes)):
             fa, fb = fingers[i], fingers[j]
             if fa == fb:
                 continue
             nat = NATURAL_GAP[(fa, fb) if fa < fb else (fb, fa)]
-            dev += abs(abs(notes[j].pitch - notes[i].pitch) - nat)
-    return dev
+            devs.append(abs(abs(notes[j].pitch - notes[i].pitch) - nat))
+    if not devs:
+        return 0.0
+    # 공식 선택 — 근거는 shared_constants.HAND_SHAPE_FORM 주석
+    if HAND_SHAPE_FORM == "max":
+        return max(devs)
+    if HAND_SHAPE_FORM == "hinge":
+        return sum(d for d in (x - HAND_SHAPE_TOLERANCE for x in devs) if d > 0.0)
+    if HAND_SHAPE_FORM == "maxhinge":
+        return max(0.0, max(devs) - HAND_SHAPE_TOLERANCE)
+    return sum(devs)
 
 # 포지션(5지 묶음) 전환 임계값 (반음)
 POSITION_SHIFT_THRESHOLD = shared_constants.POSITION_SHIFT_THRESHOLD
@@ -1162,8 +1180,8 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             pm_f, cm_f = prev_f_tuple[prev_m_idx], curr_f_tuple[curr_m_idx]
             p_dist = abs(cm_note.pitch - pm_note.pitch)
             # 레가토 전제 항 → 쉼표로 감쇠 (connection_decay 주석)
-            if 0 < p_dist <= 2 and pm_f == cm_f: link -= 20  # step motion + 같은 손가락 → 보상
-            if p_dist >= 3 and pm_f == cm_f:     link += 30  # 도약 + 같은 손가락 → 패널티
+            if 0 < p_dist <= 2 and pm_f == cm_f: link -= STEP_SAME_FINGER_REWARD
+            if p_dist >= 3 and pm_f == cm_f:     link += LEAP_SAME_FINGER_PENALTY
 
         # 5. 동시 누름 충돌 방지
         # 이전 음표가 아직 눌린 상태(duration 내)인데 현재 화음에서 같은 손가락 재사용 시 패널티
@@ -1222,7 +1240,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                         rh_mismatch = (hand_id == 1 and ((pitch_dir > 0 and c_f < p_f) or (pitch_dir < 0 and c_f > p_f)))
                         lh_mismatch = (hand_id == 0 and ((pitch_dir > 0 and c_f > p_f) or (pitch_dir < 0 and c_f < p_f)))
                         if rh_mismatch or lh_mismatch:
-                            link += 35
+                            link += DIRECTION_MISMATCH_PENALTY
 
                     # 순차 진행(반음~온음)에서 손가락이 한 칸씩 이동하면 자연스럽다.
                     # 오른손 상행/왼손 하행은 +1, 그 반대는 -1 방향이 자연스러운 진행이며,
@@ -1230,7 +1248,30 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     if abs(pitch_dir) <= 2:
                         natural = 1 if ((hand_id == 1) == (pitch_dir > 0)) else -1
                         if c_f - p_f == natural:
-                            link -= 20
+                            link -= SEQUENTIAL_STEP_REWARD
+
+                    # 연속 손 모양 — |실제 간격 - 자연 간격|.
+                    # hand_shape_cost 와 같은 셈을 시간축에 적용한 것이다.
+                    # 같은 손가락은 간격 개념이 없으므로 제외한다
+                    # (그쪽은 SAME_FINGER_REPEAT_PENALTY 가 본다).
+                    # 연결 항이므로 아래에서 decay 가 곱해진다 — 쉼표로 끊긴 뒤
+                    # 손을 들어 옮기는 데는 손 모양 제약이 없다.
+                    # 근거: shared_constants.SEQ_SHAPE_WEIGHT 주석
+                    # 엄지 넘기기·손가락 넘어가기는 면제한다. 손이 회전하는
+                    # 동작이라 정지 자세의 자연 간격이 적용되지 않는다 — 음계의
+                    # 3->1(E->F, 1반음)은 NATURAL_GAP[1,3]=3.86 이라 편차 2.86 이
+                    # 되어, 표준 음계 운지가 가장 비싼 선택이 된다. 면제 전에는
+                    # ref_08_scale 오른손이 100% -> 86.2% 로 깨졌다.
+                    if SEQ_SHAPE_WEIGHT and p_f != c_f and not thumb_turn:
+                        nat = NATURAL_GAP[(p_f, c_f) if p_f < c_f else (c_f, p_f)]
+                        dev = abs(abs(pitch_dir) - nat)
+                        # 화음 쪽과 같은 허용폭을 쓴다. 한 쌍뿐이라 sum/max 는
+                        # 같지만 허용폭은 의미가 크다 — 음계 걸음(1-2 편차 0.05 ·
+                        # 2-3 0.19)이 공짜가 되고 4~5도만 비싸진다. 즉 표준 음계
+                        # 운지를 건드리지 않고 인접 쌍 과용만 겨냥할 수 있다.
+                        if HAND_SHAPE_FORM in ("hinge", "maxhinge"):
+                            dev = max(0.0, dev - HAND_SHAPE_TOLERANCE)
+                        link += SEQ_SHAPE_WEIGHT * dev
 
         # 4. Wrist & Crossing (Standard V4 logic updated for LH)
         p_diff = curr_notes[0].pitch - prev_notes[-1].pitch
@@ -1243,8 +1284,8 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             if p_diff > 0 and curr_f_tuple[0] > prev_f_tuple[-1] and prev_f_tuple[-1] != 1: crossings += 1
         # 쉰 뒤에는 손을 들어 옮기는 것이지 교차가 아니다 → 감쇠 대상
         for _ in range(crossings):
-            link += 2000
-            link_hard += 2000
+            link += CROSSING_PENALTY
+            link_hard += CROSSING_PENALTY
 
         # wrist_move 는 음높이 평균만 본다 — 한 전이에서 음표가 고정이므로
         # 모든 운지 후보에 같은 값이 더해지고, 따라서 운지 선택에는 영향이 없다.
@@ -1287,7 +1328,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         penalty += anchor_pen * decay
         hard += link_hard * decay
 
-        return (wrist_move * 2.0 + note_penalty + penalty + role_penalty + shape,
+        return (wrist_move * WRIST_MOVE_WEIGHT + note_penalty + penalty + role_penalty + shape,
                 hard, thumb_turn, decay)
 
     def position_step(pos_q, curr_notes, curr_f_tuple, thumb_turn, decay):
