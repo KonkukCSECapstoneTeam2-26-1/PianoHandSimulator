@@ -127,6 +127,24 @@ void APianoLightingRig::ResetPresetsToDefaults()
 	Film.FilmGrain = 0.05f;
 	Film.DofFstop = 4.0f;
 	Presets.Add(Film);
+
+	// One warm, low side light from the player's low-key side: it grazes the back of the hand (no blown-out top) and
+	// lights the finger sides, wrist and white keys; the far side falls into shadow. Almost no rim, black background.
+	FPianoLightPreset WarmSide;
+	WarmSide.Name = TEXT("Warm Side");
+	WarmSide.SunScale = 0.0f;
+	WarmSide.SkyScale = 0.02f;
+	WarmSide.Key = MakeLight(8.0f, 2900.0f, FVector(-55.0, -60.0, 35.0), 15.0f, 30.0f);
+	WarmSide.Fill = MakeLight(0.4f, 3500.0f, FVector(-50.0, 55.0, 15.0), 60.0f, 30.0f);
+	WarmSide.Rim = MakeLight(3.0f, 4500.0f, FVector(60.0, 15.0, 20.0), 5.0f, 30.0f);
+	WarmSide.Vignette = 0.6f;
+	WarmSide.Bloom = 0.5f;
+	WarmSide.Contrast = 1.05f;
+	WarmSide.Saturation = 1.0f;
+	WarmSide.WhiteTemp = 6500.0f;            // neutral: keep the light's own warmth
+	WarmSide.FilmGrain = 0.08f;
+	WarmSide.DofFstop = 2.8f;
+	Presets.Add(WarmSide);
 }
 
 void APianoLightingRig::BeginPlay()

@@ -3,7 +3,7 @@
 //
 // Place one in the lighting sublevel (Scripts/add_lighting_rig.py). In Play, PresetKey (default L) cycles the presets.
 // Default presets: 0 Day (the level as it was), 1 Concert (dark hall, warm spot from above, rim from behind),
-// 2 Film (soft three-point light). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
+// 2 Film (soft three-point light), 3 Warm Side (one low warm side light, like a concert photo). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
 //
 // The hand and keyboard are found at runtime (the first APianoKeyboardActor and its HandActor), because the rig lives
 // in a sublevel and actors cannot reference actors of another level. Light offsets are in the keyboard frame
