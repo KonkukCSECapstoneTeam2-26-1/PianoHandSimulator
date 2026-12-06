@@ -57,6 +57,7 @@ void UPianoHandWristMotionComponent::BeginPlay()
 		}
 	}
 	Camera = TPair<TWeakObjectPtr<AActor>, FVector>(FollowCamera.Get(), FollowCamera ? FollowCamera->GetActorLocation() : FVector::ZeroVector);
+	PlaceInSourceFrame();
 
 	UE_LOG(LogPianoHandWrist, Log, TEXT("[WristMotion] ready: %d keys, %s (press %s in Play to toggle)"),
 		Keys.Num(), bEnabled ? TEXT("ON") : TEXT("OFF"), *ToggleKey.ToString());
@@ -183,14 +184,52 @@ bool UPianoHandWristMotionComponent::BuildHandFrame()
 		Up = -Up;
 	}
 
+	// TransformVector (with scale), not NoScale: on a mirrored hand (negative scale) the rotation alone gives the wrong
+	// side; with the scale each axis keeps its meaning (fingers / back of the hand / pinky side)
 	const FTransform& ToWorld = Comp->GetComponentTransform();
 	HandBaseWorld = ToWorld.TransformPosition(Hand);
-	AxisDepth = ToWorld.TransformVectorNoScale(Fwd).GetSafeNormal();
-	AxisLateral = ToWorld.TransformVectorNoScale(Across).GetSafeNormal();
-	AxisHeight = ToWorld.TransformVectorNoScale(Up).GetSafeNormal();
+	AxisDepth = ToWorld.TransformVector(Fwd).GetSafeNormal();
+	AxisLateral = ToWorld.TransformVector(Across).GetSafeNormal();
+	AxisHeight = ToWorld.TransformVector(Up).GetSafeNormal();
 	UE_LOG(LogPianoHandWrist, Log, TEXT("[WristMotion] world axes: depth %s, height %s, lateral(pinky +) %s"),
 		*AxisDepth.ToCompactString(), *AxisHeight.ToCompactString(), *AxisLateral.ToCompactString());
 	return true;
+}
+
+void UPianoHandWristMotionComponent::PlaceInSourceFrame()
+{
+	if (!IkFrameSource)
+	{
+		return;
+	}
+	UPianoHandWristMotionComponent* Src = IkFrameSource->FindComponentByClass<UPianoHandWristMotionComponent>();
+	FVector O, D, H, L;
+	if (!Src || Src == this || !Src->GetIkFrame(O, D, H, L))
+	{
+		UE_LOG(LogPianoHandWrist, Warning, TEXT("[WristMotion] IkFrameSource %s has no usable wrist motion - %s stays where it is placed"),
+			*IkFrameSource->GetActorNameOrLabel(), *GetOwner()->GetActorNameOrLabel());
+		return;
+	}
+	// where this hand's path centre lies in the shared IK frame -> move this hand (and what it moves) there
+	const FVector P = IkOrigin + IkFrameOffsetCm;
+	const FVector Want = O + D * P.X + H * P.Y + L * P.Z;
+	const FVector Delta = Want - HandBaseWorld;
+	for (auto& M : Moved)
+	{
+		if (AActor* A = M.Key.Get())
+		{
+			M.Value += Delta;
+			A->SetActorLocation(M.Value, false, nullptr, ETeleportType::TeleportPhysics);
+		}
+	}
+	HandBaseWorld += Delta;
+	// move along the source's axes (its AxisGain signs included): both CSVs are in the same IK world frame
+	AxisDepth = D;
+	AxisHeight = H;
+	AxisLateral = L;
+	AxisGain = FVector(1.0, 1.0, 1.0);
+	UE_LOG(LogPianoHandWrist, Log, TEXT("[WristMotion] %s placed in the IK frame of %s: moved %.1f cm (%s)"),
+		*GetOwner()->GetActorNameOrLabel(), *IkFrameSource->GetActorNameOrLabel(), Delta.Size(), *Delta.ToCompactString());
 }
 
 FVector UPianoHandWristMotionComponent::SampleIk(double T) const

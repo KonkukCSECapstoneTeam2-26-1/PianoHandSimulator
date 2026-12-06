@@ -279,12 +279,23 @@ void APianoKeyboardActor::LoadNotes()
 		CHold = Head.IndexOfByKey(TEXT("DurationMs"));
 	}
 	const int32 CHand = Head.IndexOfByKey(TEXT("Hand"));
+	const int32 CFinger = Head.IndexOfByKey(TEXT("Finger"));
 	if (CPitch < 0 || CStart < 0 || CHold < 0)
 	{
 		UE_LOG(LogPianoKeyboard, Warning, TEXT("[PianoKeyboard] %s: missing Pitch / StartMs / KeyHoldMs columns"), *Path);
 		return;
 	}
 
+	struct FNote { double Start, End; uint8 Hand, Finger; };
+	TArray<TArray<FNote>> PerKey;
+	PerKey.SetNum(KeyInfo.Num());
+	for (int32 H = 0; H < 2; ++H)
+	{
+		for (int32 F = 0; F < 5; ++F)
+		{
+			FingerNotes[H][F].Reset();
+		}
+	}
 	int32 Used = 0;
 	for (int32 L = 1; L < Lines.Num(); ++L)
 	{
@@ -306,17 +317,38 @@ void APianoKeyboardActor::LoadNotes()
 		}
 		const double Start = FCString::Atod(*C[CStart]) / 1000.0;
 		const double End = Start + FCString::Atod(*C[CHold]) / 1000.0;
-		KeyInfo[Pitch - PianoKeys::LowestPitch].Holds.Add(FVector2D(Start, End));
+		const int32 Finger = CFinger >= 0 && C.IsValidIndex(CFinger) ? FCString::Atoi(*C[CFinger]) - 1 : -1;   // 1 thumb .. 5 pinky
+		const uint8 F8 = Finger >= 0 && Finger < 5 ? uint8(Finger) : uint8(255);
+		PerKey[Pitch - PianoKeys::LowestPitch].Add({ Start, End, uint8(bLeft ? 1 : 0), F8 });
+		if (F8 != 255)
+		{
+			FingerNotes[bLeft ? 1 : 0][F8].Add({ Start, End, Pitch - PianoKeys::LowestPitch });
+		}
 		++Used;
 	}
-	for (FKeyInfo& K : KeyInfo)
+	for (int32 I = 0; I < KeyInfo.Num(); ++I)
 	{
-		K.Holds.Sort([](const FVector2D& A, const FVector2D& B) { return A.X < B.X; });
+		FKeyInfo& K = KeyInfo[I];
+		PerKey[I].Sort([](const FNote& A, const FNote& B) { return A.Start < B.Start; });
+		K.Holds.Reset();
+		K.HoldHand.Reset();
+		K.HoldFinger.Reset();
+		for (const FNote& N : PerKey[I])
+		{
+			K.Holds.Add(FVector2D(N.Start, N.End));
+			K.HoldHand.Add(N.Hand);
+			K.HoldFinger.Add(N.Finger);
+		}
 		K.Cursor = 0;
-		K.HoldTouched.Init(false, K.Holds.Num());
-		K.StrayPresses = 0;
-		K.bWasContactDown = false;
 	}
+	for (int32 H = 0; H < 2; ++H)
+	{
+		for (int32 F = 0; F < 5; ++F)
+		{
+			FingerNotes[H][F].Sort([](const FFingerNote& A, const FFingerNote& B) { return A.Start < B.Start; });
+		}
+	}
+	ResetContactStats();
 	UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] %d notes from %s (right %s, left %s)"), Used, *Path,
 		bPressRightHand ? TEXT("on") : TEXT("off"), bPressLeftHand ? TEXT("on") : TEXT("off"));
 }
@@ -350,19 +382,18 @@ void APianoKeyboardActor::Tick(float DeltaSeconds)
 		for (FKeyInfo& K : KeyInfo)
 		{
 			K.Cursor = 0;
-			K.HoldTouched.Init(false, K.Holds.Num());
-			K.StrayPresses = 0;
-			K.bWasContactDown = false;
 		}
+		ResetContactStats();
 		MaxTimeSeen = 0.0;
 	}
 	LastTime = T;
 	MaxTimeSeen = FMath::Max(MaxTimeSeen, T);
 
 	TArray<float> Contact;
+	TArray<uint8> ContactBy;
 	if (PressMode == EPianoKeyPressMode::Contact)
 	{
-		ContactTargets(Contact);
+		ContactTargets(Contact, ContactBy);
 	}
 
 	const float Step = DeltaSeconds / FMath::Max(PressRampSeconds, 0.001f);
@@ -385,13 +416,37 @@ void APianoKeyboardActor::Tick(float DeltaSeconds)
 			// the key follows the finger directly (no ramp): it is where the fingertip pushed it
 			NewAmount = Contact[I];
 			const bool bDown = NewAmount >= ContactPressedFraction;
+			const uint8 By = ContactBy[I];
+			const int32 ByHand = By != 255 ? By / 5 : -1, ByFinger = By != 255 ? By % 5 : -1;
 			if (bDown && bScheduled && K.HoldTouched.IsValidIndex(K.Cursor))
 			{
-				K.HoldTouched[K.Cursor] = true;
+				const int32 C = K.Cursor;
+				K.HoldTouched[C] = true;
+				if (ByHand == K.HoldHand[C])
+				{
+					K.HoldTouchedHand[C] = true;
+					K.HoldTouchedFinger[C] = K.HoldTouchedFinger[C] || ByFinger == K.HoldFinger[C];
+				}
 			}
 			if (bDown && !K.bWasContactDown && !bScheduled)
 			{
-				++K.StrayPresses;
+				// a fingertip hovering at the press threshold flickers the key: a press right after it came up is the same press
+				if (T - K.UpSince < ReboundSeconds)
+				{
+					++Rebounds;
+				}
+				else
+				{
+					++K.StrayPresses;
+					if (ByHand >= 0)
+					{
+						++StrayBy[ByHand][ByFinger][ClassifyStray(ByHand, ByFinger, I, T)];
+					}
+				}
+			}
+			if (!bDown && K.bWasContactDown)
+			{
+				K.UpSince = T;
 			}
 			K.bWasContactDown = bDown;
 		}
@@ -420,84 +475,158 @@ void APianoKeyboardActor::ApplyAmount(FKeyInfo& K)
 	K.Comp->SetRelativeLocation(Hinge + Q.RotateVector(Arm));
 }
 
-void APianoKeyboardActor::ContactTargets(TArray<float>& OutTarget) const
+void APianoKeyboardActor::ContactTargets(TArray<float>& OutTarget, TArray<uint8>& OutBy) const
 {
 	OutTarget.Init(0.0f, KeyInfo.Num());
-	const USkeletalMeshComponent* Skel = HandActor ? HandActor->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
-	if (!Skel)
-	{
-		return;
-	}
+	OutBy.Init(255, KeyInfo.Num());
 	// nail tip = _03 joint + measured distal length along the _03 bone (Docs/Kyungmin/Hand_Asset_Measurements.md)
 	static const TCHAR* Fingers[5] = { TEXT("thumb"), TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
 	static const float DistalCm[5] = { 2.59f, 2.13f, 1.98f, 1.80f, 1.92f };
 	const FTransform ToLocal = GetActorTransform();
 	const float WhiteLength = 15.0f;
 
-	for (int32 F = 0; F < 5; ++F)
+	// both hands use the right-hand skeleton (the left one is a mirror, negative scale): the tip is built in component
+	// space and only then taken to the world, so the mirror is exact (a world-space bone axis is not, under a mirror)
+	const AActor* Hands[2] = { HandActor.Get(), LeftHandActor.Get() };
+	for (int32 HandIdx = 0; HandIdx < 2; ++HandIdx)
 	{
-		const FName B2(*FString::Printf(TEXT("%s_02_r"), Fingers[F]));
-		const FName B3(*FString::Printf(TEXT("%s_03_r"), Fingers[F]));
-		if (!Skel->DoesSocketExist(B3))
+		const AActor* HandA = Hands[HandIdx];
+		const USkeletalMeshComponent* Skel = HandA ? HandA->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+		if (!Skel)
 		{
 			continue;
 		}
-		const FTransform X3 = Skel->GetSocketTransform(B3, RTS_World);
-		const FVector P2 = Skel->GetSocketLocation(B2), P3 = X3.GetLocation();
-		FVector Axis = X3.GetUnitAxis(EAxis::X);
-		if (FVector::DotProduct(Axis, P3 - P2) < 0.0)
+		const FTransform& CompToWorld = Skel->GetComponentTransform();
+		for (int32 F = 0; F < 5; ++F)
 		{
-			Axis = -Axis;
-		}
-		const FVector Tip = ToLocal.InverseTransformPosition(P3 + Axis * DistalCm[F]);
-		const float Pad = Tip.Z - ContactPadDropCm;
-
-		// black keys stand above the white ones: a fingertip over a black key presses that one only
-		int32 Hit = INDEX_NONE;
-		for (int32 Pass = 0; Pass < 2 && Hit == INDEX_NONE; ++Pass)
-		{
-			const bool bWantBlack = Pass == 0;
-			float Best = TNumericLimits<float>::Max();
-			for (int32 I = 0; I < KeyInfo.Num(); ++I)
+			const FName B2(*FString::Printf(TEXT("%s_02_r"), Fingers[F]));
+			const FName B3(*FString::Printf(TEXT("%s_03_r"), Fingers[F]));
+			if (!Skel->DoesSocketExist(B3))
 			{
-				const FKeyInfo& K = KeyInfo[I];
-				if (K.bBlack != bWantBlack || Tip.X < K.FrontDepth - 0.3f || Tip.X > WhiteLength)
+				continue;
+			}
+			const FTransform X3 = Skel->GetSocketTransform(B3, RTS_Component);
+			const FVector P2 = Skel->GetSocketTransform(B2, RTS_Component).GetLocation(), P3 = X3.GetLocation();
+			FVector Axis = X3.GetUnitAxis(EAxis::X);
+			if (FVector::DotProduct(Axis, P3 - P2) < 0.0)
+			{
+				Axis = -Axis;
+			}
+			const FVector Tip = ToLocal.InverseTransformPosition(CompToWorld.TransformPosition(P3 + Axis * DistalCm[F]));
+			const float Pad = Tip.Z - ContactPadDropCm;
+
+			// black keys stand above the white ones: a fingertip over a black key presses that one only
+			int32 Hit = INDEX_NONE;
+			for (int32 Pass = 0; Pass < 2 && Hit == INDEX_NONE; ++Pass)
+			{
+				const bool bWantBlack = Pass == 0;
+				float Best = TNumericLimits<float>::Max();
+				for (int32 I = 0; I < KeyInfo.Num(); ++I)
 				{
-					continue;
-				}
-				const float D = FMath::Abs(Tip.Y - K.Y);
-				if (D <= K.HalfWidth + ContactLateralMarginCm && D < Best)
-				{
-					Best = D;
-					Hit = I;
+					const FKeyInfo& K = KeyInfo[I];
+					if (K.bBlack != bWantBlack || Tip.X < K.FrontDepth - 0.3f || Tip.X > WhiteLength)
+					{
+						continue;
+					}
+					const float D = FMath::Abs(Tip.Y - K.Y);
+					if (D <= K.HalfWidth + ContactLateralMarginCm && D < Best)
+					{
+						Best = D;
+						Hit = I;
+					}
 				}
 			}
+			if (Hit == INDEX_NONE)
+			{
+				continue;
+			}
+			const FKeyInfo& K = KeyInfo[Hit];
+			const float Sink = K.Top - Pad;                                    // how far the pad is below the key top
+			const float DropHere = PressDepthCm * FMath::Max(K.PivotDepth - Tip.X, 1.0f) / K.PivotDepth;   // key travel at this depth
+			if (Sink > 0.0f && DropHere > KINDA_SMALL_NUMBER)
+			{
+				const float Amount = FMath::Clamp(Sink / DropHere, 0.0f, 1.0f);
+			if (Amount > OutTarget[Hit])
+			{
+				OutTarget[Hit] = Amount;
+				OutBy[Hit] = uint8(HandIdx * 5 + F);
+			}
+			}
 		}
-		if (Hit == INDEX_NONE)
+	}
+}
+
+void APianoKeyboardActor::ResetContactStats()
+{
+	for (FKeyInfo& K : KeyInfo)
+	{
+		K.HoldTouched.Init(false, K.Holds.Num());
+		K.HoldTouchedHand.Init(false, K.Holds.Num());
+		K.HoldTouchedFinger.Init(false, K.Holds.Num());
+		K.StrayPresses = 0;
+		K.bWasContactDown = false;
+		K.UpSince = -1.0e9;
+	}
+	FMemory::Memzero(StrayBy);
+	Rebounds = 0;
+}
+
+bool APianoKeyboardActor::IsFingerBusy(int32 Hand, int32 Finger, double Time) const
+{
+	// a finger is busy while one of its notes is held (a little margin: it is still on its way / leaving)
+	const double Margin = 0.05;
+	for (const FFingerNote& N : FingerNotes[Hand][Finger])
+	{
+		if (N.Start - Margin > Time)
+		{
+			break;
+		}
+		if (N.End + Margin >= Time)
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+int32 APianoKeyboardActor::ClassifyStray(int32 Hand, int32 Finger, int32 Key, double Time) const
+{
+	for (const FFingerNote& N : FingerNotes[Hand][Finger])
+	{
+		if (N.Key != Key)
 		{
 			continue;
 		}
-		const FKeyInfo& K = KeyInfo[Hit];
-		const float Sink = K.Top - Pad;                                    // how far the pad is below the key top
-		const float DropHere = PressDepthCm * FMath::Max(K.PivotDepth - Tip.X, 1.0f) / K.PivotDepth;   // key travel at this depth
-		if (Sink > 0.0f && DropHere > KINDA_SMALL_NUMBER)
+		if (N.Start > Time && N.Start - Time <= EarlyLateSeconds)
 		{
-			OutTarget[Hit] = FMath::Max(OutTarget[Hit], FMath::Clamp(Sink / DropHere, 0.0f, 1.0f));
+			return 0;   // the finger is already on the key it plays next
+		}
+		if (N.End <= Time && Time - N.End <= EarlyLateSeconds)
+		{
+			return 1;   // still on the key it just played
 		}
 	}
+	return IsFingerBusy(Hand, Finger, Time) ? 2 : 3;
 }
 
 void APianoKeyboardActor::LogContactStats(double UpToTime) const
 {
 	int32 Notes[2] = { 0, 0 }, Touched[2] = { 0, 0 }, Stray = 0;
+	int32 HNotes[2] = { 0, 0 }, HAny[2] = { 0, 0 }, HOwn[2] = { 0, 0 }, HFinger[2] = { 0, 0 };
 	for (const FKeyInfo& K : KeyInfo)
 	{
 		for (int32 H = 0; H < K.Holds.Num(); ++H)
 		{
 			if (K.Holds[H].X >= ContactStartTime && K.Holds[H].X <= UpToTime)
 			{
+				const bool bT = K.HoldTouched.IsValidIndex(H) && K.HoldTouched[H];
 				++Notes[K.bBlack ? 1 : 0];
-				Touched[K.bBlack ? 1 : 0] += K.HoldTouched.IsValidIndex(H) && K.HoldTouched[H] ? 1 : 0;
+				Touched[K.bBlack ? 1 : 0] += bT ? 1 : 0;
+				const int32 Hand = K.HoldHand.IsValidIndex(H) ? K.HoldHand[H] : 0;
+				++HNotes[Hand];
+				HAny[Hand] += bT ? 1 : 0;
+				HOwn[Hand] += K.HoldTouchedHand.IsValidIndex(H) && K.HoldTouchedHand[H] ? 1 : 0;
+				HFinger[Hand] += K.HoldTouchedFinger.IsValidIndex(H) && K.HoldTouchedFinger[H] ? 1 : 0;
 			}
 		}
 		Stray += K.StrayPresses;
@@ -506,6 +635,27 @@ void APianoKeyboardActor::LogContactStats(double UpToTime) const
 	auto Pct = [](int32 A, int32 B) { return B > 0 ? 100.0 * A / B : 0.0; };
 	UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] contact %.1f - %.1f s: scheduled notes touched %d / %d (%.1f%%) - white %d / %d (%.1f%%), black %d / %d (%.1f%%); keys pressed with no note held: %d"),
 		ContactStartTime, UpToTime, Tch, N, Pct(Tch, N), Touched[0], Notes[0], Pct(Touched[0], Notes[0]), Touched[1], Notes[1], Pct(Touched[1], Notes[1]), Stray);
+
+	static const TCHAR* HandName[2] = { TEXT("right"), TEXT("left") };
+	static const TCHAR* FingerName[5] = { TEXT("thumb"), TEXT("index"), TEXT("middle"), TEXT("ring"), TEXT("pinky") };
+	for (int32 Hd = 0; Hd < 2; ++Hd)
+	{
+		int32 Kind[4] = { 0, 0, 0, 0 };
+		FString PerFinger;
+		for (int32 F = 0; F < 5; ++F)
+		{
+			for (int32 C = 0; C < 4; ++C)
+			{
+				Kind[C] += StrayBy[Hd][F][C];
+			}
+			PerFinger += FString::Printf(TEXT(" %s %d/%d/%d/%d"), FingerName[F], StrayBy[Hd][F][0], StrayBy[Hd][F][1], StrayBy[Hd][F][2], StrayBy[Hd][F][3]);
+		}
+		UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] contact %s hand: notes %d, touched by any hand %d (%.1f%%), by this hand %d (%.1f%%), by the fingered finger %d (%.1f%%)"),
+			HandName[Hd], HNotes[Hd], HAny[Hd], Pct(HAny[Hd], HNotes[Hd]), HOwn[Hd], Pct(HOwn[Hd], HNotes[Hd]), HFinger[Hd], Pct(HFinger[Hd], HNotes[Hd]));
+		UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] contact %s hand: no-note presses %d = early %d (its next key, <= %.2f s) + late %d (its last key) + wrong key %d (finger playing another note) + resting finger %d | per finger early/late/wrong/resting:%s"),
+			HandName[Hd], Kind[0] + Kind[1] + Kind[2] + Kind[3], Kind[0], EarlyLateSeconds, Kind[1], Kind[2], Kind[3], *PerFinger);
+	}
+	UE_LOG(LogPianoKeyboard, Log, TEXT("[PianoKeyboard] contact: %d rebounds ignored (key down again within %.2f s of coming up)"), Rebounds, ReboundSeconds);
 }
 
 void APianoKeyboardActor::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -538,12 +688,7 @@ void APianoKeyboardActor::SetPressMode(EPianoKeyPressMode NewMode)
 	{
 		// statistics restart from now
 		ContactStartTime = FMath::Max(LastTime, 0.0);
-		for (FKeyInfo& K : KeyInfo)
-		{
-			K.HoldTouched.Init(false, K.Holds.Num());
-			K.StrayPresses = 0;
-			K.bWasContactDown = false;
-		}
+		ResetContactStats();
 	}
 	else
 	{
