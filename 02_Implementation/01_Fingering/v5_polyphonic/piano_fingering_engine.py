@@ -68,6 +68,7 @@ POSITION_MOVE_WEIGHT = shared_constants.POSITION_MOVE_WEIGHT
 
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
+CHORD_DIFFICULTY_SCALE = shared_constants.CHORD_DIFFICULTY_SCALE
 SEQ_SHAPE_WEIGHT = shared_constants.SEQ_SHAPE_WEIGHT
 STEP_SAME_FINGER_REWARD = shared_constants.STEP_SAME_FINGER_REWARD
 LEAP_SAME_FINGER_PENALTY = shared_constants.LEAP_SAME_FINGER_PENALTY
@@ -156,6 +157,18 @@ def connection_decay(prev_notes, curr_notes):
         return 0.0
     return 1.0 - gap / CONNECTION_DECAY_MS
 
+
+
+def difficulty_sum(f_tuple):
+    """약한 손가락 벌점 합. 화음(2음 이상)에서는 배율을 적용한다.
+
+    근거: shared_constants.CHORD_DIFFICULTY_SCALE 주석.
+    배율이 1.0 이면 변경 전 식과 비트 단위로 같다.
+    """
+    total = sum(FINGER_DIFFICULTY[f] for f in f_tuple)
+    if len(f_tuple) >= 2 and CHORD_DIFFICULTY_SCALE != 1.0:
+        return total * CHORD_DIFFICULTY_SCALE
+    return total
 
 def hand_shape_cost(notes, fingers):
     """간격 배분이 손의 자연 모양에서 벗어난 양 (반음 합).
@@ -1117,7 +1130,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     is_possible = False; break
             if not is_possible: break
         if is_possible:
-            cost = (sum(FINGER_DIFFICULTY[f] for f in f_tuple)
+            cost = (difficulty_sum(f_tuple)
                     + HAND_SHAPE_PENALTY * hand_shape_cost(first_chord, f_tuple))
             first_states[(f_tuple, EMPTY_HELD,
                           _quantize_pos(implied_wrist(first_chord, f_tuple,
@@ -1307,7 +1320,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         if thumb_turn:
             anchor_pen *= (1.0 - ANCHOR_THUMB_RELIEF)
 
-        note_penalty = sum(FINGER_DIFFICULTY[f] for f in curr_f_tuple)
+        note_penalty = difficulty_sum(curr_f_tuple)
         for i, f in enumerate(curr_f_tuple):
             if curr_notes[i].is_black and f == 1:
                 note_penalty += BLACK_KEY_THUMB_PENALTY

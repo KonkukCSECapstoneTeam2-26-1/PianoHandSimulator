@@ -349,6 +349,30 @@ STAGE_D3 = (
 )
 
 
+#: 화음 내 약한 손가락 벌점 배율. 2026-12-06 측정의 처방이다.
+#:
+#: 근거: 좁은 화음(0~4반음)에서 한 칸 건너뛴 쌍(1-3·2-4·3-5)이 악보 68.7%
+#: 대 엔진 28.6% 다. 허용폭 1.0 에서 이 셋의 손 모양 비용이 모두 0 으로
+#: 동점이라, 실제로 가르는 것은 FINGER_DIFFICULTY(1-3 0점 / 3-5 3점 /
+#: 2-4 4점)다. 전역 인하는 23개 설정 전부 기각됐으므로(22 §7.8) 선율
+#: 서열은 유지하고 화음에서만 완화한다.
+#: 자세한 근거: shared_constants.CHORD_DIFFICULTY_SCALE 주석
+STAGE_CDS = (
+    ("기준 cds=1", BASE_NOW),
+    ("cds=0.75", dict(BASE_NOW, cds=0.75)),
+    ("cds=0.5", dict(BASE_NOW, cds=0.5)),
+    ("cds=0.25", dict(BASE_NOW, cds=0.25)),
+    ("cds=0", dict(BASE_NOW, cds=0.0)),
+    ("cds=0.5 hs=2", dict(BASE_NOW, cds=0.5, hs=2.0)),
+    ("cds=0.25 hs=2", dict(BASE_NOW, cds=0.25, hs=2.0)),
+    ("cds=0 hs=2", dict(BASE_NOW, cds=0.0, hs=2.0)),
+    ("cds=0.25 hs=4", dict(BASE_NOW, cds=0.25, hs=4.0)),
+    ("cds=0.5 tol=2", dict(BASE_NOW, cds=0.5, tol=2.0)),
+    ("cds=0.25 tol=2", dict(BASE_NOW, cds=0.25, tol=2.0)),
+    ("cds=0.25 d5=2", dict(BASE_NOW, cds=0.25, d5=2)),
+)
+
+
 STAGE_FORM = (
     ("기준 sum hs=1", BASE),
 ) + tuple(
@@ -388,6 +412,8 @@ def apply_cfg(cfg):
         "form", shared_constants.HAND_SHAPE_FORM)
     engine.HAND_SHAPE_TOLERANCE = cfg.get(
         "tol", shared_constants.HAND_SHAPE_TOLERANCE)
+    engine.CHORD_DIFFICULTY_SCALE = cfg.get(
+        "cds", shared_constants.CHORD_DIFFICULTY_SCALE)
 
 
 def midi_files(quick=False):
@@ -706,7 +732,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b"),
+                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b", "cds"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -724,7 +750,8 @@ def main(argv):
                 "form": STAGE_FORM,
                 "ssh": STAGE_SSH,
                 "hs2": STAGE_HS2,
-                "d3b": STAGE_D3}
+                "d3b": STAGE_D3,
+                "cds": STAGE_CDS}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0
