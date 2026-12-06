@@ -248,6 +248,32 @@ STAGE_SS = (
     for d4 in (6,)
 )
 
+#: 손 모양 계열 x 포화된 연결 항. 절제·증폭 감사(13 §11.6)의 처방을 시험한다.
+#:
+#: 감사 결과: 손 모양(화음)은 조건이 19.2% 의 음에 닿는데 결정권은 3.0% 다
+#: (6.4배 눌림). 반면 기준점 이동은 31.7% 를 쥐고 증폭해도 20.7% 로 포화다.
+#: 눌린 항을 올리는 실험은 두 번 실패했으므로(d5 인하 7da4d9f · ss 6d96ed1),
+#: 이번에는 **비율**을 바꾼다 — 손 모양을 올리고 연결 항을 함께 내린다.
+#:
+#: d4/d5 는 올리지 않는다. 약한 손가락 '벌점'이므로 올리면 악보에서 멀어진다 —
+#: 사람은 약지·소지를 엔진보다 더 쓴다(808음에서 1,152 대 1,065점).
+STAGE_HS = (
+    ("기준", BASE),
+    ("hs=2", dict(BASE, hs=2.0)),
+    ("hs=4", dict(BASE, hs=4.0)),
+    ("hs=8", dict(BASE, hs=8.0)),
+    ("am=16", dict(BASE, am=16.0)),
+    ("am=8", dict(BASE, am=8.0)),
+    ("sf=30", dict(BASE, sf=30)),
+    ("hs=2 am=16", dict(BASE, hs=2.0, am=16.0)),
+    ("hs=4 am=16", dict(BASE, hs=4.0, am=16.0)),
+    ("hs=4 am=8", dict(BASE, hs=4.0, am=8.0)),
+    ("hs=8 am=16", dict(BASE, hs=8.0, am=16.0)),
+    ("hs=4 sf=30", dict(BASE, hs=4.0, sf=30)),
+    ("hs=4 am=16 sf=30", dict(BASE, hs=4.0, am=16.0, sf=30)),
+    ("hs=4 am=16 ss=2", dict(BASE, hs=4.0, am=16.0, ss=2.0)),
+)
+
 def apply_cfg(cfg):
     engine.FINGER_DIFFICULTY[3] = cfg["d3"]
     engine.FINGER_DIFFICULTY[4] = cfg.get("d4", 6)
@@ -268,6 +294,8 @@ def apply_cfg(cfg):
         "pm", shared_constants.POSITION_MOVE_WEIGHT)
     engine.SEQ_SHAPE_WEIGHT = cfg.get(
         "ss", shared_constants.SEQ_SHAPE_WEIGHT)
+    engine.HAND_SHAPE_PENALTY = cfg.get(
+        "hs", shared_constants.HAND_SHAPE_PENALTY)
 
 
 def midi_files(quick=False):
@@ -435,25 +463,26 @@ def sweep(configs, files, nmap, notes_midi):
     base_sf = engine.SAME_FINGER_REPEAT_PENALTY
     base_pb = engine.POSITION_BAND
     base_ss = engine.SEQ_SHAPE_WEIGHT
+    base_hs = engine.HAND_SHAPE_PENALTY
     base_pr = engine.POSITION_REACH_WEIGHT
     base_pm = engine.POSITION_MOVE_WEIGHT
     rows = []
-    print("=" * 116)
+    print("=" * 126)
     print(f" 손가락 가중치 스윕 — {len(files)}곡 · 실곡 정답 {SCORE_PIECE}")
-    print("=" * 116)
+    print("=" * 126)
     print(_pad("설정", 12) + _pad("d3", 5) + _pad("d4", 5)
           + _pad("d5", 5) + _pad("흑엄", 6)
           + _pad("흑소", 6) + _pad("기준점", 8) + _pad("감면", 6)
           + _pad("임계", 6) + _pad("반복", 6)
           + _pad("띠", 5) + _pad("머묾", 6) + _pad("이동", 6)
-          + _pad("손모양", 7)
+          + _pad("손모양", 7) + _pad("화음모양", 9)
           + _pad("음표", 8) + _pad("하드", 6)
           + _pad("B14", 8) + _pad("B9", 7)
           + _pad("Mgen", 8) + _pad("최저손", 9) + _pad("왼손", 8)
           + _pad("실곡", 8)
           + _pad("편차", 8) + _pad("간격", 8)
           + _pad("최저층", 9) + "판정")
-    print("-" * 116)
+    print("-" * 126)
     try:
         base = None
         for label, cfg in configs:
@@ -506,6 +535,7 @@ def sweep(configs, files, nmap, notes_midi):
                   + _pad(cfg.get("pr", 0.0), 6)
                   + _pad(cfg.get("pm", 0.0), 6)
                   + _pad(cfg.get("ss", 0.0), 7)
+                  + _pad(cfg.get("hs", 1.0), 9)
                   + _pad(agg["notes"], 8) + _pad(agg["hard"], 6)
                   + _pad(agg["split"], 8)
                   + _pad(agg["b9"], 7)
@@ -536,8 +566,9 @@ def sweep(configs, files, nmap, notes_midi):
         engine.POSITION_REACH_WEIGHT = base_pr
         engine.POSITION_MOVE_WEIGHT = base_pm
         engine.SEQ_SHAPE_WEIGHT = base_ss
+        engine.HAND_SHAPE_PENALTY = base_hs
         shutil.rmtree(work, ignore_errors=True)
-    print("-" * 116)
+    print("-" * 126)
     print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
     print()
     print(" ※ '최저층' 이 주 지표다 — 정답 손가락 다섯 층 중 가장 낮은 정확도.")
@@ -577,7 +608,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss"),
+                             "pos", "pb", "ss", "hs"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -591,7 +622,7 @@ def main(argv):
     configs = ({"1d": STAGE_1D, "d4": STAGE_D4, "am": STAGE_AM,
                 "am2": STAGE_AM2, "at": STAGE_AT, "sf": STAGE_SF,
                 "pos": STAGE_POS, "pb": STAGE_PB,
-                "ss": STAGE_SS}
+                "ss": STAGE_SS, "hs": STAGE_HS}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0
