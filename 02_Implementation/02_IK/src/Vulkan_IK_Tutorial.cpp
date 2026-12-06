@@ -301,6 +301,26 @@ const float kReachAbdDeg = static_cast<float>(envInt("PH_REACH_ABD_DEG", 30));
 const float kReachRollMaxDeg = static_cast<float>(envInt("PH_REACH_ROLL_DEG", 8));
 const float kReachDropMaxMm = static_cast<float>(envInt("PH_REACH_DROP_MM", 15));
 const float kReachSideMaxMm = static_cast<float>(envInt("PH_REACH_SIDE_MM", 20));
+//   PH_IK_DUAL=1     두 출발점 IK: 매 프레임 0도에서 푼 답과 직전 프레임 각도에서 푼 답을 둘 다 구해, 직전 각도 답의 손끝 오차가
+//                    0도 답보다 PH_IK_DUAL_TOL_MM 넘게 나쁘지 않으면 그 답(연속성)을, 아니면 0도 답을 쓴다 (0 = 끔, 0도 답만).
+//                    목표가 도달 범위 끝이면 0도 출발 풀이가 수렴하지 못한 채 여러 관절이 한계에 걸려 멈추고, 멈추는 자세가
+//                    목표의 작은 변화에도 바뀌어 프레임마다 두 자세를 오갔다(UE 왼손 엄지 떨림: MCP 10도 넘는 변화 520회 중
+//                    다음 프레임에 바로 되돌아온 것 18%). 0도 답을 늘 후보로 두므로 웜스타트의 국소해 고착은 2 mm 안에서만 허용된다.
+//   PH_IK_DUAL=2     엄지에만 적용 (기본, 12/6 부터). 모든 손가락(=1)에 쓰면 직전 각도 출발 답이 자연 자세로 돌아갈 힘이 없어 끝마디(DIP)가
+//                    손등 쪽으로 흘러간다(중지 DIP 젖힘 -5도 넘는 프레임 0 -> 33 / 45%, 오른손 / 왼손).
+const int gIkDual = envInt("PH_IK_DUAL", 2);
+//   deb_clai (12/6, 도달 범위 보정 켬). 지그재그 = 3도 넘게 움직였다가 다음 프레임에 3도 넘게 되돌아옴 (Scripts/ik_jitter_report.py 기준),
+//   오른손 / 왼손:
+//                         지그재그 전체   그중 엄지    PIP/DIP 젖힘(-5도↓)   손끝 1 cm 이상 엄지   손끝 평균
+//     끔                  1048 / 2109    341 / 803    0.3 / 0.3%            16.9 / 25.3%          0.30 / 0.51 cm
+//     =1 (모든 손가락) 10 mm  771 / 1345    188 / 232    8.5 / 10.9%           14.0 / 19.9%          0.30 / 0.49 cm
+//     =2 (엄지만)  5 mm    953 / 1584    246 / 278    0.3 / 0.3%            13.7 / 18.7%          0.30 / 0.49 cm
+//     =2 (엄지만) 10 mm    895 / 1538    188 / 232    0.3 / 0.3%            14.0 / 19.9%          0.30 / 0.49 cm
+//     =2 (엄지만) 20 mm    861 / 1496    154 / 190    0.3 / 0.3%            14.0 / 19.9%          0.30 / 0.50 cm   (기본 허용 오차)
+//   =1 은 끝마디가 손등 쪽으로 흘러가고(중지 DIP 33 / 45% 프레임), 허용 오차 20 mm 에서는 왼손 새끼도 35.3 -> 37.4% 로 나빠졌다.
+//   항상 직전 각도 답(허용 오차 무한, =1)은 검지·중지·약지가 국소해에 갇혔다(오른손 약지 4.5 -> 21.6%).
+//   =2 는 엄지 풀이만 두 번이라 내보내기 시간이 약 10% 늘어난다.
+const float kIkDualTolMm = static_cast<float>(envInt("PH_IK_DUAL_TOL_MM", 20));
 //   PH_WRIST_YAW_BASE_DEG  운지법 손목 yaw 에 더하는 기본 각도(도, + = 새끼 쪽으로 꺾음, 기본 6). 손가락을 편 손에서 새끼 끝이
 //   엄지 끝보다 2.7 cm 앞이라 엄지-새끼 선이 건반 줄과 약 12도 어긋난다. 새끼 쪽으로 꺾으면 엄지가 앞으로 나와 덜 뻗는다.
 //   deb_clai 오른손(옆 10 mm) 0 / 6 / 12 / 18도: 엄지 실패 30.2 / 19.0 / 13.7 / 31.6%, 새끼 25.3 / 35.4 / 37.4 / 48.6%, 전체 0.54 / 0.50 / 0.52 / 0.57 cm
@@ -2548,14 +2568,14 @@ private:
             if (note.finger >= 1 && note.finger <= 5) diagPressing[note.hand * 5 + note.finger - 1] = true;
 
         // 3. 자코비안 IK 알고리즘 적용
-        for (int fingerIdx = 0; fingerIdx < 10; fingerIdx++) {
-
-            // [진단 결과] 이전 프레임의 각도로 웜스타트하면 한 번 나쁜 국소 최적해(관절이
-            // 한계각도에 고정됨)에 빠진 뒤 영원히 못 벗어남 (반복마다 살짝 당기는 방식도
-            // 매 반복 주 목표와 경합하여 오히려 수렴을 방해함, 직접 확인함: 오차가 더 커짐).
-            // 매 프레임 일자 자세(0도)에서 새로 풀어서 나쁜 상태가 누적되지 않도록 함.
+        // [진단 결과] 이전 프레임의 각도로 웜스타트하면 한 번 나쁜 국소 최적해(관절이
+        // 한계각도에 고정됨)에 빠진 뒤 영원히 못 벗어남 (반복마다 살짝 당기는 방식도
+        // 매 반복 주 목표와 경합하여 오히려 수렴을 방해함, 직접 확인함: 오차가 더 커짐).
+        // 그래서 매 프레임 일자 자세(0도)에서 새로 푼다. PH_IK_DUAL 이면 직전 각도 출발 답도 후보로 둔다(위 상수 주석).
+        // start 각도에서 반복 풀이하고, 손끝 오차(IK 단위)를 errOut 에 넣고 수렴 여부를 돌려준다.
+        auto solveFrom = [&](int fingerIdx, const glm::vec3 start[3], float& errOut) {
             for (int i = 0; i < 3; i++) {
-                hand[fingerIdx].joints[i].angle = glm::vec3(0.0f);
+                hand[fingerIdx].joints[i].angle = start[i];
             }
 
             int iterationLimit = 40;
@@ -2700,6 +2720,27 @@ private:
                 }
             }
             computeFK(fingerIdx);
+            errOut = glm::length(targetPos - hand[fingerIdx].joints[3].pos);
+            return converged;
+        };
+        for (int fingerIdx = 0; fingerIdx < 10; fingerIdx++) {
+            glm::vec3 prevAng[3];                            // 직전 프레임 최종 각도 (이웃 벌림 제한까지 반영된 값)
+            for (int i = 0; i < 3; i++) prevAng[i] = hand[fingerIdx].joints[i].angle;
+            const glm::vec3 zero[3] = { glm::vec3(0.0f), glm::vec3(0.0f), glm::vec3(0.0f) };
+            float err0 = 0.0f;
+            bool converged = solveFrom(fingerIdx, zero, err0);
+            if (gIkDual == 1 || (gIkDual == 2 && fingerIdx % 5 == 0)) {
+                glm::vec3 ang0[3];
+                for (int i = 0; i < 3; i++) ang0[i] = hand[fingerIdx].joints[i].angle;
+                float err1 = 0.0f;
+                const bool conv1 = solveFrom(fingerIdx, prevAng, err1);
+                if (err1 <= err0 + kIkDualTolMm * 0.1f * kIkUnitPerCm) {
+                    converged = conv1;                       // 직전 각도 답 유지 (이미 hand 에 들어 있음)
+                } else {
+                    for (int i = 0; i < 3; i++) hand[fingerIdx].joints[i].angle = ang0[i];
+                    computeFK(fingerIdx);
+                }
+            }
             ikSolveCount[fingerIdx]++;
             if (!converged) ikFailCount[fingerIdx]++;
         }
