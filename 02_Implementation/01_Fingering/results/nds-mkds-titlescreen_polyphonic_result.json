@@ -16107,7 +16107,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": false,
@@ -16115,8 +16115,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.552,
-        "wrist_x_mm": 667.41,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 644.2,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -16127,7 +16127,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": false,
@@ -16135,8 +16135,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.552,
-        "wrist_x_mm": 667.41,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 644.2,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -31927,7 +31927,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": false,
@@ -31935,8 +31935,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.552,
-        "wrist_x_mm": 667.41,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 644.2,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -31947,7 +31947,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": false,
@@ -31955,8 +31955,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.552,
-        "wrist_x_mm": 667.41,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 644.2,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
