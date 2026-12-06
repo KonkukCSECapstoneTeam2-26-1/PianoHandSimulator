@@ -274,6 +274,40 @@ STAGE_HS = (
     ("hs=4 am=16 ss=2", dict(BASE, hs=4.0, am=16.0, ss=2.0)),
 )
 
+#: 손 모양 **공식** x 가중치. 가중치만 올리는 실험은 전부 기각됐다(22 §7.6) —
+#: 절대 편차 합산이 "모두 조금씩 벌어진" 운지를 싸게 만들어서, 키우면 그
+#: 오지정이 증폭된다. 공식을 바꾸고 그 공식에 맞는 가중치를 찾는다.
+#: 크기가 공식마다 다르다 — 3음 화음에서 max 는 sum 의 약 1/3 이다.
+#: 연속 항 + 허용폭. 화음 쪽은 기준(sum) 으로 두고 연속만 본다.
+#: 허용폭이 있으면 음계 걸음(편차 0.05~0.19)이 공짜가 되므로, 6d96ed1 에서
+#: ref_08_scale 오른손 100% 를 깬 원인(작은 편차에도 비용이 붙던 것)이 사라진다.
+STAGE_SSH = (
+    ("기준", BASE),
+) + tuple(
+    ("ss=%g tol=%g" % (ss, tol),
+     dict(BASE, form="hinge", ss=ss, tol=tol, hs=1.0))
+    for tol in (1.0,)
+    for ss in (16.0,)
+) + tuple(
+    ("ss=16 d4=%g d5=%g" % (d4, d5),
+     dict(BASE, form="hinge", ss=16.0, tol=1.0, d4=d4, d5=d5))
+    for d4, d5 in ((4, 3), (3, 3), (6, 2), (4, 2), (3, 1))
+)
+
+
+STAGE_FORM = (
+    ("기준 sum hs=1", BASE),
+) + tuple(
+    ("max hs=%g" % hs, dict(BASE, form="max", hs=hs))
+    for hs in (1.0, 2.0, 4.0, 8.0)
+) + tuple(
+    ("hinge hs=%g" % hs, dict(BASE, form="hinge", hs=hs))
+    for hs in (1.0, 2.0, 4.0, 8.0)
+) + tuple(
+    ("maxhinge hs=%g" % hs, dict(BASE, form="maxhinge", hs=hs))
+    for hs in (2.0, 4.0, 8.0, 16.0)
+)
+
 def apply_cfg(cfg):
     engine.FINGER_DIFFICULTY[3] = cfg["d3"]
     engine.FINGER_DIFFICULTY[4] = cfg.get("d4", 6)
@@ -296,6 +330,10 @@ def apply_cfg(cfg):
         "ss", shared_constants.SEQ_SHAPE_WEIGHT)
     engine.HAND_SHAPE_PENALTY = cfg.get(
         "hs", shared_constants.HAND_SHAPE_PENALTY)
+    engine.HAND_SHAPE_FORM = cfg.get(
+        "form", shared_constants.HAND_SHAPE_FORM)
+    engine.HAND_SHAPE_TOLERANCE = cfg.get(
+        "tol", shared_constants.HAND_SHAPE_TOLERANCE)
 
 
 def midi_files(quick=False):
@@ -464,25 +502,27 @@ def sweep(configs, files, nmap, notes_midi):
     base_pb = engine.POSITION_BAND
     base_ss = engine.SEQ_SHAPE_WEIGHT
     base_hs = engine.HAND_SHAPE_PENALTY
+    base_form = engine.HAND_SHAPE_FORM
+    base_tol = engine.HAND_SHAPE_TOLERANCE
     base_pr = engine.POSITION_REACH_WEIGHT
     base_pm = engine.POSITION_MOVE_WEIGHT
     rows = []
-    print("=" * 126)
+    print("=" * 142)
     print(f" 손가락 가중치 스윕 — {len(files)}곡 · 실곡 정답 {SCORE_PIECE}")
-    print("=" * 126)
+    print("=" * 142)
     print(_pad("설정", 12) + _pad("d3", 5) + _pad("d4", 5)
           + _pad("d5", 5) + _pad("흑엄", 6)
           + _pad("흑소", 6) + _pad("기준점", 8) + _pad("감면", 6)
           + _pad("임계", 6) + _pad("반복", 6)
           + _pad("띠", 5) + _pad("머묾", 6) + _pad("이동", 6)
-          + _pad("손모양", 7) + _pad("화음모양", 9)
+          + _pad("손모양", 7) + _pad("화음모양", 9) + _pad("공식", 10) + _pad("허용", 6)
           + _pad("음표", 8) + _pad("하드", 6)
           + _pad("B14", 8) + _pad("B9", 7)
           + _pad("Mgen", 8) + _pad("최저손", 9) + _pad("왼손", 8)
           + _pad("실곡", 8)
           + _pad("편차", 8) + _pad("간격", 8)
           + _pad("최저층", 9) + "판정")
-    print("-" * 126)
+    print("-" * 142)
     try:
         base = None
         for label, cfg in configs:
@@ -536,6 +576,8 @@ def sweep(configs, files, nmap, notes_midi):
                   + _pad(cfg.get("pm", 0.0), 6)
                   + _pad(cfg.get("ss", 0.0), 7)
                   + _pad(cfg.get("hs", 1.0), 9)
+                  + _pad(cfg.get("form", "sum"), 10)
+                  + _pad(cfg.get("tol", 1.0), 6)
                   + _pad(agg["notes"], 8) + _pad(agg["hard"], 6)
                   + _pad(agg["split"], 8)
                   + _pad(agg["b9"], 7)
@@ -567,8 +609,10 @@ def sweep(configs, files, nmap, notes_midi):
         engine.POSITION_MOVE_WEIGHT = base_pm
         engine.SEQ_SHAPE_WEIGHT = base_ss
         engine.HAND_SHAPE_PENALTY = base_hs
+        engine.HAND_SHAPE_FORM = base_form
+        engine.HAND_SHAPE_TOLERANCE = base_tol
         shutil.rmtree(work, ignore_errors=True)
-    print("-" * 126)
+    print("-" * 142)
     print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
     print()
     print(" ※ '최저층' 이 주 지표다 — 정답 손가락 다섯 층 중 가장 낮은 정확도.")
@@ -608,7 +652,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss", "hs"),
+                             "pos", "pb", "ss", "hs", "form", "ssh"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -622,7 +666,9 @@ def main(argv):
     configs = ({"1d": STAGE_1D, "d4": STAGE_D4, "am": STAGE_AM,
                 "am2": STAGE_AM2, "at": STAGE_AT, "sf": STAGE_SF,
                 "pos": STAGE_POS, "pb": STAGE_PB,
-                "ss": STAGE_SS, "hs": STAGE_HS}
+                "ss": STAGE_SS, "hs": STAGE_HS,
+                "form": STAGE_FORM,
+                "ssh": STAGE_SSH}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0

@@ -82,6 +82,8 @@ BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 ROLE_AFFINITY = shared_constants.ROLE_AFFINITY
 ROLE_AFFINITY_CHORD_ONLY = shared_constants.ROLE_AFFINITY_CHORD_ONLY
 HAND_SHAPE_PENALTY = shared_constants.HAND_SHAPE_PENALTY
+HAND_SHAPE_FORM = shared_constants.HAND_SHAPE_FORM
+HAND_SHAPE_TOLERANCE = shared_constants.HAND_SHAPE_TOLERANCE
 
 #: 손가락 쌍의 '자연 간격' (반음). 실측 손의 기준 자세 손끝 위치에서 나온다.
 #: 오른손 기준이지만 간격의 절댓값이므로 양손 공통이다.
@@ -167,15 +169,24 @@ def hand_shape_cost(notes, fingers):
     """
     if len(notes) < 2:
         return 0.0
-    dev = 0.0
+    devs = []
     for i in range(len(notes)):
         for j in range(i + 1, len(notes)):
             fa, fb = fingers[i], fingers[j]
             if fa == fb:
                 continue
             nat = NATURAL_GAP[(fa, fb) if fa < fb else (fb, fa)]
-            dev += abs(abs(notes[j].pitch - notes[i].pitch) - nat)
-    return dev
+            devs.append(abs(abs(notes[j].pitch - notes[i].pitch) - nat))
+    if not devs:
+        return 0.0
+    # 공식 선택 — 근거는 shared_constants.HAND_SHAPE_FORM 주석
+    if HAND_SHAPE_FORM == "max":
+        return max(devs)
+    if HAND_SHAPE_FORM == "hinge":
+        return sum(d for d in (x - HAND_SHAPE_TOLERANCE for x in devs) if d > 0.0)
+    if HAND_SHAPE_FORM == "maxhinge":
+        return max(0.0, max(devs) - HAND_SHAPE_TOLERANCE)
+    return sum(devs)
 
 # 포지션(5지 묶음) 전환 임계값 (반음)
 POSITION_SHIFT_THRESHOLD = shared_constants.POSITION_SHIFT_THRESHOLD
@@ -1246,9 +1257,21 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     # 연결 항이므로 아래에서 decay 가 곱해진다 — 쉼표로 끊긴 뒤
                     # 손을 들어 옮기는 데는 손 모양 제약이 없다.
                     # 근거: shared_constants.SEQ_SHAPE_WEIGHT 주석
-                    if SEQ_SHAPE_WEIGHT and p_f != c_f:
+                    # 엄지 넘기기·손가락 넘어가기는 면제한다. 손이 회전하는
+                    # 동작이라 정지 자세의 자연 간격이 적용되지 않는다 — 음계의
+                    # 3->1(E->F, 1반음)은 NATURAL_GAP[1,3]=3.86 이라 편차 2.86 이
+                    # 되어, 표준 음계 운지가 가장 비싼 선택이 된다. 면제 전에는
+                    # ref_08_scale 오른손이 100% -> 86.2% 로 깨졌다.
+                    if SEQ_SHAPE_WEIGHT and p_f != c_f and not thumb_turn:
                         nat = NATURAL_GAP[(p_f, c_f) if p_f < c_f else (c_f, p_f)]
-                        link += SEQ_SHAPE_WEIGHT * abs(abs(pitch_dir) - nat)
+                        dev = abs(abs(pitch_dir) - nat)
+                        # 화음 쪽과 같은 허용폭을 쓴다. 한 쌍뿐이라 sum/max 는
+                        # 같지만 허용폭은 의미가 크다 — 음계 걸음(1-2 편차 0.05 ·
+                        # 2-3 0.19)이 공짜가 되고 4~5도만 비싸진다. 즉 표준 음계
+                        # 운지를 건드리지 않고 인접 쌍 과용만 겨냥할 수 있다.
+                        if HAND_SHAPE_FORM in ("hinge", "maxhinge"):
+                            dev = max(0.0, dev - HAND_SHAPE_TOLERANCE)
+                        link += SEQ_SHAPE_WEIGHT * dev
 
         # 4. Wrist & Crossing (Standard V4 logic updated for LH)
         p_diff = curr_notes[0].pitch - prev_notes[-1].pitch
