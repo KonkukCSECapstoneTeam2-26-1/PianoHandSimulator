@@ -240,13 +240,14 @@ const bool gUseWristDepth = envFlagOn("PH_WRIST_DEPTH");
 //   PH_PRESS_X=0     타건 깊이를 예전 고정값(흰 0.8 / 검은 1.3, 엄지만 앞으로 당김)으로 되돌림
 const bool gUseBestPressX = envFlagOn("PH_PRESS_X");
 const bool gUseFingeringWristX = std::getenv("PH_WRIST_X_FINGERING") && std::string(std::getenv("PH_WRIST_X_FINGERING")) == "1";
-//   PH_ABD_DIFF=1    이웃 손가락(검지~소지) 뿌리 벌림 차이 제한, 쉬는 손가락만 고침 (기본 꺼짐, 비교 실험용)
-//   PH_ABD_DIFF=2    같은 제한을 누르는 손가락까지 반씩 나눠 고침
+//   PH_ABD_DIFF=1    이웃 손가락(검지~소지) 뿌리 벌림 차이 제한, 쉬는 손가락만 고침 (기본, 2026-12-06 부터)
+//   PH_ABD_DIFF=0    끔 (12/6 전 동작). deb_clai 끔 -> 켬: 겹침 오른손 6.9 -> 5.2%, 왼손 5.4 -> 1.4%, 손끝 오차 그대로
+//   PH_ABD_DIFF=2    같은 제한을 누르는 손가락까지 반씩 나눠 고침 (손끝 오차 +0.07~0.24 cm 라 권장하지 않음)
 static int envInt(const char* name, int def) {
     const char* v = std::getenv(name);
     return v ? std::atoi(v) : def;
 }
-const int gAbdDiffMode = envInt("PH_ABD_DIFF", 0);
+const int gAbdDiffMode = envInt("PH_ABD_DIFF", 1);
 const float kAbdDiffMinDeg = static_cast<float>(envInt("PH_ABD_DIFF_MIN", -5));   // 서로 다가감 한계 (- = 모임)
 const float kAbdDiffMaxDeg = static_cast<float>(envInt("PH_ABD_DIFF_MAX", 30));   // 서로 벌어짐 한계
 //   PH_THUMB_REST_LIFT_MM  쉬는 엄지 뼈대 최저점(MCP/IP/끝)의 건반 윗면 위 높이(mm, 기본 18 = 피부 약 1 cm + 틈 0.8 cm)
@@ -274,6 +275,13 @@ const float kPinkySideMm = static_cast<float>(envInt("PH_PINKY_SIDE_MM", 10));
 //   65/-1/3 -> 42/20/21 -> 30/33/26 -> 17/47/29도, 전체 손끝 평균 0.55 / 0.52 / 0.51 / 0.51 cm, 손가락 관절이 손목 위인 프레임
 //   0.1 / 20 / 26 / 28% (새끼가 누르는 동안). 새끼가 자연스럽게 굽는 15 mm.
 const float kPinkyDropMm = static_cast<float>(envInt("PH_PINKY_DROP_MM", 15));
+//   PH_LOOKAHEAD_MS  곧 칠 음(운지법)을 이 시간(ms) 앞부터 미리 본다 (기본 250, 0 = 끔). 손목은 다음 화음 자리 쪽으로, 쉬는 손가락은
+//                    다음에 칠 건반 위로 미리 다가간다. 가까워질수록(남은 시간 / PH_LOOKAHEAD_MS 이 줄수록) 강하게.
+//   PH_LOOKAHEAD_WRIST_PCT  누르는 음이 있는 동안 손목이 다음 화음 쪽으로 옮겨 가는 최대 비율(%). 누르는 음이 없으면 100%.
+const float kLookaheadMs = static_cast<float>(envInt("PH_LOOKAHEAD_MS", 250));
+const float kLookaheadWristPct = static_cast<float>(envInt("PH_LOOKAHEAD_WRIST_PCT", 50));
+//   PH_LOOKAHEAD_EARLY_MS  쉬는 손가락이 다음 건반 위에 다 옮겨 가 있을 시점을 음 시작보다 이만큼 앞당긴다(ms). 손끝 목표 보간 지연 보상
+const float kLookaheadEarlyMs = static_cast<float>(envInt("PH_LOOKAHEAD_EARLY_MS", 0));
 //   PH_WRIST_YAW_BASE_DEG  운지법 손목 yaw 에 더하는 기본 각도(도, + = 새끼 쪽으로 꺾음, 기본 6). 손가락을 편 손에서 새끼 끝이
 //   엄지 끝보다 2.7 cm 앞이라 엄지-새끼 선이 건반 줄과 약 12도 어긋난다. 새끼 쪽으로 꺾으면 엄지가 앞으로 나와 덜 뻗는다.
 //   deb_clai 오른손(옆 10 mm) 0 / 6 / 12 / 18도: 엄지 실패 30.2 / 19.0 / 13.7 / 31.6%, 새끼 25.3 / 35.4 / 37.4 / 48.6%, 전체 0.54 / 0.50 / 0.52 / 0.57 cm
@@ -573,6 +581,17 @@ std::vector<NoteEvent> getActiveNotesForCurrentTime(float currentTimeSec) {
     }
 
     return activeNotes;
+}
+
+// 지금 이후 lookMs 안에 시작하는 노트 (곡 끝에서 처음으로 넘어가는 반복은 보지 않는다)
+std::vector<NoteEvent> getUpcomingNotes(float currentTimeSec, float lookMs) {
+    std::vector<NoteEvent> upcoming;
+    if (lookMs <= 0.0f) return upcoming;
+    const float nowMs = std::fmod(currentTimeSec * 1000.0f, songLengthMs);
+    auto it = std::upper_bound(parsedMidiData.begin(), parsedMidiData.end(), nowMs,
+                               [](float t, const NoteEvent& n) { return t < n.time_ms; });   // 시간순 정렬되어 있다
+    for (; it != parsedMidiData.end() && it->time_ms <= nowMs + lookMs; ++it) upcoming.push_back(*it);
+    return upcoming;
 }
 
 class HelloTriangleApplication {
@@ -1888,7 +1907,9 @@ private:
         memcpy(vertexBufferMapped, vertices.data(), sizeof(Vertex) * vertices.size());
     }
 
-    void updateJacobianKinematics(float time, const std::vector<NoteEvent>& activeNotes) {
+    void updateJacobianKinematics(float time, const std::vector<NoteEvent>& activeNotes,
+                                  const std::vector<NoteEvent>& upcomingNotes = std::vector<NoteEvent>()) {
+        const float nowMs = std::fmod(time * 1000.0f, songLengthMs);
         // 프레임레이트와 무관한 보간을 위한 dt 계산 (긴 멈춤 후 손목이 순간이동하지 않도록 상한을 둠)
         static float lastTime = time;
         float dt = glm::clamp(time - lastTime, 0.0f, 0.1f);
@@ -1945,8 +1966,8 @@ private:
         const float wristReachMargin = kWristReachMargin;   // 갈고리 손 완화 1.2 (기존 0.8f) -> 손목 높임과 함께 0.7 (PH_WRIST_REACH_MM)
         const float whiteKeyPressX = 0.8f;
         glm::vec2 wristXZSum[2] = { glm::vec2(0.0f), glm::vec2(0.0f) };
-        for (const auto& note : activeNotes) {
-            if (note.finger < 1 || note.finger > 5) continue;
+        // 이 음을 누르기 좋은 손목 위치(x, z)
+        auto wristXZForNote = [&](const NoteEvent& note) {
             const int h = note.hand;
             const int fingerIdx = h * 5 + (note.finger - 1);
             glm::vec3 key = getKeyPosition(note.pitch);
@@ -1963,13 +1984,41 @@ private:
                 ? glm::vec3((kThumbRefTipCm[0] + kThumbLaneReachCm) * kIkUnitPerCm, 0.0f, pinkySideZ * kThumbRefTipCm[1] * kIkUnitPerCm)
                 : glm::vec3(hand[fingerIdx].rootOffset.x + wristReachMargin, 0.0f, hand[fingerIdx].rootOffset.z);
             const glm::vec3 w = key - wristRot[h] * lane;
-            wristXZSum[h] += glm::vec2(w.x, w.z);
+            return glm::vec2(w.x, w.z);
+        };
+        for (const auto& note : activeNotes) {
+            if (note.finger < 1 || note.finger > 5) continue;
+            wristXZSum[note.hand] += wristXZForNote(note);
+        }
+        // [미리 보기] 손마다 다음 화음(가장 이른 시작 시각에서 30 ms 안의 음들)의 손목 자리와 남은 시간
+        float nextOnsetMs[2] = { 1e9f, 1e9f };
+        for (const auto& note : upcomingNotes)
+            if (note.finger >= 1 && note.finger <= 5) nextOnsetMs[note.hand] = std::min(nextOnsetMs[note.hand], note.time_ms);
+        glm::vec2 nextXZSum[2] = { glm::vec2(0.0f), glm::vec2(0.0f) };
+        int nextCount[2] = { 0, 0 };
+        for (const auto& note : upcomingNotes) {
+            if (note.finger < 1 || note.finger > 5 || note.time_ms > nextOnsetMs[note.hand] + 30.0f) continue;
+            nextXZSum[note.hand] += wristXZForNote(note);
+            nextCount[note.hand]++;
         }
         bool pinkyPressingHand[2] = { false, false };   // 새끼가 누르는 중 (손목 옆 이동·낮추기)
         for (int h = 0; h < 2; h++) {
+            if (nextCount[h] > 0) {
+                const glm::vec2 next = nextXZSum[h] / float(nextCount[h]);
+                // 누르는 음이 없으면 다음 화음 자리로 바로 출발, 있으면 남은 시간이 줄수록 최대 PH_LOOKAHEAD_WRIST_PCT 까지 옮겨 감
+                const float closeness = std::clamp(1.0f - (nextOnsetMs[h] - nowMs) / kLookaheadMs, 0.0f, 1.0f);
+                const float wNext = (noteCount[h] == 0) ? 1.0f : closeness * kLookaheadWristPct * 0.01f;
+                const glm::vec2 cur = (noteCount[h] == 0) ? glm::vec2(wristTargetPos[h].x, wristTargetPos[h].z)
+                                                          : wristXZSum[h] / float(noteCount[h]);
+                const glm::vec2 t = glm::mix(cur, next, wNext);
+                wristTargetPos[h].x = t.x;
+                wristTargetPos[h].z = t.y;
+            }
             if (noteCount[h] == 0) continue;
-            wristTargetPos[h].x = wristXZSum[h].x / noteCount[h];
-            wristTargetPos[h].z = wristXZSum[h].y / noteCount[h];
+            if (nextCount[h] == 0) {
+                wristTargetPos[h].x = wristXZSum[h].x / noteCount[h];
+                wristTargetPos[h].z = wristXZSum[h].y / noteCount[h];
+            }
             // 새끼가 누르는 동안 손목을 새끼 쪽으로 (PH_PINKY_SIDE_MM). 손 좌표계 옆 축이라 손목 yaw 를 따라 돈다.
             bool& pinkyPressing = pinkyPressingHand[h];
             for (const auto& note : activeNotes) if (note.hand == h && note.finger == 5) pinkyPressing = true;
@@ -2298,6 +2347,34 @@ private:
             }
         }
 
+        // 2-0. [미리 다가가기] (PH_LOOKAHEAD_MS) 지금 쉬고 있고 곧 칠 음이 있는 손가락은 대기 자리에서 그 건반 위
+        // (대기 높이)로 옮겨 간다. 남은 시간이 줄수록 강하게. 같은 손가락이 아직 앞 음을 누르고 있으면 떼고 나서 간다.
+        if (kLookaheadMs > 0.0f) {
+            float leadMs[10]; const NoteEvent* nextNote[10] = {};
+            for (int i = 0; i < 10; i++) leadMs[i] = 1e9f;
+            for (const auto& note : upcomingNotes) {
+                if (note.finger < 1 || note.finger > 5) continue;
+                const int i = note.hand * 5 + (note.finger - 1);
+                if (pressingNow[i] || note.time_ms - nowMs >= leadMs[i]) continue;
+                leadMs[i] = note.time_ms - nowMs; nextNote[i] = &note;
+            }
+            for (int i = 0; i < 10; i++) {
+                if (!nextNote[i]) continue;
+                const NoteEvent& note = *nextNote[i];
+                const int h = note.hand;
+                const bool black = getKeyLayout(note.pitch).isBlack;
+                const glm::vec3 key = getKeyPosition(note.pitch);
+                glm::vec3 hover = (note.finger == 1 || !gUseBestPressX)
+                    ? getFingerPressPosition(note.pitch, note.finger)
+                    : glm::vec3(std::clamp(comfortPressX(i, h, key.y), black ? kBlackKeyMinX : kWhiteKeyMinX, black ? kBlackKeyMaxX : kWhiteKeyMaxX),
+                                0.0f, key.z);
+                hover.y = (black ? kBlackTopY : kWhiteTopY) + kRestLift;
+                const float early = std::min(kLookaheadEarlyMs, 0.9f * kLookaheadMs);
+                const float closeness = std::clamp(1.0f - (leadMs[i] - early) / (kLookaheadMs - early), 0.0f, 1.0f);
+                desiredTargets[i] = glm::mix(desiredTargets[i], hover, closeness);
+            }
+        }
+
         // 2-1. [좌우 비켜나기] 누르는 손가락이 옆 건반을 치려고 쉬는 이웃의 줄로 꺾여 들어오면 손끝이 서로 엇갈렸다
         // (한쪽만 누르는 이웃 쌍 프레임의 20~36%에서 손끝 좌우 순서 뒤집힘). 손 좌표계에서 검지~소지의 손끝 좌우 위치가
         // 원래 순서를 지키고 최소 kRestTipGap 만큼 떨어지도록 쉬는 손가락만 밀어낸다. 누르는 손가락 쪽에서 바깥으로 전파한다.
@@ -2612,6 +2689,7 @@ private:
         float prevAngles[5][3][3] = {};        // 인접 프레임 관절 각도 변화
         float maxAngleStepDeg = 0.0f; long angleStepsOver20 = 0;
         float wristXMin = 1e9f, wristXMax = -1e9f, yawMin = 1e9f, yawMax = -1e9f, rollMin = 1e9f, rollMax = -1e9f;
+        long arrCount[2] = {}, arrMiss[2] = {}; double arrErr[2] = {};   // 도착: 누른 지 [0, 50) / [50, 150) ms 손끝 오차
     };
 
     // 양손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md).
@@ -2722,10 +2800,16 @@ private:
             // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
             for (const auto& note : getActiveNotesForCurrentTime(frame / fps)) {
                 if (note.hand != h || note.finger < 1 || note.finger > 5) continue;
-                if (std::fmod(timeMs, songLengthMs) - note.time_ms < 150.0f) continue;
                 const int f = note.finger - 1;
                 const int i = b + f;
                 const float errCm = glm::distance(hand[i].joints[3].pos, pressTarget[i]) * cmPerUnit;   // 이번 프레임 타건 지점
+                const float ageMs = std::fmod(timeMs, songLengthMs) - note.time_ms;
+                if (ageMs < 150.0f) {   // 도착 구간: 아래 정확도 집계에서는 빼고 따로 센다
+                    const int k = ageMs < 50.0f ? 0 : 1;
+                    ++D.arrCount[k]; D.arrErr[k] += errCm;
+                    if (errCm >= 1.0f) ++D.arrMiss[k];
+                    continue;
+                }
                 {   // 고른 타건 깊이 분포 (건반 앞 끝 기준 cm)
                     const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
                     D.pxSum[f][c] += (pressTarget[i].x - (c ? kBlackKeyFrontX : kWhiteKeyFrontX)) * cmPerUnit; ++D.pxCnt[f][c];
@@ -2802,7 +2886,7 @@ private:
             }
             for (int s = 0; s < subSteps; ++s) {                       // 마지막 서브스텝이 정확히 frame/fps 시각이 되게 한다
                 const float t = std::max(0.0f, (frame * subSteps - (subSteps - 1) + s) / innerHz);
-                updateJacobianKinematics(t, getActiveNotesForCurrentTime(t));
+                updateJacobianKinematics(t, getActiveNotesForCurrentTime(t), getUpcomingNotes(t, kLookaheadMs));
             }
             const float timeMs = frame * 1000.0f / fps;
             for (int h = 1; h >= 0; --h) collect(h, diag[h], frame, timeMs);
@@ -2926,6 +3010,11 @@ private:
             }
             std::cout << P << "OVERLAP total: " << std::setprecision(1) << 100.0 * pa / std::max(1L, pf) << "% of " << pf << " one-pressing neighbour frames" << std::endl;
         }
+        for (int k = 0; k < 2; ++k)
+            if (D.arrCount[k])
+                std::cout << std::fixed << std::setprecision(2) << P << "ARRIVE " << (k ? "50-150" : "0-50") << " ms after onset: tip error mean "
+                          << D.arrErr[k] / D.arrCount[k] << " cm, >= 1 cm " << std::setprecision(1) << 100.0 * D.arrMiss[k] / D.arrCount[k]
+                          << "% (" << D.arrCount[k] << " frames)" << std::endl;
         long solves = 0, fails = 0;
         for (int f = h * 5; f < h * 5 + 5; ++f) { solves += ikSolveCount[f]; fails += ikFailCount[f]; }
         std::cout << std::fixed << std::setprecision(2)
@@ -2963,7 +3052,7 @@ private:
 
         std::vector<NoteEvent> currentNotes = getActiveNotesForCurrentTime(time);
 
-		updateJacobianKinematics(time, currentNotes);
+		updateJacobianKinematics(time, currentNotes, getUpcomingNotes(time, kLookaheadMs));
         updateUniformBuffer(currentFrame, time);
 
         vkResetFences(device, 1, &inFlightFences[currentFrame]);
