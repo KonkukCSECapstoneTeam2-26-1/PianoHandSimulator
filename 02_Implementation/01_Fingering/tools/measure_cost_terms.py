@@ -85,7 +85,7 @@ def solve_all(work, quick=False):
     refs = sorted(glob.glob(os.path.join(MIDI_DIR, "reference", "*.mid")))
     if quick:
         paths = [p for p in paths if SCORE_PIECE in p]
-    out, hard = {}, 0
+    out = {}
     for path in paths + refs:
         name = os.path.splitext(os.path.basename(path))[0]
         with contextlib.redirect_stdout(io.StringIO()):
@@ -97,7 +97,7 @@ def solve_all(work, quick=False):
             notes = json.load(fh)
         out[name] = {(round(n["start_ms"], 1), n["pitch"]): (n["hand"], n["finger"])
                      for n in notes}
-    return out, hard
+    return out
 
 
 def score_match(work):
@@ -122,36 +122,51 @@ def diff_notes(a, b):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true", help="달빛만")
+    ap.add_argument("--amplify", type=float, default=100000.0, metavar="V",
+                    help="증폭 시험에 쓸 값 (기본 1e5). 절제와 함께 두 열로 낸다 — "
+                         "절제 0음이 '발동을 안 해서' 인지 '눌려서' 인지 가른다")
     args = ap.parse_args()
 
     work = tempfile.mkdtemp(prefix="costterms_")
     try:
-        base_map, _ = solve_all(work, args.quick)
+        base_map = solve_all(work, args.quick)
         total = sum(len(m) for m in base_map.values())
-        print("=" * 84)
-        print(" DP 비용 항 절제 측정 — 항을 0 으로 만들고 다시 풀었을 때 몇 음이 바뀌나")
-        print("=" * 84)
+        print("=" * 96)
+        print(" DP 비용 항 정규화 감사 — 절제·증폭 양방향")
+        print("=" * 96)
         print(" 기준: 활성 코퍼스 %d음" % total)
         print()
-        print(" %-22s %6s %8s %9s" % ("항", "현재값", "바뀐음", "비율"))
-        print(" " + "-" * 82)
+        print(" %-22s %8s %16s %16s"
+              % ("항", "현재값", "절제(0)", "증폭(%g)" % args.amplify))
+        print(" " + "-" * 94)
         rows = []
         for label, attr, off in TERMS:
             old = get_set(attr)
-            get_set(attr, off)
-            try:
-                m, _ = solve_all(work, args.quick)
-                d = diff_notes(base_map, m)
-            finally:
-                get_set(attr, old)
-            rows.append((label, old, d))
-        for label, old, d in sorted(rows, key=lambda r: -r[2]):
-            mark = "   ← 죽은 항" if d == 0 else ""
-            print(" %-22s %6s %8d %8.1f%%%s"
-                  % (label, old, d, 100.0 * d / total, mark))
-        print(" " + "-" * 82)
-        print(" 0 음인 항은 어떤 운지도 결정하지 않는다. 큰 상수가 큰 영향이 아니다 —")
-        print(" 기여도는 '발동 빈도 x 크기' 다.")
+            vals = []
+            for target in (off, args.amplify):
+                get_set(attr, target)
+                try:
+                    vals.append(diff_notes(base_map,
+                                           solve_all(work, args.quick)))
+                finally:
+                    get_set(attr, old)
+            rows.append((label, old, vals[0], vals[1]))
+        for label, old, d0, dA in sorted(rows, key=lambda r: -r[2]):
+            if d0 == 0 and dA == 0:
+                mark = "   ← 증폭에도 불변"
+            elif d0 == 0:
+                mark = "   ← 지금은 한 음도 못 이김"
+            else:
+                mark = ""
+            print(" %-22s %8s %8d %7.1f%% %8d %7.1f%%%s"
+                  % (label, old, d0, 100.0 * d0 / total,
+                     dA, 100.0 * dA / total, mark))
+        print(" " + "-" * 94)
+        print(" 절제 = 지금 이 항이 쥐고 있는 결정권.")
+        print(" 증폭 = 이 항의 조건이 닿는 음의 범위(사정거리). 둘 다 0 이면 이 코퍼스에서")
+        print("        결과에 아무 영향이 없다 — 조건이 발동하지 않거나, 발동해도 모든")
+        print("        운지 후보에 같은 값이 더해져 선택을 가르지 못하는 것이다.")
+        print(" 절제가 작고 증폭이 크면 '자주 걸리지만 다른 항에 눌려 거의 못 이기는' 항이다.")
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
