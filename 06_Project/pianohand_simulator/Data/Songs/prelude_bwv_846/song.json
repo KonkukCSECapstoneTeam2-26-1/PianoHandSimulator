@@ -2,9 +2,9 @@
   "id": "prelude_bwv_846",
   "name": "prelude-bwv-846",
   "source_midi": "C:\\Users\\PC\\Fork_Git\\PianoHandSimulator\\02_Implementation\\01_Fingering\\assets\\midi\\prelude-bwv-846.mid",
-  "made": "2026-12-06T19:27:45",
+  "made": "2026-12-06T19:43:34",
   "commits": {
-    "fingering": "6242295",
+    "fingering": "c515541",
     "ik": "f0ac737"
   },
   "fps": 30,
@@ -18,5 +18,5 @@
   "left_wrist_csv": "Data/Songs/prelude_bwv_846/prelude_bwv_846_L_wrist.csv",
   "audio_wav": "Data/Songs/prelude_bwv_846/prelude_bwv_846.wav",
   "audio_s": 117.56,
-  "seconds": 2.8
+  "seconds": 2.7
 }
