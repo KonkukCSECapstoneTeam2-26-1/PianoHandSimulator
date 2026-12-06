@@ -381,7 +381,7 @@ STAGE_CTOL = (
     ("기준 ctol=1", BASE_NOW),
 ) + tuple(
     ("ctol=%g" % t, dict(BASE_NOW, ctol=t))
-    for t in (0.5, 0.25, 0.0)
+    for t in (0.9, 0.8, 0.7, 0.6, 0.5, 0.25, 0.0)
 ) + tuple(
     ("ctol=%g hs=%g" % (t, hs), dict(BASE_NOW, ctol=t, hs=hs))
     for t in (0.5, 0.0)
@@ -389,6 +389,26 @@ STAGE_CTOL = (
 ) + (
     ("ctol=0 hs=8", dict(BASE_NOW, ctol=0.0, hs=8.0)),
     ("ctol=0 form=max hs=2", dict(BASE_NOW, ctol=0.0, form="max", hs=2.0)),
+)
+
+
+#: 과제 18 — 연속 손 모양(ss) x 기준점 이동(am) 2차원.
+#:
+#: 근거: 절제 감사에서 기준점 이동이 단독으로 운지 31.7% 를 결정하고
+#: 증폭해도 20.7% 로 포화다(13 §11.2). 두 항은 같은 결정을 놓고 다툰다 —
+#: ss 는 "손 모양을 유지하라", am 은 "손을 옮기지 마라" 다. am 단독 인하는
+#: 이미 악화로 확인됐다(am=16 에서 최저손 16.7->10.3% · 왼손 -6.9pp,
+#: 22 §7.8.2). 비율을 바꿔 보는 것이 남은 축이다.
+#: 첫 행은 **반드시 적용값**이어야 한다 — sweep() 은 첫 설정을 판정
+#: 기준으로 쓴다. 2026-12-06 에 이것을 빼서 ss=8 am=24 가 기준이 되어
+#: 모든 판정이 어긋났다.
+STAGE_SSAM = (
+    ("기준 ss=16 am=24", BASE_NOW),
+) + tuple(
+    ("ss=%g am=%g" % (ss, am), dict(BASE_NOW, ss=ss, am=am))
+    for am in (24.0, 18.0, 12.0)
+    for ss in (8.0, 16.0, 24.0, 32.0)
+    if not (ss == 16.0 and am == 24.0)
 )
 
 
@@ -775,7 +795,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b", "cds", "ctol"),
+                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b", "cds", "ctol", "ssam"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -795,7 +815,8 @@ def main(argv):
                 "hs2": STAGE_HS2,
                 "d3b": STAGE_D3,
                 "cds": STAGE_CDS,
-                "ctol": STAGE_CTOL}
+                "ctol": STAGE_CTOL,
+                "ssam": STAGE_SSAM}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0

@@ -331,7 +331,12 @@ def check_ref_matches_corpus():
     f = []
     corpus = _corpus_notes()
     files = {os.path.basename(p): p for p in _ref_files()}
-    f += ok("주석 파일 5개 존재", len(files) == 5, f"{len(files)}개")
+    # 주석 파일이 조용히 사라지는 것을 막는 가드다 — 품질 지표가 아니다.
+    # 5 -> 7: 2026-12-06 에 ref_13_double_thirds(좁은 화음의 건너뛴 쌍
+    # 정답)·ref_14_arpeggio_octave(넓은 음형에서 소지가 바깥)를 추가했다.
+    # 좁은 화음 결함을 기준 코퍼스에서 측정할 칸이 없어 스윕이 개선을
+    # 보상하지 못했다 (지표 과제 16·23).
+    f += ok("주석 파일 7개 존재", len(files) == 7, f"{len(files)}개")
 
     from collections import Counter
     for name, bag in sorted(corpus.items()):

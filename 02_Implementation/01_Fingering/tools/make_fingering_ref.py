@@ -30,6 +30,12 @@
 | ref_03_alberti | L 5-1-3-1 / R 고정 5지 | 알베르티 베이스(도-솔-미-솔)의 표준 운지 |
 | ref_06_position_shift | R 1-2-3-4-3-2 / L 5-4-3-2-3-4 | 각 포지션 내 5음 패턴 |
 | ref_08_scale | 아래 SCALE_* 참조 | 다장조 2옥타브 음계 표준 운지 |
+| ref_13_double_thirds | R 1-3 / 2-4 / 3-5, L 5-3 / 4-2 / 3-1 | 3도 겹음. 한 포지션 고정이라 운지가 유일 |
+| ref_14_arpeggio_octave | R 1-2-3-5 / L 5-3-2-1 | 옥타브 아르페지오. 교재 기본형 |
+
+ref_13·14 는 2026-12-06 에 추가했다 — 좁은 화음의 건너뛴 쌍 결함(달빛에서
+악보 68.8% 대 엔진 35.3%)과 넓은 음형의 소지 바깥 선택을 기준 코퍼스에서 측정할
+칸이 없어, 스윕이 그 개선을 보상하지 못했다 (지표 과제 16·23).
 
 운지를 붙이지 않은 7곡(ref_04·05·07·09·10·11·12)은 페달·내성 유지·흑건 처리가
 걸려 교재 운지가 하나로 정해지지 않는다. 임의로 하나를 골라 '정답'이라 부르면
@@ -221,8 +227,61 @@ def ref_08_scale():
     return p
 
 
+def ref_13_double_thirds():
+    """3도 겹음, 한 포지션 고정. 교재 운지는 1-3 / 2-4 / 3-5.
+
+    좁은 화음(3~4반음)에서 **건너뛴 쌍**이 정답이라는 표본이다. 과제 23 —
+    달빛 악보만으로는 64화음·2-4 18쌍뿐이라 임계값을 정할 수 없었다.
+    손이 고정이므로 운지는 음높이에서 바로 나오고 다른 배정이 없다.
+    """
+    p = RefPiece("ref_13_double_thirds",
+                 "3도 겹음 한 포지션 R 1-3 / 2-4 / 3-5, L 5-3 / 4-2 / 3-1")
+    pairs_r = [(60, 64), (62, 65), (64, 67)]
+    pairs_l = [(48, 52), (50, 53), (52, 55)]
+    fing_r = [(1, 3), (2, 4), (3, 5)]
+    fing_l = [(5, 3), (4, 2), (3, 1)]
+    order = [0, 1, 2, 1, 0, 1, 2, 1]
+    t = 0.0
+    for _ in range(2):
+        for k in order:
+            for finger, pitch in zip(fing_r[k], pairs_r[k]):
+                p.add("R", t, 0.45, pitch, finger)
+            for finger, pitch in zip(fing_l[k], pairs_l[k]):
+                p.add("L", t, 0.45, pitch, finger)
+            t += 0.5
+    return p
+
+
+def ref_14_arpeggio_octave():
+    """옥타브 아르페지오. 교재 운지 R 1-2-3-5 / L 5-3-2-1.
+
+    넓은 음형에서 **소지가 바깥을 잡는다**는 표본이다. 과제 16 —
+    `ref_06` 왼손 16.7% · `ref_08` 왼손 44.8% 가 어떤 기하 항으로도
+    움직이지 않았고, 달빛 악보에는 소지 바깥 음형이 75음(사람 f5 27음)
+    뿐이라 임계값을 정할 수 없었다.
+    """
+    p = RefPiece("ref_14_arpeggio_octave",
+                 "다장조 아르페지오 R 1-2-3-5 / L 5-3-2-1")
+    up_r, fr = [60, 64, 67, 72], [1, 2, 3, 5]
+    up_l, fl = [36, 40, 43, 48], [5, 3, 2, 1]
+    seq_r = list(zip(up_r, fr)) + list(zip(up_r, fr))[::-1][1:]
+    seq_l = list(zip(up_l, fl)) + list(zip(up_l, fl))[::-1][1:]
+    t = 0.0
+    for _ in range(3):
+        for pitch, finger in seq_r:
+            p.add("R", t, 0.45, pitch, finger)
+            t += 0.5
+    t = 0.0
+    for _ in range(3):
+        for pitch, finger in seq_l:
+            p.add("L", t, 0.45, pitch, finger)
+            t += 0.5
+    return p
+
+
 PIECES = [ref_01_five_finger, ref_02_block_chords, ref_03_alberti,
-          ref_06_position_shift, ref_08_scale]
+          ref_06_position_shift, ref_08_scale,
+          ref_13_double_thirds, ref_14_arpeggio_octave]
 
 
 def build(out_dir=OUT_DIR):
@@ -240,7 +299,7 @@ def main():
     print(" 기준 운지(정답) 주석 생성 — PIG 형식")
     print("=" * 74)
     print(" 주석자 1명 · 교재 표준 운지. 피아니스트 데이터가 아님.")
-    print(" 운지가 일의적인 5곡만 포함 (근거는 모듈 docstring 표 참조).")
+    print(" 운지가 일의적인 7곡만 포함 (근거는 모듈 docstring 표 참조).")
     print()
     total = 0
     for path, count in build():

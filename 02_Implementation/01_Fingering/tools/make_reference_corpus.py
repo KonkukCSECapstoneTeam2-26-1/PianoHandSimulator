@@ -343,11 +343,62 @@ def piece_wide_sustain():
     return p
 
 
+def piece_double_thirds():
+    """3도 겹음 — 좁은 화음(3~4반음)의 정답 표본.
+
+    과제 23 의 선행 조건이다. 달빛 악보에서 좁은 화음의 건너뛴 쌍 비율이
+    68.8% 인데 근거가 64화음·2-4 18쌍뿐이라 임계값을 정할 수 없었다.
+
+    **한 포지션 안에 고정한다.** 음계 전체로 늘리면 엄지 넘기기가 들어가
+    정답이 모호해진다. 손을 고정하면 교재 운지가 1-3 / 2-4 / 3-5 로
+    유일해진다 — 좁은 화음에서 사람이 건너뛴 쌍을 쓴다는 것만 재면 된다.
+    """
+    p = Piece("ref_13_double_thirds", "3도 겹음, 한 포지션 고정, 페달 없음")
+    # 오른손 (C4,E4) (D4,F4) (E4,G4) / 왼손 (C3,E3) (D3,F3) (E3,G3)
+    pairs_r = [(60, 64), (62, 65), (64, 67)]
+    pairs_l = [(48, 52), (50, 53), (52, 55)]
+    order = [0, 1, 2, 1, 0, 1, 2, 1]
+    t = 0.0
+    for _ in range(2):
+        for k in order:
+            for pitch in pairs_r[k]:
+                p.add("R", t, 0.45, pitch)
+            for pitch in pairs_l[k]:
+                p.add("L", t, 0.45, pitch)
+            t += 0.5
+    return p
+
+
+def piece_arpeggio_octave():
+    """옥타브 아르페지오 — 넓은 음형에서 소지가 바깥을 잡는 정답 표본.
+
+    과제 16 의 해소 조건이다. 교재 운지는 근음 위치 3화음 아르페지오에서
+    오른손 1-2-3-5 / 왼손 5-3-2-1 로 명확하다.
+    """
+    p = Piece("ref_14_arpeggio_octave", "다장조 아르페지오 상행·하행, 페달 없음")
+    up_r = [60, 64, 67, 72]
+    up_l = [36, 40, 43, 48]
+    t = 0.0
+    for _ in range(3):
+        for pitch in up_r + up_r[::-1][1:]:
+            p.add("R", t, 0.45, pitch)
+            t += 0.5
+        t = round(t, 3)
+    t = 0.0
+    for _ in range(3):
+        for pitch in up_l + up_l[::-1][1:]:
+            p.add("L", t, 0.45, pitch)
+            t += 0.5
+        t = round(t, 3)
+    return p
+
+
 PIECES = [piece_five_finger, piece_block_chords, piece_alberti,
           piece_pedal_arpeggio, piece_sustained_bass, piece_position_shift,
           piece_inner_voice, piece_scale,
           piece_long_inner_voice, piece_black_thumb_trap,
-          piece_position_grind, piece_wide_sustain]
+          piece_position_grind, piece_wide_sustain,
+          piece_double_thirds, piece_arpeggio_octave]
 
 
 def main():
