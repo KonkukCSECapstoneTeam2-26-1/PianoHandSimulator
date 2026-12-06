@@ -265,6 +265,33 @@ MAX_THUMB_CROSS = {f: _geometric_max_thumb_cross(f) for f in (2, 3, 4, 5)}
 # 비용이 0 이라 동작이 변경 전과 비트 단위로 같다(배치 16곡 결과 JSON 무변화).
 # 재현: tools/measure_finger_weights.py --stage ss
 # 남은 과제: 지표 과제 17 (인접 손가락 과용). 22_Finger_Balance.md §7.5
+# 하드코딩되어 있던 소프트 가중치들. 값은 바꾸지 않았다 — 절제 측정
+# (tools/measure_cost_terms.py)을 하려면 모듈 수준 손잡이가 필요해서 뽑았다.
+# 이 다섯 개는 설계 문서에 근거가 없는 "손으로 넣은 숫자" 다. 각 항이 실제로
+# 몇 음을 결정하는지는 절제 표로 확인할 것.
+
+#: 선율이 순차 진행(1~2반음)인데 같은 손가락을 쓰면 보상. 레가토 미끄러짐.
+STEP_SAME_FINGER_REWARD = 20
+
+#: 선율이 도약(3반음+)인데 같은 손가락을 쓰면 벌점.
+LEAP_SAME_FINGER_PENALTY = 30
+
+#: 단음 연속에서 음높이 방향과 손가락 번호 방향이 어긋날 때 벌점.
+#: 엄지 교차는 이 벌점에서 제외된다(정상 주법).
+DIRECTION_MISMATCH_PENALTY = 35
+
+#: 순차 진행에서 손가락이 한 칸씩 자연 방향으로 움직이면 보상.
+#: 이것이 쌓여야 1-2-3 뒤 엄지를 넘기는 표준 음계 운지가 나온다.
+SEQUENTIAL_STEP_REWARD = 20
+
+#: 손목 이동량 가중치. wrist_move 는 음높이 평균만 보므로 한 전이 안에서는
+#: 모든 운지 후보에 같은 값이 더해진다 — 운지 선택에는 영향이 없고
+#: 경로 비용의 크기만 바꾼다 (엔진 주석 참조).
+WRIST_MOVE_WEIGHT = 2.0
+
+#: 손가락 교차(crossing) 벌점. 하드 제약에도 같은 값이 들어간다.
+CROSSING_PENALTY = 2000
+
 SEQ_SHAPE_WEIGHT = 0.0
 
 FINGER_DIFFICULTY = {1: 0, 2: 0, 3: 0, 4: 6, 5: 3}

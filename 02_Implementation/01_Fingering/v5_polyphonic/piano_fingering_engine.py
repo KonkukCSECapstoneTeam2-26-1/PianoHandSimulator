@@ -69,6 +69,12 @@ POSITION_MOVE_WEIGHT = shared_constants.POSITION_MOVE_WEIGHT
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
 SEQ_SHAPE_WEIGHT = shared_constants.SEQ_SHAPE_WEIGHT
+STEP_SAME_FINGER_REWARD = shared_constants.STEP_SAME_FINGER_REWARD
+LEAP_SAME_FINGER_PENALTY = shared_constants.LEAP_SAME_FINGER_PENALTY
+DIRECTION_MISMATCH_PENALTY = shared_constants.DIRECTION_MISMATCH_PENALTY
+SEQUENTIAL_STEP_REWARD = shared_constants.SEQUENTIAL_STEP_REWARD
+WRIST_MOVE_WEIGHT = shared_constants.WRIST_MOVE_WEIGHT
+CROSSING_PENALTY = shared_constants.CROSSING_PENALTY
 BLACK_KEY_THUMB_PENALTY = shared_constants.BLACK_KEY_THUMB_PENALTY
 BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 
@@ -1163,8 +1169,8 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             pm_f, cm_f = prev_f_tuple[prev_m_idx], curr_f_tuple[curr_m_idx]
             p_dist = abs(cm_note.pitch - pm_note.pitch)
             # 레가토 전제 항 → 쉼표로 감쇠 (connection_decay 주석)
-            if 0 < p_dist <= 2 and pm_f == cm_f: link -= 20  # step motion + 같은 손가락 → 보상
-            if p_dist >= 3 and pm_f == cm_f:     link += 30  # 도약 + 같은 손가락 → 패널티
+            if 0 < p_dist <= 2 and pm_f == cm_f: link -= STEP_SAME_FINGER_REWARD
+            if p_dist >= 3 and pm_f == cm_f:     link += LEAP_SAME_FINGER_PENALTY
 
         # 5. 동시 누름 충돌 방지
         # 이전 음표가 아직 눌린 상태(duration 내)인데 현재 화음에서 같은 손가락 재사용 시 패널티
@@ -1223,7 +1229,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                         rh_mismatch = (hand_id == 1 and ((pitch_dir > 0 and c_f < p_f) or (pitch_dir < 0 and c_f > p_f)))
                         lh_mismatch = (hand_id == 0 and ((pitch_dir > 0 and c_f > p_f) or (pitch_dir < 0 and c_f < p_f)))
                         if rh_mismatch or lh_mismatch:
-                            link += 35
+                            link += DIRECTION_MISMATCH_PENALTY
 
                     # 순차 진행(반음~온음)에서 손가락이 한 칸씩 이동하면 자연스럽다.
                     # 오른손 상행/왼손 하행은 +1, 그 반대는 -1 방향이 자연스러운 진행이며,
@@ -1231,7 +1237,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                     if abs(pitch_dir) <= 2:
                         natural = 1 if ((hand_id == 1) == (pitch_dir > 0)) else -1
                         if c_f - p_f == natural:
-                            link -= 20
+                            link -= SEQUENTIAL_STEP_REWARD
 
                     # 연속 손 모양 — |실제 간격 - 자연 간격|.
                     # hand_shape_cost 와 같은 셈을 시간축에 적용한 것이다.
@@ -1255,8 +1261,8 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             if p_diff > 0 and curr_f_tuple[0] > prev_f_tuple[-1] and prev_f_tuple[-1] != 1: crossings += 1
         # 쉰 뒤에는 손을 들어 옮기는 것이지 교차가 아니다 → 감쇠 대상
         for _ in range(crossings):
-            link += 2000
-            link_hard += 2000
+            link += CROSSING_PENALTY
+            link_hard += CROSSING_PENALTY
 
         # wrist_move 는 음높이 평균만 본다 — 한 전이에서 음표가 고정이므로
         # 모든 운지 후보에 같은 값이 더해지고, 따라서 운지 선택에는 영향이 없다.
@@ -1299,7 +1305,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         penalty += anchor_pen * decay
         hard += link_hard * decay
 
-        return (wrist_move * 2.0 + note_penalty + penalty + role_penalty + shape,
+        return (wrist_move * WRIST_MOVE_WEIGHT + note_penalty + penalty + role_penalty + shape,
                 hard, thumb_turn, decay)
 
     def position_step(pos_q, curr_notes, curr_f_tuple, thumb_turn, decay):
