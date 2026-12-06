@@ -371,8 +371,25 @@ def match_rate(estimate, truth):
     return hit / len(truth)
 
 
+def match_rate_hand(estimate, truth, hand):
+    """한 손만 채점. 정답 운지의 부호로 손을 가른다 (+오른손 / -왼손).
+
+    **총량 Mgen 은 손별 교환을 보지 못한다.** 2026-12-06 에 ref_08_scale 에서
+    오른손이 72.4% -> 100.0%, 왼손이 72.4% -> 44.8% 로 바뀌었는데 Mgen 은
+    42/58 -> 42/58 로 정확히 같았다. 손별로 쪼개지 않으면 놓친다.
+    """
+    want = 1 if hand == "R" else -1
+    idx = [i for i, t in enumerate(truth)
+           if t is not None and (1 if t > 0 else -1) == want]
+    if not idx:
+        return None, 0
+    hit = sum(1 for i in idx
+              if estimate[i] is not None and estimate[i] == truth[i])
+    return hit / len(idx), len(idx)
+
+
 def match_rates(estimate, truths):
-    """Mgen / Mhigh / Msoft.
+    """Mgen / Mhigh / Msoft + 손별 분해.
 
     estimate : 추정 운지 리스트 (None = 미배정/유실)
     truths   : [정답 운지 리스트, ...] — 모두 estimate 와 같은 길이·순서
@@ -380,19 +397,31 @@ def match_rates(estimate, truths):
     n = len(estimate)
     if n == 0 or not truths:
         return {"n": 0, "Mgen": 0.0, "Mhigh": 0.0, "Msoft": 0.0,
-                "per_truth": []}
+                "per_truth": [], "Mgen_R": None, "Mgen_L": None,
+                "n_R": 0, "n_L": 0}
     per_truth = [match_rate(estimate, t) for t in truths]
     soft = 0
     for i in range(n):
         e = estimate[i]
         if e is not None and any(t[i] == e for t in truths):
             soft += 1
+    hand_rates = {}
+    for hand in ("R", "L"):
+        vals = [match_rate_hand(estimate, t, hand) for t in truths]
+        got = [v for v, cnt in vals if v is not None]
+        hand_rates[hand] = (sum(got) / len(got)) if got else None
+        hand_rates["n_" + hand] = vals[0][1] if vals else 0
+
     return {
         "n": n,
         "Mgen": sum(per_truth) / len(per_truth),
         "Mhigh": max(per_truth),
         "Msoft": soft / n,
         "per_truth": per_truth,
+        "Mgen_R": hand_rates["R"],
+        "Mgen_L": hand_rates["L"],
+        "n_R": hand_rates["n_R"],
+        "n_L": hand_rates["n_L"],
     }
 
 

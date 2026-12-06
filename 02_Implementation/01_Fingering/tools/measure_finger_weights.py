@@ -117,6 +117,7 @@ sys.path.insert(0, BASE_DIR)
 
 import piano_fingering_engine as engine    # noqa: E402
 import metrics as M                        # noqa: E402
+import shared_constants                    # noqa: E402
 import pig_match as pm                     # noqa: E402
 import measure_score_match as msm          # noqa: E402
 import measure_finger_balance as mfb        # noqa: E402
@@ -129,7 +130,7 @@ QUICK = ("deb_clai", "cac_kbo_bar", "ref_06_position_shift")
 #: 기준값 = 현재 shared_constants.py 의 값. 2026-12-06 에 d5 3->0 ·
 #: bp 10->0 을 적용했다가 **되돌렸다** — 총합 일치율만 올랐고 정답
 #: 약지 층이 30.2% -> 15.5% 로 무너졌다. 아래 "최저층" 절 참고.
-BASE = dict(d3=0, d4=6, d5=3, bt=25, bp=10)
+BASE = dict(d3=0, d4=6, d5=3, bt=25, bp=10, am=24.0, tr=0.25, at=4.0)
 
 #: 약지 축. d5 를 0 으로 내린 뒤 약지가 -6.4pp 로 비어서 뒤늦게 추가했다.
 #: 처음 스윕에서 d4=6 을 고정해 둔 것이 빠진 구멍이었다.
@@ -142,6 +143,68 @@ STAGE_D4 = (
     ("d4=0", dict(BASE, d4=0)),
     ("d4=3,d5=1", dict(BASE, d4=3, d5=1)),
     ("d4=2,d5=1", dict(BASE, d4=2, d5=1)),
+)
+
+#: 손 기준점 이동 비용(ANCHOR_MOVE_WEIGHT) 스윕.
+#: 이 항은 운지에 의존하는 **첫 전이 항**이다 — 기존 wrist_move 는 음높이
+#: 평균만 보므로 후보를 가르지 못했다. 근거는 shared_constants 의
+#: ANCHOR_MOVE_THRESHOLD 주석.
+STAGE_AM = (
+    ("기준 am=0", BASE),
+    ("am=1", dict(BASE, am=1.0)),
+    ("am=2", dict(BASE, am=2.0)),
+    ("am=4", dict(BASE, am=4.0)),
+    ("am=6", dict(BASE, am=6.0)),
+    ("am=8", dict(BASE, am=8.0)),
+    ("am=12", dict(BASE, am=12.0)),
+    ("am=20", dict(BASE, am=20.0)),
+    ("am=40", dict(BASE, am=40.0)),
+)
+
+#: 기준점 가중치 x 엄지 교차 감면율 — 2차원.
+#: 전면 감면(tr=1)은 음계를 지키지만 이득을 거의 다 버린다. 감면 없음(tr=0)은
+#: 실곡을 크게 올리지만 ref_08_scale 을 깬다. 그 사이를 본다.
+STAGE_AM2 = tuple(
+    [("기준", BASE)]
+    + [("am=%g tr=%g" % (am, tr), dict(BASE, am=am, tr=tr))
+       for am in (4.0, 6.0, 12.0, 20.0)
+       for tr in (0.0, 0.25, 0.5, 0.75)]
+)
+
+#: 임계값 x 가중치 — 임계 4.0 은 악보 측정에서 고른 값이고 스윕한 적이 없다.
+STAGE_AT = tuple(
+    [("기준", BASE)]
+    + [("at=%g am=%g" % (at, am), dict(BASE, at=at, am=am, tr=0.25))
+       for at in (3.0, 4.0, 5.0, 6.0, 7.0)
+       for am in (12.0, 20.0)]
+)
+
+#: 같은 손가락 반복 벌점 x 기준점 가중치.
+#: 기준점 비용이 B9 를 318 -> 371 로 올렸다. 손을 옮기지 않는 가장 싼 방법이
+#: 손가락을 끌고 가는 것이기 때문이다. 반복 벌점을 올려 그 거래를 막는다.
+STAGE_SF = tuple(
+    [("기준 am=0", dict(BASE, am=0.0, tr=1.0, sf=60))]
+    + [("sf=%d am=%g" % (sf, am), dict(BASE, sf=sf, am=am))
+       for sf in (60, 90, 120, 180, 240)
+       for am in (24.0,)]
+)
+
+#: 포지션 상태 — 머묾 보상(pr) x 이동 비용(pm). 띠는 2.0 고정.
+#: **pr 이 보상이다.** 포지션 근처에 앉는 운지가 싸므로 손을 옮긴 뒤의 음들이
+#: 실제로 싸진다. pm 만 있으면 벌점일 뿐이고, 그게 기존 ANCHOR_MOVE 의 한계였다.
+STAGE_POS = tuple(
+    [("기준 pos=0", dict(BASE, pr=0.0, pm=0.0))]
+    + [("pr=%g pm=%g" % (pr, pm), dict(BASE, pr=pr, pm=pm))
+       for pr in (0.0, 2.0, 4.0, 8.0)
+       for pm in (0.0, 8.0, 16.0, 24.0)
+       if not (pr == 0.0 and pm == 0.0)]
+)
+
+#: 포지션 띠 폭 — 대조군 체류는 ±1.0 에서 날카롭지만 실곡은 얕다(중앙 2.1반음).
+STAGE_PB = tuple(
+    [("기준 pos=0", dict(BASE, pr=0.0, pm=0.0))]
+    + [("띠=%g" % pb, dict(BASE, pb=pb, pr=4.0, pm=16.0))
+       for pb in (1.0, 1.5, 2.0, 2.5, 3.0, 4.0)]
 )
 
 #: 1차원 스윕 — 한 번에 하나만 움직인다
@@ -176,6 +239,18 @@ def apply_cfg(cfg):
     engine.FINGER_DIFFICULTY[5] = cfg["d5"]
     engine.BLACK_KEY_THUMB_PENALTY = cfg["bt"]
     engine.BLACK_KEY_PINKY_PENALTY = cfg["bp"]
+    engine.ANCHOR_MOVE_WEIGHT = cfg.get("am", 0.0)
+    engine.ANCHOR_THUMB_RELIEF = cfg.get("tr", 1.0)
+    engine.ANCHOR_MOVE_THRESHOLD = cfg.get(
+        "at", shared_constants.ANCHOR_MOVE_THRESHOLD)
+    engine.SAME_FINGER_REPEAT_PENALTY = cfg.get(
+        "sf", shared_constants.SAME_FINGER_REPEAT_PENALTY)
+    engine.POSITION_BAND = cfg.get(
+        "pb", shared_constants.POSITION_BAND)
+    engine.POSITION_REACH_WEIGHT = cfg.get(
+        "pr", shared_constants.POSITION_REACH_WEIGHT)
+    engine.POSITION_MOVE_WEIGHT = cfg.get(
+        "pm", shared_constants.POSITION_MOVE_WEIGHT)
 
 
 def midi_files(quick=False):
@@ -188,6 +263,20 @@ def midi_files(quick=False):
             continue
         out.append((name, p))
     return out
+
+
+def _num(value):
+    """지표 반환값에서 개수만 꺼낸다 (숫자 / 튜플 / 딕트 모두 대응)."""
+    if isinstance(value, (int, float)):
+        return value
+    if isinstance(value, dict):
+        for k in ("count", "repeated", "total", "n"):
+            if k in value:
+                return value[k]
+        return sum(v for v in value.values() if isinstance(v, (int, float)))
+    if isinstance(value, (tuple, list)) and value:
+        return _num(value[0])
+    return 0
 
 
 def hard_total(notes, chords):
@@ -208,7 +297,7 @@ def run_corpus(cfg, files, work):
     shutil.rmtree(out_dir, ignore_errors=True)
     os.makedirs(out_dir, exist_ok=True)
     agg = dict(notes=0, hard=0, repeated=0, split=0,
-               chords=0, uneven=0, failed=[])
+               chords=0, uneven=0, b9=0, b9b=0, failed=[])
     score_path = None
     for name, path in files:
         try:
@@ -225,6 +314,9 @@ def run_corpus(cfg, files, work):
         chords = M.group_chords(notes)
         agg["notes"] += len(notes)
         agg["hard"] += hard_total(notes, chords)
+        # B9 / B9b — 같은 손가락으로 다른 건반 (전체 / 쉼표 뒤)
+        agg["b9"] += _num(M.single_note_runs(chords))
+        agg["b9b"] += _num(M.single_note_runs_after_rest(chords))
         rf = M.repeated_figures(chords)
         agg["repeated"] += rf["repeated"]
         agg["split"] += rf["inconsistent"]
@@ -242,23 +334,39 @@ def run_corpus(cfg, files, work):
 
 
 def run_ref_mgen(cfg, work):
+    """기준 코퍼스 Mgen — (전체, 최저손, 곡x손 표).
+
+    **'최저손' 이 총량보다 중요하다.** 2026-12-06 에 ref_08_scale 에서
+    오른손 72.4% -> 100.0%, 왼손 72.4% -> 44.8% 로 바뀌었는데 Mgen 총량은
+    42/58 -> 42/58 로 정확히 같았다. 손별로 쪼개지 않으면 못 본다.
+    최저층(정답 손가락별)과 같은 이유다.
+    """
     apply_cfg(cfg)
     paths = sorted(glob.glob(os.path.join(REF_FINGERING_DIR,
                                           "*_fingering.txt")))
     if not paths:
-        return None
+        return None, None, {}
     groups, _err = pm.group_by_piece(paths)
     sub = os.path.join(work, "ref")
     shutil.rmtree(sub, ignore_errors=True)
     os.makedirs(sub, exist_ok=True)
     num = den = 0
+    hands = {}
     for piece in sorted(groups):
         with contextlib.redirect_stdout(io.StringIO()):
             r = pm.evaluate_piece(piece, groups[piece], sub, quiet=True)
-        if r:
-            num += r["rates"]["Mgen"] * r["n"]
-            den += r["n"]
-    return num / den if den else None
+        if not r:
+            continue
+        num += r["rates"]["Mgen"] * r["n"]
+        den += r["n"]
+        for h in ("R", "L"):
+            v = r["rates"].get("Mgen_" + h)
+            if v is not None and r["rates"].get("n_" + h):
+                hands[(piece, h)] = v
+    hfloor = min(hands.values()) if hands else None
+    lefts = [v for (p, h), v in hands.items() if h == "L"]
+    lmean = (sum(lefts) / len(lefts)) if lefts else None
+    return (num / den if den else None), hfloor, hands, lmean
 
 
 def score_match(result_path, nmap, notes_midi):
@@ -304,14 +412,26 @@ def sweep(configs, files, nmap, notes_midi):
     base_diff = dict(engine.FINGER_DIFFICULTY)
     base_bt = engine.BLACK_KEY_THUMB_PENALTY
     base_bp = engine.BLACK_KEY_PINKY_PENALTY
+    base_am = engine.ANCHOR_MOVE_WEIGHT
+    base_tr = engine.ANCHOR_THUMB_RELIEF
+    base_at = engine.ANCHOR_MOVE_THRESHOLD
+    base_sf = engine.SAME_FINGER_REPEAT_PENALTY
+    base_pb = engine.POSITION_BAND
+    base_pr = engine.POSITION_REACH_WEIGHT
+    base_pm = engine.POSITION_MOVE_WEIGHT
     rows = []
     print("=" * 108)
     print(f" 손가락 가중치 스윕 — {len(files)}곡 · 실곡 정답 {SCORE_PIECE}")
     print("=" * 108)
     print(_pad("설정", 12) + _pad("d3", 5) + _pad("d4", 5)
           + _pad("d5", 5) + _pad("흑엄", 6)
-          + _pad("흑소", 6) + _pad("음표", 8) + _pad("하드", 6)
-          + _pad("B14", 8) + _pad("Mgen", 8) + _pad("실곡", 8)
+          + _pad("흑소", 6) + _pad("기준점", 8) + _pad("감면", 6)
+          + _pad("임계", 6) + _pad("반복", 6)
+          + _pad("띠", 5) + _pad("머묾", 6) + _pad("이동", 6)
+          + _pad("음표", 8) + _pad("하드", 6)
+          + _pad("B14", 8) + _pad("B9", 7)
+          + _pad("Mgen", 8) + _pad("최저손", 9) + _pad("왼손", 8)
+          + _pad("실곡", 8)
           + _pad("편차", 8) + _pad("간격", 8)
           + _pad("최저층", 9) + "판정")
     print("-" * 108)
@@ -319,12 +439,14 @@ def sweep(configs, files, nmap, notes_midi):
         base = None
         for label, cfg in configs:
             agg = run_corpus(cfg, files, work)
-            mgen = run_ref_mgen(cfg, work)
+            mgen, hfloor, hands, lmean = run_ref_mgen(cfg, work)
             sm, worst, tot, floor, layers = score_match(
                 agg["score_path"], nmap, notes_midi)
             if base is None:
                 base = dict(notes=agg["notes"], mgen=mgen, sm=sm,
+                            hfloor=hfloor, lmean=lmean,
                             split=agg["split"], worst=worst, floor=floor,
+                            b9=agg["b9"],
                             uneven=agg["uneven"] / max(agg["chords"], 1))
             flags = []
             if agg["hard"]:
@@ -336,20 +458,42 @@ def sweep(configs, files, nmap, notes_midi):
                 flags.append(f"Mgen-{(base['mgen'] - mgen) * 100:.1f}pp")
             if agg["split"] > base["split"]:
                 flags.append(f"B14+{agg['split'] - base['split']}")
+            if agg["b9"] > base["b9"]:
+                flags.append(f"B9+{agg['b9'] - base['b9']}")
             unev = agg["uneven"] / max(agg["chords"], 1)
             if unev > base["uneven"] + 1e-9:
                 flags.append(f"간격+{(unev - base['uneven']) * 100:.2f}pp")
             if floor < base["floor"] - 1e-9:
                 flags.append(f"최저층-{(base['floor'] - floor) * 100:.1f}pp")
+            if hfloor is not None and base["hfloor"] is not None \
+                    and hfloor < base["hfloor"] - 1e-9:
+                flags.append(
+                    f"최저손-{(base['hfloor'] - hfloor) * 100:.1f}pp")
+            if lmean is not None and base["lmean"] is not None \
+                    and lmean < base["lmean"] - 1e-9:
+                flags.append(
+                    f"왼손-{(base['lmean'] - lmean) * 100:.1f}pp")
             if sm > base["sm"] + 1e-9:
                 # 순증감이다. 개선의 증거가 아니다 — 아래 안내문 참고
                 flags.append(f"(실곡{(sm - base['sm']) * 100:+.1f}pp)")
             print(_pad(label, 12) + _pad(cfg["d3"], 5)
                   + _pad(cfg.get("d4", 6), 5) + _pad(cfg["d5"], 5)
                   + _pad(cfg["bt"], 6) + _pad(cfg["bp"], 6)
+                  + _pad(cfg.get("am", 0.0), 8)
+                  + _pad(cfg.get("tr", 1.0), 6)
+                  + _pad(cfg.get("at", 4.0), 6)
+                  + _pad(cfg.get("sf", 60), 6)
+                  + _pad(cfg.get("pb", 2.0), 5)
+                  + _pad(cfg.get("pr", 0.0), 6)
+                  + _pad(cfg.get("pm", 0.0), 6)
                   + _pad(agg["notes"], 8) + _pad(agg["hard"], 6)
                   + _pad(agg["split"], 8)
+                  + _pad(agg["b9"], 7)
                   + _pad(f"{mgen * 100:.1f}%" if mgen else "—", 8)
+                  + _pad(f"{hfloor * 100:.1f}%"
+                         if hfloor is not None else "—", 9)
+                  + _pad(f"{lmean * 100:.1f}%"
+                         if lmean is not None else "—", 8)
                   + _pad(f"{sm * 100:.1f}%", 8)
                   + _pad(f"{worst:.1f}pp", 8)
                   + _pad(f"{unev * 100:.2f}%", 8)
@@ -364,6 +508,13 @@ def sweep(configs, files, nmap, notes_midi):
         engine.FINGER_DIFFICULTY.update(base_diff)
         engine.BLACK_KEY_THUMB_PENALTY = base_bt
         engine.BLACK_KEY_PINKY_PENALTY = base_bp
+        engine.ANCHOR_MOVE_WEIGHT = base_am
+        engine.ANCHOR_THUMB_RELIEF = base_tr
+        engine.ANCHOR_MOVE_THRESHOLD = base_at
+        engine.SAME_FINGER_REPEAT_PENALTY = base_sf
+        engine.POSITION_BAND = base_pb
+        engine.POSITION_REACH_WEIGHT = base_pr
+        engine.POSITION_MOVE_WEIGHT = base_pm
         shutil.rmtree(work, ignore_errors=True)
     print("-" * 108)
     print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
@@ -403,7 +554,10 @@ def grid_configs():
 
 def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
-    ap.add_argument("--stage", choices=("1d", "grid", "d4"), default="1d")
+    ap.add_argument("--stage",
+                    choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
+                             "pos", "pb"),
+                    default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
 
@@ -413,7 +567,10 @@ def main(argv):
         return 2
     nmap = msm.load_notemap(SCORE_PIECE)
     notes_midi = msm.midi_order(os.path.join(MIDI_DIR, nmap["midi"]))
-    configs = {"1d": STAGE_1D, "d4": STAGE_D4}.get(args.stage)         or grid_configs()
+    configs = ({"1d": STAGE_1D, "d4": STAGE_D4, "am": STAGE_AM,
+                "am2": STAGE_AM2, "at": STAGE_AT, "sf": STAGE_SF,
+                "pos": STAGE_POS, "pb": STAGE_PB}
+               .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0
 

@@ -1,5 +1,5 @@
 ﻿Name,Pitch,StartMs,DurationMs,Hand,Role,Finger,Pressure,KeyDepth,IsBlack,WristPosNormalized,WristYawDeg,WristRollDeg,KeyHoldMs,PedalDown,BoneName,FrameIndex,ReleaseFrameIndex,WristXMm
-Note_00001,60,0,500,Right,INNER,1,0.504,0.504,False,0.49,-2.5,0,500,False,thumb_03_r,0,15,592.76
-Note_00002,64,0,500,Right,INNER,3,0.504,0.504,False,0.49,-2.5,0,500,False,middle_03_r,0,15,592.76
-Note_00003,67,0,500,Right,MELODY,5,0.504,0.504,False,0.49,-2.5,0,500,False,pinky_03_r,0,15,592.76
-Note_00004,74,625,500,Right,MELODY,1,0.504,0.504,False,0.609,0,0,500,False,thumb_03_r,19,34,778.1
+Note_00001,60,0,500,Right,INNER,1,0.504,0.504,False,0.49,6.5,0,500,False,thumb_03_r,0,15,595.65
+Note_00002,64,0,500,Right,INNER,2,0.504,0.504,False,0.49,6.5,0,500,False,index_03_r,0,15,595.65
+Note_00003,67,0,500,Right,MELODY,3,0.504,0.504,False,0.49,6.5,0,500,False,middle_03_r,0,15,595.65
+Note_00004,74,625,500,Right,MELODY,5,0.504,0.504,False,0.609,0,0,500,False,pinky_03_r,19,34,681.2

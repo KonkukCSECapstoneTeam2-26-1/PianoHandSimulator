@@ -55,6 +55,14 @@ WRIST_ROM = {
 # 손가락별 손목 기준점 오프셋 (반음, 손목 중심 기준)
 FINGER_WRIST_OFFSET_L = shared_constants.FINGER_WRIST_OFFSET_L
 FINGER_WRIST_OFFSET_R = shared_constants.FINGER_WRIST_OFFSET_R
+ANCHOR_MOVE_THRESHOLD = shared_constants.ANCHOR_MOVE_THRESHOLD
+ANCHOR_MOVE_WEIGHT = shared_constants.ANCHOR_MOVE_WEIGHT
+ANCHOR_THUMB_RELIEF = shared_constants.ANCHOR_THUMB_RELIEF
+SAME_FINGER_REPEAT_PENALTY = shared_constants.SAME_FINGER_REPEAT_PENALTY
+POSITION_QUANTUM = shared_constants.POSITION_QUANTUM
+POSITION_BAND = shared_constants.POSITION_BAND
+POSITION_REACH_WEIGHT = shared_constants.POSITION_REACH_WEIGHT
+POSITION_MOVE_WEIGHT = shared_constants.POSITION_MOVE_WEIGHT
 
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
@@ -73,6 +81,30 @@ NATURAL_GAP = {
                 - shared_constants.FINGER_WRIST_OFFSET_R[a])
     for a in range(1, 6) for b in range(a + 1, 6)
 }
+
+
+def implied_wrist(notes, f_tuple, hand_id):
+    """운지가 암시하는 손목 위치(반음 단위, 화음 평균).
+
+    손가락마다 자연 자세의 손끝 위치가 다르다(`FINGER_WRIST_OFFSET`). 어떤 음을
+    어느 손가락으로 누르느냐에 따라 손목이 있어야 할 자리가 달라지므로, 음높이를
+    그 offset 만큼 되돌리면 '이 운지라면 손목이 여기 있다' 는 값이 나온다.
+
+    `wrist_move`(음높이 평균)와 달리 **운지에 의존한다.** 그래서 전이 비용에서
+    후보를 가를 수 있다. 근거는 `shared_constants.ANCHOR_MOVE_THRESHOLD` 주석.
+    """
+    off = FINGER_WRIST_OFFSET_R if hand_id == 1 else FINGER_WRIST_OFFSET_L
+    return sum(n.pitch - off[f] for n, f in zip(notes, f_tuple)) / len(notes)
+
+
+def _quantize_pos(anchor):
+    """커밋된 손 포지션을 양자화한다. DP 상태에 들어가므로 정수여야 한다.
+
+    양자화 폭 1반음은 측정으로 정했다 — 교과서 음계의 포지션 체류가 ±1.0 에서
+    날카롭고 ±2.0 으로 넓혀도 구간이 합쳐지지 않는다
+    (`shared_constants.POSITION_QUANTUM` 주석).
+    """
+    return int(round(anchor / POSITION_QUANTUM))
 
 
 def connection_decay(prev_notes, curr_notes):
@@ -1067,14 +1099,22 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         if is_possible:
             cost = (sum(FINGER_DIFFICULTY[f] for f in f_tuple)
                     + HAND_SHAPE_PENALTY * hand_shape_cost(first_chord, f_tuple))
-            first_states[(f_tuple, EMPTY_HELD)] = (cost, None)
+            first_states[(f_tuple, EMPTY_HELD,
+                          _quantize_pos(implied_wrist(first_chord, f_tuple,
+                                                      hand_id)))] = (cost, None)
 
     if not first_states:
-        first_states[(get_combinations(len(first_chord))[0], EMPTY_HELD)] = (0, None)
+        _fb = get_combinations(len(first_chord))[0]
+        first_states[(_fb, EMPTY_HELD,
+                      _quantize_pos(implied_wrist(first_chord, _fb,
+                                                  hand_id)))] = (0, None)
     dp.append(first_states)
 
     def calc_transition_cost(prev_notes, prev_f_tuple, curr_notes, curr_f_tuple):
-        """(전체 비용, 그중 하드 제약 위반분)을 돌려준다.
+        """(전체 비용, 하드 위반분, thumb_turn, 감쇠계수)를 돌려준다.
+
+        뒤의 두 값은 포지션 비용(`position_step`)이 쓴다. 포지션 비용은 DP 상태에
+        커밋된 위치를 알아야 하므로 이 함수 안에서 계산할 수 없다.
 
         전체 비용은 기존 식 그대로다(add 모드의 결과가 바뀌지 않도록 합산 순서도 유지).
         위반분은 결합 방식(COST_COMBINE)이 위반과 선호도를 따로 다룰 때 쓴다.
@@ -1138,12 +1178,19 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
 
         # 6. 아르페지오 롤링
         # 연속 단음에서 피치 방향과 손가락 방향이 일치해야 자연스러운 롤링
+        #
+        # thumb_turn 은 아래 기준점 벌점에서도 쓰므로 전이 수준에서 초기화한다.
+        # 엄지 교차는 손이 **정당하게** 이동하는 수단이다. 달빛 악보에서도
+        # 손가락↔음높이 방향이 어긋난 31건이 전부 엄지 교차였다(어긋남 중 100%).
+        thumb_turn = False
         if len(prev_notes) == 1 and len(curr_notes) == 1:
             p_f, c_f = prev_f_tuple[0], curr_f_tuple[0]
             pitch_dir = curr_notes[0].pitch - prev_notes[0].pitch
             if pitch_dir != 0:
                 if p_f == c_f:
-                    link += 60  # 단음 연속에서 같은 손가락 반복
+                    # 단음 연속에서 같은 손가락으로 다른 건반 — 지표 B9.
+                    # 기준점 이동 비용과 경쟁한다 (상수 주석 참조).
+                    link += SAME_FINGER_REPEAT_PENALTY
                 else:
                     # 엄지 넘기기(thumb-under)와 손가락 넘어가기(cross-over)는 스케일·
                     # 아르페지오의 표준 주법이다. 방향이 역전되어 보이지만 정상이므로
@@ -1195,8 +1242,25 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
             link += 2000
             link_hard += 2000
 
+        # wrist_move 는 음높이 평균만 본다 — 한 전이에서 음표가 고정이므로
+        # 모든 운지 후보에 같은 값이 더해지고, 따라서 운지 선택에는 영향이 없다.
+        # 총비용의 크기에만 들어간다. 운지를 가르는 것은 아래 anchor_move 다.
         wrist_move = abs((sum(n.pitch for n in curr_notes)/len(curr_notes)) - (sum(n.pitch for n in prev_notes)/len(prev_notes)))
         if wrist_move > POSITION_SHIFT_THRESHOLD: penalty += (wrist_move - POSITION_SHIFT_THRESHOLD) * 2
+
+        # 손 기준점 이동 — 운지가 암시하는 손목 위치의 전후 차이.
+        # 손가락마다 자연 간격 offset 을 빼므로 **운지에 따라 값이 달라진다.**
+        # 근거와 임계값: shared_constants.ANCHOR_MOVE_THRESHOLD 주석.
+        anchor_move = abs(implied_wrist(curr_notes, curr_f_tuple, hand_id)
+                          - implied_wrist(prev_notes, prev_f_tuple, hand_id))
+        # 엄지 교차는 감면한다. 음계·아르페지오에서 손을 옮기는 정상 주법이라
+        # 그대로 벌하면 교과서 운지가 비싸진다 — 가중치를 올렸을 때 손실이 전부
+        # ref_08_scale 한 곡에 몰렸다(72.4% -> 50.0% at am=8). 다만 전면 면제는
+        # 과하다(근거: ANCHOR_THUMB_RELIEF 주석).
+        anchor_pen = (max(0.0, anchor_move - ANCHOR_MOVE_THRESHOLD)
+                      * ANCHOR_MOVE_WEIGHT)
+        if thumb_turn:
+            anchor_pen *= (1.0 - ANCHOR_THUMB_RELIEF)
 
         note_penalty = sum(FINGER_DIFFICULTY[f] for f in curr_f_tuple)
         for i, f in enumerate(curr_f_tuple):
@@ -1211,13 +1275,61 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
         shape = HAND_SHAPE_PENALTY * hand_shape_cost(curr_notes, curr_f_tuple)
 
         # 연결 항 감쇠. CONNECTION_DECAY_MS 가 0/None 이면 decay == 1.0 이고
-        # link 가 정수이므로 아래 합은 변경 전 식과 비트 단위로 같다.
+        # link 가 정수이므로 link 항은 변경 전 식과 비트 단위로 같다.
+        # anchor_pen 도 연결 항이다 — 쉼표로 끊긴 뒤 손을 옮기는 것은 공짜다.
+        # ANCHOR_MOVE_WEIGHT == 0 이면 anchor_pen 은 0.0 이고 합은 불변이다.
         decay = connection_decay(prev_notes, curr_notes)
         penalty += link * decay
+        penalty += anchor_pen * decay
         hard += link_hard * decay
 
         return (wrist_move * 2.0 + note_penalty + penalty + role_penalty + shape,
-                hard)
+                hard, thumb_turn, decay)
+
+    def position_step(pos_q, curr_notes, curr_f_tuple, thumb_turn, decay):
+        """커밋된 포지션에서 이 운지를 치는 비용과 갱신된 포지션.
+
+        `anchor_pen`(인접 기준점 차)과 달리 **기억이 있다.** 띠 안에 머무르면
+        싸므로, 손을 옮긴 뒤의 음들이 실제로 싸진다 — 그것이 이동의 보상이다.
+        상수 주석(shared_constants.POSITION_*)에 측정 근거가 있다.
+
+        가중치가 둘 다 0 이면 비용 0.0 을 돌려주고 포지션만 따라 움직인다.
+        """
+        if not (POSITION_REACH_WEIGHT or POSITION_MOVE_WEIGHT):
+            # 가중치가 둘 다 0 이면 포지션 차원을 아예 접는다. 상수를 돌려주어
+            # 상태가 예전처럼 병합되게 한다.
+            #
+            # 비용이 0 이어도 **포지션이 상태에 들어가면 예전에 병합되던 상태가
+            # 분리**되고, 탐색이 넓어져 DP 가 다른(더 싼) 경로를 찾는다. 측정하니
+            # B14 자기 비일관성이 8 -> 9 로 나빠졌다(실곡 일치율·최저층·Mgen·
+            # 하드·음표는 전부 불변). 비용 함수가 자기 일관성을 완전히 담지
+            # 못하기 때문이다. 이득 없는 회귀이므로 접어 둔다.
+            return 0.0, 0
+        pos = pos_q * POSITION_QUANTUM
+        a = implied_wrist(curr_notes, curr_f_tuple, hand_id)
+        # **화음은 면제한다.** 화음 안의 손 모양은 이미 `hand_shape_cost` 가
+        # 자연 간격 모형으로 재고 있다. 포지션 이탈량을 음별로 재면 같은 것을
+        # 두 항이 다르게 모델링해 서로 싸운다. 2026-12-06 곡x손 측정에서 손상이
+        # 정확히 그 겹치는 곳에 났다 — ref_02_block_chords 오른손 88.9% ->
+        # 72.2%, ref_08_scale 오른손 100% -> 86.2%. 반면 단음 사례(알베르티)는
+        # 50.0% -> 75.0% 로 예측대로 올랐다. 그래서 단음 전환에만 건다.
+        if len(curr_notes) != 1:
+            return 0.0, _quantize_pos(a)
+        off = FINGER_WRIST_OFFSET_R if hand_id == 1 else FINGER_WRIST_OFFSET_L
+        # **음별 편차의 평균**이다. 평균 기준점의 편차(|mean(...) - pos|)로 처음
+        # 구현한 것이 틀렸다 — 평균은 화음 안의 간격 분포를 지우므로, 간격이
+        # 엉망이어도 평균만 포지션에 맞으면 공짜가 된다. 그러면 DP 가 간격을
+        # 희생해 평균을 맞추는 거래를 얻는다. 2026-12-06 측정: 그 식으로는
+        # 화음 간격 어긋남이 12.58% -> 15.2~17.8% 로 상한 0.15 를 넘었다.
+        # 단음에서는 두 식이 완전히 같으므로 단음 사례의 동작은 바뀌지 않는다.
+        dev = sum(abs(n.pitch - (pos + off[f]))
+                  for n, f in zip(curr_notes, curr_f_tuple)) / len(curr_notes)
+        if dev <= POSITION_BAND:
+            return dev * POSITION_REACH_WEIGHT, pos_q
+        cost = (dev - POSITION_BAND) * POSITION_MOVE_WEIGHT
+        if thumb_turn:
+            cost *= (1.0 - ANCHOR_THUMB_RELIEF)
+        return cost * decay, _quantize_pos(a)
 
     # 경로 누적값 acc = (전체 비용 합, 위반 합, 한 전이의 최대 위반, 실현 가능성 곱,
     #                    위반한 전이의 개수).
@@ -1242,7 +1354,7 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
     def extend(acc, transition, occ):
         """경로 누적값에 전이 하나를 더한다. occ(순간 점유 위반)는 전부 하드 제약 위반이다."""
         total, hard_sum, hard_max, feas, hard_count = acc
-        trans_total, trans_hard = transition
+        trans_total, trans_hard = transition[0], transition[1]
         step_hard = trans_hard + occ
         if step_hard:
             feas *= 1.0 / (1.0 + step_hard / PRODUCT_VIOLATION_SCALE)
@@ -1263,19 +1375,33 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
 
         # 이전 상태별로 점유 집합을 한 번만 갱신해 재사용
         advanced = {}
-        for (prev_f, prev_held) in prev_states:
+        for st in prev_states:
+            prev_f, prev_held = st[0], st[1]
             key = (prev_f, prev_held)
-            advanced[key] = advance_held(prev_held, c_idx - 1, prev_f, t_now, c_idx)
+            if key not in advanced:
+                advanced[key] = advance_held(prev_held, c_idx - 1, prev_f,
+                                             t_now, c_idx)
 
+        # 전이 비용은 (이전 운지, 현재 운지) 에만 의존하므로 포지션별로 다시
+        # 계산하지 않는다. 포지션 비용만 상태별로 더한다.
+        trans_cache = {}
         for curr_f in get_combinations(len(curr_chord)):
             for prev_state, (_prev_key, _, prev_acc) in prev_states.items():
-                prev_f, _prev_held = prev_state
-                held_now = advanced[prev_state]
+                prev_f, prev_held, prev_pos = prev_state
+                held_now = advanced[(prev_f, prev_held)]
+                tkey = (prev_f, curr_f)
+                trans = trans_cache.get(tkey)
+                if trans is None:
+                    trans = calc_transition_cost(prev_chord, prev_f,
+                                                 curr_chord, curr_f)
+                    trans_cache[tkey] = trans
+                pos_cost, new_pos = position_step(prev_pos, curr_chord, curr_f,
+                                                  trans[2], trans[3])
                 acc = extend(prev_acc,
-                             calc_transition_cost(prev_chord, prev_f, curr_chord, curr_f),
+                             (trans[0] + pos_cost, trans[1]),
                              occupancy_penalty(curr_chord, curr_f, held_now))
                 key = path_key(acc)
-                state = (curr_f, held_now)
+                state = (curr_f, held_now, new_pos)
                 known = curr_states.get(state)
                 if known is None or key < known[0]:
                     curr_states[state] = (key, prev_state, acc)
