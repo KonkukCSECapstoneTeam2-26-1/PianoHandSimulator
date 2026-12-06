@@ -59,6 +59,8 @@ ANCHOR_MOVE_THRESHOLD = shared_constants.ANCHOR_MOVE_THRESHOLD
 ANCHOR_MOVE_WEIGHT = shared_constants.ANCHOR_MOVE_WEIGHT
 ANCHOR_THUMB_RELIEF = shared_constants.ANCHOR_THUMB_RELIEF
 SAME_FINGER_REPEAT_PENALTY = shared_constants.SAME_FINGER_REPEAT_PENALTY
+THUMB_PIVOT_PINKY_PENALTY = shared_constants.THUMB_PIVOT_PINKY_PENALTY
+THUMB_PIVOT_INDEX_PENALTY = shared_constants.THUMB_PIVOT_INDEX_PENALTY
 POSITION_QUANTUM = shared_constants.POSITION_QUANTUM
 POSITION_BAND = shared_constants.POSITION_BAND
 POSITION_REACH_WEIGHT = shared_constants.POSITION_REACH_WEIGHT
@@ -1209,9 +1211,11 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                         # '순차 진행 보상'으로 1-2-3 을 쌓은 뒤 넘기도록 유도한다.
                         pivot = p_f if c_f == 1 else c_f
                         if pivot == 5:
-                            link += 40   # 5번 밑으로 엄지를 넘기는 것은 과도한 비틀림
+                            # 5번 밑으로 엄지를 넘기는 것은 과도한 비틀림
+                            link += THUMB_PIVOT_PINKY_PENALTY
                         elif pivot == 2:
-                            link += 20   # 2번에서 넘기면 포지션을 낭비한다
+                            # 2번에서 넘기면 포지션을 2음만 쓰고 버린다
+                            link += THUMB_PIVOT_INDEX_PENALTY
                     else:
                         # 오른손: 상행=손가락 증가, 하행=손가락 감소
                         # 왼손: 상행=손가락 감소(5→1 방향), 하행=손가락 증가
