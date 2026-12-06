@@ -429,11 +429,114 @@ spec_out = mask(resp, -200, 980, g=True)
 ao_out = mask(resp, -200, 1060, b=True)
 opac_out = mask(resp, -200, 1140, a=True)
 
-mel.connect_material_property(nrm, '', unreal.MaterialProperty.MP_NORMAL)
-mel.connect_material_property(color, '', unreal.MaterialProperty.MP_BASE_COLOR)
-mel.connect_material_property(rough_out, '', unreal.MaterialProperty.MP_ROUGHNESS)
-mel.connect_material_property(spec_out, '', unreal.MaterialProperty.MP_SPECULAR)
-mel.connect_material_property(ao_out, '', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
+# --- optional scan layer (12-06) ------------------------------------------------------------------
+# Colour and relief transferred from a photogrammetry hand scan into OUR UV layout (see
+# import_scan_textures.py). Where the colour map's alpha (coverage) is set, the scan replaces the
+# procedural colour and normal, and the procedural furrow terms in roughness / specular / AO are
+# switched off so two sets of creases never overlap. ScanBlend 0 = the procedural skin, untouched.
+#
+# Two scans of the same skin are blended by the tension map (vertex colour from the deformer):
+#   open  (fist sequence 1)  slack skin gathered in folds over each knuckle, shallow palmar creases
+#   bent  (fist sequence 5)  the back of the knuckle pulled taut and smooth, palmar folds deep
+# weight = saturate(stretch * ScanBendStretch + alongBoneCompression * ScanBendCompress), so the
+# back of a bending joint goes to the taut scan and the palm side to the folded one.
+# The assets are licensed and git-ignored: without them none of these nodes exist.
+SCAN_PART = 'hand'
+SCAN_C = TEXDIR + '/Scan/T_PH_ScanColor_' + SCAN_PART
+SCAN_N = TEXDIR + '/Scan/T_PH_ScanNormal_' + SCAN_PART
+SCAN_PARAMS = [('ScanBlend', 1.0),
+               ('ScanColorBlend', 0.0),       # 0 = OUR skin colour, the scan gives only the wrinkle SHAPE; 1 = the scan's photographed colour
+               ('ScanNormalStrength', 1.0),   # slope gain of the OPEN scan's fine relief (the folds themselves are geometry: deformer ScanHeightGain)
+               ('ScanBentStrength', 1.0),     # same for the bent scan
+               ('ScanBendStretch', 1.0),      # stretch colour irons the scanned wrinkles flat (amplitude 1 -> 0)
+               ('ScanBendCompress', 1.0),     # along-bone compression colour deepens them (amplitude up to x2)
+               ('ScanGreenSign', 1.0)]
+has_scan = eal.does_asset_exist(SCAN_C) and eal.does_asset_exist(SCAN_N)
+has_bent = has_scan and eal.does_asset_exist(SCAN_C + '_bent') and eal.does_asset_exist(SCAN_N + '_bent')
+nrm_final, color_final, rough_final, spec_final, ao_final = nrm, color, rough_out, spec_out, ao_out
+if has_scan:
+    def tex_sample(name, path, x, y, normal=False):
+        e = mel.create_material_expression(mat, unreal.MaterialExpressionTextureSampleParameter2D, x, y)
+        e.set_editor_property('parameter_name', name)
+        e.set_editor_property('texture', unreal.load_asset(path))
+        e.set_editor_property('sampler_type', unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL if normal
+                              else unreal.MaterialSamplerType.SAMPLERTYPE_COLOR)
+        e.set_editor_property('group', 'Scan')
+        return e
+
+    def lerp(a, a_out, b, b_out, alpha, x, y):
+        e = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, x, y)
+        mel.connect_material_expressions(a, a_out, e, 'A')
+        if b is None:
+            e.set_editor_property('const_b', 1.0)
+        else:
+            mel.connect_material_expressions(b, b_out, e, 'B')
+        mel.connect_material_expressions(alpha, '', e, 'Alpha')
+        return e
+
+    bent = '_bent' if has_bent else ''
+    scan_c = tex_sample('ScanColorTex', SCAN_C, -200, 200)
+    scan_n = tex_sample('ScanNormalTex', SCAN_N, -200, -100, normal=True)
+    scan_cb = tex_sample('ScanColorBentTex', SCAN_C + bent, -200, 0)
+    scan_nb = tex_sample('ScanNormalBentTex', SCAN_N + bent, -200, -300, normal=True)
+    scp = {n: scalar(n, v, -200, 1300 + i * 70, 'Scan') for i, (n, v) in enumerate(SCAN_PARAMS)}
+    scan_m = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 0, 420)
+    mel.connect_material_expressions(scan_c, 'A', scan_m, 'A')
+    mel.connect_material_expressions(scp['ScanBlend'], '', scan_m, 'B')
+
+    scan_w = custom('PH_ScanBend', 'return clamp(1.0f - saturate(Tension.r) * BendStretch + saturate(Tension.g) * BendCompress, 0.0f, 2.0f);',
+                    unreal.CustomMaterialOutputType.CMOT_FLOAT1, ['Tension', 'BendStretch', 'BendCompress'], 0, -500)
+    mel.connect_material_expressions(vc, '', scan_w, 'Tension')
+    mel.connect_material_expressions(scp['ScanBendStretch'], '', scan_w, 'BendStretch')
+    mel.connect_material_expressions(scp['ScanBendCompress'], '', scan_w, 'BendCompress')
+
+    nrm_final = custom('PH_ScanNormalBlend',
+                       # ONE wrinkle map; W is the tension gate (0 = ironed flat .. 2 = deepened), as in DisplaceCS.
+                       # The bent-scan inputs stay wired but are not read: cross-fading two scans made the skin crawl.
+                       'float3 A = ScanN; A.xy *= Strength * W; A.y *= GreenSign;\n'
+                       'return normalize(lerp(Base, normalize(A), saturate(M)));',
+                       unreal.CustomMaterialOutputType.CMOT_FLOAT3,
+                       ['Base', 'ScanN', 'ScanNBent', 'W', 'Strength', 'BentStrength', 'GreenSign', 'M'], 100, -300)
+    mel.connect_material_expressions(nrm, '', nrm_final, 'Base')
+    mel.connect_material_expressions(scan_n, 'RGB', nrm_final, 'ScanN')
+    mel.connect_material_expressions(scan_nb, 'RGB', nrm_final, 'ScanNBent')
+    mel.connect_material_expressions(scan_w, '', nrm_final, 'W')
+    mel.connect_material_expressions(scp['ScanNormalStrength'], '', nrm_final, 'Strength')
+    mel.connect_material_expressions(scp['ScanBentStrength'], '', nrm_final, 'BentStrength')
+    mel.connect_material_expressions(scp['ScanGreenSign'], '', nrm_final, 'GreenSign')
+    mel.connect_material_expressions(scan_m, '', nrm_final, 'M')
+
+    # The scan albedo is darker and browner than the MetaHuman-style SkinColor the rest of the hand
+    # uses; ScanTint brings its mean onto SkinColor (measured: linear mean 0.359 / 0.200 / 0.140) so
+    # a partly covered hand has no tone step. With the whole hand covered this goes back to 1.
+    scan_tint = vector('ScanTint', unreal.LinearColor(2.06, 2.49, 2.86, 1.0), -200, 420, 'Scan')
+    scan_rgb = mel.create_material_expression(mat, unreal.MaterialExpressionMultiply, 0, 300)
+    mel.connect_material_expressions(scan_c, 'RGB', scan_rgb, 'A')
+    mel.connect_material_expressions(scan_tint, '', scan_rgb, 'B')
+    # 12-06 (user): the scan is a WRINKLE MAP, not a photo to paste on - by default the colour stays ours.
+    # Under the scan the procedural crease lines must not tint the skin (they sit elsewhere), so the
+    # base colour is rebuilt there without the furrow term; flush / blanch / veins still follow the tension.
+    color_plain = custom('PH_SkinBaseColorNoCrease',
+                         'float4 S = Surface; S.x = 0.0f;\n' + COLOR_BODY.replace('Surface,', 'S,', 1),
+                         unreal.CustomMaterialOutputType.CMOT_FLOAT3, color_inputs, -500, 650)
+    wire(color_plain, color_inputs)
+    scan_cmix = mel.create_material_expression(mat, unreal.MaterialExpressionLinearInterpolate, 50, 400)
+    mel.connect_material_expressions(color_plain, '', scan_cmix, 'A')
+    mel.connect_material_expressions(scan_rgb, '', scan_cmix, 'B')
+    mel.connect_material_expressions(scp['ScanColorBlend'], '', scan_cmix, 'Alpha')
+    color_final = lerp(color, '', scan_cmix, '', scan_m, 100, 500)
+    rough_final = lerp(rough_out, '', sp['Roughness'], '', scan_m, 100, 900)
+    spec_final = lerp(spec_out, '', sp['Specular'], '', scan_m, 100, 980)
+    ao_final = lerp(ao_out, '', None, '', scan_m, 100, 1060)
+    print('scan layer: on (%s, %s)' % (SCAN_PART, 'open + bent scans' if has_bent else 'open scan only'))
+else:
+    print('scan layer: textures not present, skipped')
+
+mel.connect_material_property(nrm_final, '', unreal.MaterialProperty.MP_NORMAL)
+mel.connect_material_property(color_final, '', unreal.MaterialProperty.MP_BASE_COLOR)
+mel.connect_material_property(rough_final, '', unreal.MaterialProperty.MP_ROUGHNESS)
+mel.connect_material_property(spec_final, '', unreal.MaterialProperty.MP_SPECULAR)
+mel.connect_material_property(ao_final, '', unreal.MaterialProperty.MP_AMBIENT_OCCLUSION)
 mel.connect_material_property(opac_out, '', unreal.MaterialProperty.MP_OPACITY)
 
 mat.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_SUBSURFACE_PROFILE)
@@ -463,6 +566,9 @@ mel.clear_all_material_instance_parameters(mi)
 # values (see above), so the MI carries every scalar explicitly - what set_skin() reads and writes.
 for n, v in PARAMS:
     mel.set_material_instance_scalar_parameter_value(mi, n, float(v))
+if has_scan:
+    for n, v in SCAN_PARAMS:
+        mel.set_material_instance_scalar_parameter_value(mi, n, float(v))
 eal.save_asset(MI_PATH)
 
 print('M_PianoHandSkin ready:', PATH, '(shading model: Subsurface Profile ->', SSP_PATH if profile else 'engine default', ')')

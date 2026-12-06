@@ -27,6 +27,7 @@
 #include "Animation/AnimSingleNodeInstance.h"
 #include "Engine/World.h"
 #include "UObject/UObjectIterator.h"
+#include "Misc/PackageName.h"
 
 namespace PianoHandImplicit
 {
@@ -1163,6 +1164,19 @@ namespace PianoHandSkinDeformer
 				DispParams->WrinkleMaskSampler = TStaticSamplerState<SF_Bilinear, AM_Clamp, AM_Clamp, AM_Clamp>::GetRHI();
 				DispParams->UVInputBuffer = UVSRV ? UVSRV : GNullColorVertexBuffer.VertexBufferSRV.GetReference();
 
+				// Scan relief: optional height map (licensed asset, absent on most machines -> pass off).
+				FRHITexture* ScanRHI = (Params.ScanHeightResource && Params.ScanHeightResource->TextureRHI.IsValid())
+					? Params.ScanHeightResource->TextureRHI.GetReference() : nullptr;
+				const bool bScan = ScanRHI != nullptr && UVSRV != nullptr && Params.ScanHeightGain > 0.0f;
+				DispParams->bHasScanHeight = bScan ? 1u : 0u;
+				DispParams->ScanHeightGain = Params.ScanHeightGain;
+				DispParams->ScanHeightRange = Params.ScanHeightRange;
+				DispParams->ScanBendStretch = Params.ScanBendStretch;
+				DispParams->ScanBendCompress = Params.ScanBendCompress;
+				DispParams->ScanReplace = FMath::Clamp(Params.ScanReplace, 0.0f, 1.0f);
+				DispParams->ScanHeight = bScan ? ScanRHI : GBlackTexture->TextureRHI.GetReference();
+				DispParams->ScanHeightSampler = TStaticSamplerState<SF_Bilinear, AM_Clamp, AM_Clamp, AM_Clamp>::GetRHI();
+
 				// Phase 7: contact bulge needs the animated bone table and the capsules, both in section order.
 				TArray<FSkinBoneTransform> SectionAnimBones = SectionTable(Section, AllBones);
 				TArray<FVector4f> SectionCapsules;
@@ -1825,6 +1839,15 @@ void UPianoHandSkinDeformerInstance::EnqueueWork(FEnqueueWorkDesc const& InDesc)
 		FrameParams.RelaxTau = Source->RelaxTau;
 		FrameParams.RelaxCreaseGain = Source->RelaxCreaseGain;
 		FrameParams.WrinkleMaskResource = Source->WrinkleMask ? Source->WrinkleMask->GetResource() : nullptr;
+		{
+			UTexture2D* ScanTex = (Source->ScanHeightGain > 0.0f) ? const_cast<UPianoHandSkinDeformer*>(Source)->ResolveScanHeight() : nullptr;
+			FrameParams.ScanHeightResource = ScanTex ? ScanTex->GetResource() : nullptr;
+			FrameParams.ScanHeightGain = Source->ScanHeightGain;
+			FrameParams.ScanHeightRange = Source->ScanHeightRange;
+			FrameParams.ScanBendStretch = Source->ScanBendStretch;
+			FrameParams.ScanBendCompress = Source->ScanBendCompress;
+			FrameParams.ScanReplace = Source->ScanReplace;
+		}
 		FrameParams.MaskCreaseDepth = Source->MaskCreaseDepth;
 		FrameParams.MaskCreaseWidth = Source->MaskCreaseWidth;
 		FrameParams.MaskCreaseRange = Source->MaskCreaseRange;
@@ -1924,6 +1947,23 @@ EMeshDeformerOutputBuffer UPianoHandSkinDeformerInstance::GetOutputBuffers() con
 // ---------------------------------------------------------------------------
 // UPianoHandSkinningLibrary
 // ---------------------------------------------------------------------------
+
+UTexture2D* UPianoHandSkinDeformer::ResolveScanHeight()
+{
+	if (!bScanHeightResolved)
+	{
+		bScanHeightResolved = true;
+		const FSoftObjectPath Path = ScanHeightMap.ToSoftObjectPath();
+		// the map is baked from a licensed scan and is not in the repository: stay silent when it is not there
+		if (Path.IsValid() && FPackageName::DoesPackageExist(Path.GetLongPackageName()))
+		{
+			ScanHeightLoaded = ScanHeightMap.LoadSynchronous();
+		}
+		UE_LOG(LogPianoHand, Log, TEXT("[SkinDeformer] scan relief: %s"),
+			ScanHeightLoaded ? *FString::Printf(TEXT("%s (gain %.2f)"), *ScanHeightLoaded->GetName(), ScanHeightGain) : TEXT("height map not present, pass off"));
+	}
+	return ScanHeightLoaded;
+}
 
 UPianoHandSkinDeformer* UPianoHandSkinningLibrary::ApplyCustomSkinning(USkinnedMeshComponent* Component, EPianoHandSkinMode Mode, bool bComputeTension, float TensionScale, bool bDetailDisplacement)
 {

@@ -118,6 +118,22 @@ Texture2D      WrinkleMask;
 SamplerState   WrinkleMaskSampler;
 Buffer<float2> UVInputBuffer;        // engine texcoord stream, NumUVChannels per vertex
 
+// ---- Scan relief (12-06) ---------------------------------------------------------------------
+// Detail height of a scanned hand, transferred into this mesh's UV space offline: R = open hand,
+// G = fist, B = coverage, 0.5 = no offset, full scale +-ScanHeightRange cm. It is the band of the
+// scan's relief the dense mesh can carry (the bake low-passes it to the vertex spacing; the finer
+// residue is the material's normal map), so the folds are real geometry: they break the silhouette
+// and the recomputed normals shade them. Open and fist heights blend by the same strain weight the
+// material uses for its two colour / normal maps, so texture and geometry change together.
+uint  bHasScanHeight;
+float ScanHeightGain;        // 1 = as scanned
+float ScanHeightRange;       // cm, full scale of the map
+float ScanBendStretch;       // stretch -> fist-pose height
+float ScanBendCompress;      // along-bone compression -> fist-pose height
+float ScanReplace;           // how far the scan replaces the procedural crease / gather / ripple terms where it covers
+Texture2D      ScanHeight;
+SamplerState   ScanHeightSampler;
+
 // ---- Phase 7: joint contact + volume-preserving bulge ------------------------------------------
 // Skinning, however good, only interpolates. The inside of a bent finger does something it cannot:
 // the two segments meet, and the tissue caught between them has nowhere to go but out - it rolls
@@ -514,13 +530,14 @@ void DisplaceCS(uint3 DispatchThreadId : SV_DispatchThreadID)
 		0.0f);
 	float CreaseTerm = -CreaseDepth * JointBand * CreaseScale
 	                 - RelaxCreaseGain * JointBand * Slack;
+	float FoldTerm = 0.0f;       // the palmar fold pile is the SHAPE of the bend, kept under the scan relief
 	if (bHasWrinkleMask != 0u)
 	{
 		// the narrow groove replaces the band-wide trench; the relax term still rides on the band
 		CreaseTerm = MaskCreaseDisplacement(Vc, saturate(Compression * TensionScale), saturate(Stretch * TensionScale))
 		           - RelaxCreaseGain * JointBand * Slack
-		           + DorsalGatherDisplacement(Vc, saturate(Stretch * TensionScale), DominantBone, SecondBone)
-		           + FleshKeep * PalmarFoldDisplacement(Vc, saturate(Compression * TensionScale), DominantBone, SecondBone);
+		           + DorsalGatherDisplacement(Vc, saturate(Stretch * TensionScale), DominantBone, SecondBone);
+		FoldTerm = FleshKeep * PalmarFoldDisplacement(Vc, saturate(Compression * TensionScale), DominantBone, SecondBone);
 	}
 
 	// ---- ripples along the bone axis ----------------------------------------
@@ -529,14 +546,38 @@ void DisplaceCS(uint3 DispatchThreadId : SV_DispatchThreadID)
 	const float3 RestP = (bUseProportionedRest != 0u) ? LoadPosition(ProportionedRestPositionBuffer, VertexIndex) : LoadPosition(RestPositionBuffer, VertexIndex);
 	const float3 BoneLocal = TransformPosition(RefInv, RestP);
 	const float RippleDrive = Compression + Slack;
-	const float WrinkleTerm = WrinkleAmplitude * JointBand * RippleDrive * sin(WrinkleFrequency * BoneLocal.x);
+	float WrinkleTerm = WrinkleAmplitude * JointBand * RippleDrive * sin(WrinkleFrequency * BoneLocal.x);
 
 	// ---- bone-relative strain to the material -------------------------------
 	const float4 Color = float4(saturate(Stretch * TensionScale), saturate(Compression * TensionScale),
 	                            saturate(CompressAcross * TensionScale), Slack);
 	ColorBufferUAV[VertexIndex] = Color FMANUALFETCH_COLOR_COMPONENT_SWIZZLE;
 
-	float Displacement = VolumeTerm + CreaseTerm + WrinkleTerm;
+	// ---- scan relief: the scanned folds as geometry ---------------------------
+	float ScanTerm = 0.0f;
+	if (bHasScanHeight != 0u)
+	{
+		// canonical vertex's UV, so seam twins move together
+		const float2 ScanUV = UVInputBuffer[Vc * max(NumUVChannels, 1u)];
+		const float4 S = ScanHeight.SampleLevel(ScanHeightSampler, ScanUV, 0);
+		const float Cover = saturate(S.b);
+		// 12-06 (3): ONE wrinkle map, and the tension map scales its amplitude - the same model as the procedural
+		// creases above. Stretch irons the folds flat (the back of a bending knuckle), along-bone compression deepens
+		// them (the inside of the bend). The first version cross-faded TWO scans (open hand / fist) by tension: their
+		// patterns are unrelated, so any change of tension morphed the surface from one shape into another and the
+		// skin crawled while playing, whatever the rate was. The fist channel (S.g) is no longer read.
+		const float Gate = clamp(1.0f - Color.r * ScanBendStretch + Color.g * ScanBendCompress, 0.0f, 2.0f);
+		// no relief where the skin is folded over itself (area ratio far below 1, the thumb root against the palm):
+		// there the surface already overlaps, and a height along the normal only pushes slivers out of the fold.
+		const float Unfolded = smoothstep(0.45f, 0.75f, AreaRatio);
+		ScanTerm = Cover * ScanHeightGain * Gate * Unfolded * (S.r - 0.5f) * 2.0f * ScanHeightRange;
+		// one set of folds: where the scan covers the skin its relief replaces the procedural ones
+		const float Keep = 1.0f - Cover * ScanReplace;
+		CreaseTerm *= Keep;
+		WrinkleTerm *= Keep;
+	}
+
+	float Displacement = VolumeTerm + CreaseTerm + FoldTerm + WrinkleTerm + ScanTerm;
 	float3 ContactPush = float3(0, 0, 0);
 	if (bContactBulge != 0u && SecondWeight > 0.02f)
 	{
