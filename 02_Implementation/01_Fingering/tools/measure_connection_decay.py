@@ -62,7 +62,7 @@ import pig_match as pm  # noqa: E402
 DEFAULT_VALUES = (0.0, 50.0, 100.0, 150.0, 200.0, 300.0, 500.0, 1000.0)
 
 #: --quick 에서 쓸 곡 (비일관이 관측된 곡 + 기준 코퍼스 두 곡)
-QUICK = ("deb_clai", "cac_kbo_bar", "ref_06_position_shift")
+QUICK = ("deb_clai", "prelude-mi-mineur", "ref_06_position_shift")
 
 
 def _w(t):

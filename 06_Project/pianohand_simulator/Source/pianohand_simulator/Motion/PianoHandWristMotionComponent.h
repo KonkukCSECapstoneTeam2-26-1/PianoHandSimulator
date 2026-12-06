@@ -63,6 +63,19 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|WristMotion")
 	bool bMoveFleshActors = true;
 
+	/**
+	 * Second hand (left): the hand actor whose IK frame this hand shares (the right hand, PH_MH_Hand). At Play start this
+	 * hand and the actors it moves are moved so that this CSV's wrist path sits where the IK put it relative to the
+	 * other hand (one anchor for both hands and the keyboard), and the motion uses that hand's axes (AxisGain here is
+	 * ignored). Empty = this hand is its own anchor (placed position = its path's centre).
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|WristMotion")
+	TObjectPtr<AActor> IkFrameSource;
+
+	/** With IkFrameSource: extra shift in the shared IK frame (cm, X depth / Y height / Z lateral) for fine tuning. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|WristMotion")
+	FVector IkFrameOffsetCm = FVector::ZeroVector;
+
 	/** Other actors moved by the same offset. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|WristMotion")
 	TArray<TObjectPtr<AActor>> MoveWith;
@@ -107,6 +120,7 @@ private:
 
 	bool LoadCsv();
 	bool BuildHandFrame();
+	void PlaceInSourceFrame();
 	FVector SampleIk(double TimeSeconds) const;
 	double AnimationTime(float DeltaTime);
 	void ApplyOffset(const FVector& WorldOffset);

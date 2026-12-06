@@ -1,0 +1,5 @@
+# made by Scripts/song_pipeline/pipeline_cli.py: the WAV is imported as SW_Song_<id> (Content/PianoHand/Songs) and
+# can be made again from the MIDI; the log is per run. The CSVs stay: the keyboard and the wrist motion read them in Play.
+*.wav
+pipeline.log
+Inbox/

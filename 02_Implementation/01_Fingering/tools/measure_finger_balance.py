@@ -51,8 +51,7 @@ import shared_constants  # noqa: E402
 RESULTS_DIR = os.path.join(FINGERING_DIR, "results")
 MIDI_DIR = os.path.join(FINGERING_DIR, "assets", "midi")
 SKIP = {"test", "v2_test", "complex_test"}
-QUICK = {"deb_clai", "Super Mario 64 - Medley", "Queen - Bohemian Rhapsody",
-         "ref_08_scale"}
+QUICK = {"deb_clai", "prelude-bwv-846", "sonate-k331-theme", "ref_08_scale"}
 
 #: 단음 연속 구간으로 볼 최소 길이
 MIN_RUN = 4

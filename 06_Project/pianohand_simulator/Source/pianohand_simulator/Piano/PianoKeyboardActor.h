@@ -49,6 +49,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard")
 	TObjectPtr<AActor> HandActor;
 
+	/** Second hand (the mirrored left hand, PH_MH_Hand_L): its fingertips also press keys in Contact mode. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard")
+	TObjectPtr<AActor> LeftHandActor;
+
 	/** Put the keyboard in the IK frame under the hand. Off = the actor stays where you put it. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard")
 	bool bPlaceUnderHand = true;
@@ -76,7 +80,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")
 	bool bPressRightHand = true;
 
-	/** The left hand is not shown, so its keys would move on their own. Off by default. */
+	/** Left-hand notes of the fingering. Turn on when the left hand is shown (LeftHandActor), else its keys move on their own. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")
 	bool bPressLeftHand = false;
 
@@ -89,7 +93,7 @@ public:
 	float PressRampSeconds = 0.03f;
 
 	/**
-	 * Schedule = keys follow the fingering (default). Contact = keys follow the right-hand fingertips: a key goes down as
+	 * Schedule = keys follow the fingering (default). Contact = keys follow the fingertips of HandActor (and LeftHandActor): a key goes down as
 	 * far as a nail tip (minus the pad) sinks below its top. In Contact mode the end of Play logs how many scheduled
 	 * notes were really touched and how many keys were pressed with no note ('[PianoKeyboard] contact ...').
 	 */
@@ -107,6 +111,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PianoKeyboard")
 	void SetPressMode(EPianoKeyPressMode NewMode);
 
+	/**
+	 * The key area in world space: OutCenter = middle of the keyboard on the white key tops, OutHalfExtentCm = half size
+	 * along the actor's X (depth, front edge to back of the white keys) / Y (lowest to highest key) / Z (0).
+	 * False until the keys are built.
+	 */
+	UFUNCTION(BlueprintPure, Category = "PianoKeyboard")
+	bool GetKeyArea(FVector& OutCenter, FVector& OutHalfExtentCm) const;
+
+	/** World direction toward the higher keys (the actor's +Y or -Y, see LateralSign). */
+	UFUNCTION(BlueprintPure, Category = "PianoKeyboard")
+	FVector GetHigherKeysDirection() const;
+
 	/** Contact: the finger pad's lowest point is this far below the nail tip (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.5"))
 	float ContactPadDropCm = 0.3f;
@@ -114,6 +130,14 @@ public:
 	/** Contact: a fingertip this far outside a key's width still presses it (half the pad width, cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.5"))
 	float ContactLateralMarginCm = 0.3f;
+
+	/** Contact statistics: a press with no note held counts as early / late when the same finger plays that key within this time (s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float EarlyLateSeconds = 0.3f;
+
+	/** Contact statistics: a key going down again this soon after coming up is the same press (fingertip flicker), not a new one (s). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "0.5"))
+	float ReboundSeconds = 0.1f;
 
 	/** Contact: a key counts as pressed (for the statistics) above this fraction of its travel. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.05", ClampMax = "1.0"))
@@ -156,12 +180,23 @@ private:
 		float Top = 0.0f;          // unpressed top height
 		// Contact statistics
 		TArray<bool> HoldTouched;  // per Holds entry: a fingertip pressed this key during the note
+		TArray<uint8> HoldHand;    // per Holds entry: 0 right, 1 left (fingering Hand column)
+		TArray<uint8> HoldFinger;  // per Holds entry: 0 thumb .. 4 pinky, 255 unknown (fingering Finger column)
+		TArray<bool> HoldTouchedHand;    // pressed by the hand the fingering gave it
+		TArray<bool> HoldTouchedFinger;  // pressed by that hand's finger the fingering gave it
 		bool bWasContactDown = false;
+		double UpSince = -1.0e9;   // animation time the key last came up (Contact), to ignore rebounds
 		int32 StrayPresses = 0;    // contact presses that started with no note of this key held
 	};
 
 	void ApplyAmount(FKeyInfo& K);
-	void ContactTargets(TArray<float>& OutTarget) const;
+	/** OutBy[key] = hand * 5 + finger (hand 0 right, 1 left; finger 0 thumb .. 4 pinky) that pushes the key deepest, 255 = none. */
+	void ContactTargets(TArray<float>& OutTarget, TArray<uint8>& OutBy) const;
+	bool IsFingerBusy(int32 Hand, int32 Finger, double Time) const;
+	/** Why a key went down with no note held: 0 early (this finger plays this key next), 1 late (it just played it),
+	 *  2 wrong key (the finger is playing another note), 3 resting finger. */
+	int32 ClassifyStray(int32 Hand, int32 Finger, int32 Key, double Time) const;
+	void ResetContactStats();
 	void LogContactStats(double UpToTime) const;
 
 	void BuildKeys();
@@ -187,4 +222,8 @@ private:
 	double LastTime = -1.0;
 	double MaxTimeSeen = 0.0;
 	double ContactStartTime = -1.0;   // animation time Contact mode was switched on in this pass (statistics window)
+	struct FFingerNote { double Start = 0.0; double End = 0.0; int32 Key = INDEX_NONE; };
+	TArray<FFingerNote> FingerNotes[2][5];   // each hand / finger's notes, sorted by start
+	int32 StrayBy[2][5][4] = {};            // presses with no note held: [hand][finger][ClassifyStray]
+	int32 Rebounds = 0;                     // presses within ReboundSeconds of the key coming up (not counted as presses)
 };

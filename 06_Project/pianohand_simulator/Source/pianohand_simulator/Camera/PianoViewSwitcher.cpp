@@ -1,5 +1,6 @@
 #include "PianoViewSwitcher.h"
 #include "../pianohand_simulator.h"
+#include "../Piano/PianoKeyboardActor.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/SceneComponent.h"
@@ -9,6 +10,20 @@
 #include "GameFramework/PlayerController.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogPianoView, Log, All);
+
+namespace
+{
+	bool HandPoint(const AActor* Hand, FName Bone, FVector& Out)
+	{
+		const USkeletalMeshComponent* Skel = Hand ? Hand->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
+		if (!Skel)
+		{
+			return false;
+		}
+		Out = Skel->DoesSocketExist(Bone) ? Skel->GetSocketLocation(Bone) : Skel->GetComponentLocation();
+		return true;
+	}
+}
 
 APianoViewSwitcher::APianoViewSwitcher()
 {
@@ -25,23 +40,36 @@ void APianoViewSwitcher::BeginPlay()
 	Super::BeginPlay();
 	SideCamera->SetFieldOfView(SideFieldOfView);
 	bHasPose = false;
-	UE_LOG(LogPianoView, Log, TEXT("[PianoView] ready: %s = side view, %s = main view"), *SideViewKey.ToString(), *MainViewKey.ToString());
+	SweepT = 1.0f;
+	UE_LOG(LogPianoView, Log, TEXT("[PianoView] ready: %s = left hand in front, %s = right hand in front, %s = main view | hands %s + %s"),
+		*LeftFrontViewKey.ToString(), *RightFrontViewKey.ToString(), *MainViewKey.ToString(),
+		*GetNameSafe(HandActor.Get()), *GetNameSafe(LeftHandActor.Get()));
 }
 
-bool APianoViewSwitcher::ComputeSidePose(FVector& OutLocation, FRotator& OutAim) const
+bool APianoViewSwitcher::ComputeSidePose(EPianoSideView View, FVector& OutLocation, FVector& OutAim) const
 {
-	const USkeletalMeshComponent* Skel = HandActor ? HandActor->FindComponentByClass<USkeletalMeshComponent>() : nullptr;
-	if (!Skel)
+	FVector R, L;
+	if (!HandPoint(HandActor, TargetBone, R))
 	{
 		return false;
 	}
-	const FVector Target = Skel->DoesSocketExist(TargetBone) ? Skel->GetSocketLocation(TargetBone) : Skel->GetComponentLocation();
+	if (!HandPoint(LeftHandActor, TargetBone, L))
+	{
+		L = R;
+	}
 	const FTransform Frame = PianoActor ? PianoActor->GetActorTransform() : HandActor->GetActorTransform();
-	const FVector Depth = Frame.GetUnitAxis(EAxis::X), Lateral = Frame.GetUnitAxis(EAxis::Y), Up = Frame.GetUnitAxis(EAxis::Z);
-	auto InFrame = [&](const FVector& V) { return Depth * V.X + Lateral * V.Y + Up * V.Z; };
-	OutLocation = Target + InFrame(SideOffsetCm);
-	const FVector Aim = Target + InFrame(AimOffsetCm);
-	OutAim = FRotationMatrix::MakeFromXZ(Aim - OutLocation, Up).Rotator();   // no roll: keep the keyboard's up
+	const FVector Depth = Frame.GetUnitAxis(EAxis::X), Up = Frame.GetUnitAxis(EAxis::Z);
+	const APianoKeyboardActor* Keyboard = Cast<APianoKeyboardActor>(PianoActor);
+	const FVector Higher = Keyboard ? Keyboard->GetHigherKeysDirection() : Frame.GetUnitAxis(EAxis::Y);
+
+	const bool bLeft = View == EPianoSideView::LeftInFront;
+	const FVector Near = bLeft ? L : R, Far = bLeft ? R : L;
+	// outward = from the far hand past the near one along the keys; hands on the same spot: left = lower keys
+	const double Along = FVector::DotProduct(Near - Far, Higher);
+	const FVector Out = FMath::Abs(Along) > 1.0 ? Higher * FMath::Sign(Along) : (bLeft ? -Higher : Higher);
+
+	OutLocation = Near + Depth * NearHandOffsetCm.X + Out * NearHandOffsetCm.Y + Up * NearHandOffsetCm.Z;
+	OutAim = (R + L) * 0.5 + Depth * AimOffsetCm.X + Higher * AimOffsetCm.Y + Up * AimOffsetCm.Z;
 	return true;
 }
 
@@ -51,9 +79,13 @@ void APianoViewSwitcher::Tick(float DeltaSeconds)
 
 	if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
 	{
-		if (SideViewKey.IsValid() && PC->WasInputKeyJustPressed(SideViewKey))
+		if (LeftFrontViewKey.IsValid() && PC->WasInputKeyJustPressed(LeftFrontViewKey))
 		{
-			ShowSideView();
+			ShowSideView(EPianoSideView::LeftInFront);
+		}
+		else if (RightFrontViewKey.IsValid() && PC->WasInputKeyJustPressed(RightFrontViewKey))
+		{
+			ShowSideView(EPianoSideView::RightInFront);
 		}
 		else if (MainViewKey.IsValid() && PC->WasInputKeyJustPressed(MainViewKey))
 		{
@@ -61,14 +93,12 @@ void APianoViewSwitcher::Tick(float DeltaSeconds)
 		}
 	}
 
-	// keep following even in the main view, so switching starts from where the hand is now
-	FVector Location;
-	FRotator Rotation;
-	if (!ComputeSidePose(Location, Rotation))
+	// keep following even in the main view, so switching starts from where the hands are now
+	FVector Location, Aim;
+	if (!ComputeSidePose(Side, Location, Aim))
 	{
 		return;
 	}
-	const FVector Aim = Location + Rotation.Vector() * 100.0;
 	if (!bHasPose || FollowSmoothingSeconds <= 0.0f)
 	{
 		SmoothedLocation = Location;
@@ -81,23 +111,54 @@ void APianoViewSwitcher::Tick(float DeltaSeconds)
 		SmoothedLocation += (Location - SmoothedLocation) * A;
 		SmoothedAim += (Aim - SmoothedAim) * A;
 	}
+
+	ShownLocation = SmoothedLocation;
+	ShownAim = SmoothedAim;
+	if (SweepT < 1.0f)
+	{
+		SweepT = FMath::Min(1.0f, SweepT + DeltaSeconds / FMath::Max(BlendSeconds, 0.001f));
+		const float E = FMath::SmoothStep(0.0f, 1.0f, SweepT);
+		ShownLocation = FMath::Lerp(SweepFromLocation, SmoothedLocation, E);
+		ShownAim = FMath::Lerp(SweepFromAim, SmoothedAim, E);
+	}
 	const FVector Up = PianoActor ? PianoActor->GetActorUpVector() : FVector::UpVector;
-	SideCamera->SetWorldLocationAndRotation(SmoothedLocation, FRotationMatrix::MakeFromXZ(SmoothedAim - SmoothedLocation, Up).Rotator());
+	SideCamera->SetWorldLocationAndRotation(ShownLocation, FRotationMatrix::MakeFromXZ(ShownAim - ShownLocation, Up).Rotator());   // no roll
 	SideCamera->SetFieldOfView(SideFieldOfView);
 }
 
-void APianoViewSwitcher::ShowSideView()
+void APianoViewSwitcher::ShowSideView(EPianoSideView View)
 {
 	APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 	if (!PC)
 	{
 		return;
 	}
-	PC->SetViewTargetWithBlend(this, BlendSeconds, VTBlend_Cubic);
+	if (bSide && View != Side && bHasPose)
+	{
+		// already on the other side camera: sweep across from where it is now
+		SweepFromLocation = ShownLocation;
+		SweepFromAim = ShownAim;
+		SweepT = BlendSeconds > 0.0f ? 0.0f : 1.0f;
+	}
+	else if (!bSide)
+	{
+		SweepT = 1.0f;   // the camera manager blends from the main camera
+	}
+	if (View != Side)
+	{
+		bHasPose = false;   // jump the follow to the new side (the sweep or the camera blend hides the jump)
+	}
+	Side = View;
+	if (!bSide)
+	{
+		PC->SetViewTargetWithBlend(this, BlendSeconds, VTBlend_Cubic);
+	}
 	bSide = true;
 	if (GEngine)
 	{
-		GEngine->AddOnScreenDebugMessage(int32(GetUniqueID()), 2.0f, FColor::Cyan, TEXT("Side view (") + MainViewKey.ToString() + TEXT(" = main view)"));
+		const bool bLeft = View == EPianoSideView::LeftInFront;
+		GEngine->AddOnScreenDebugMessage(int32(GetUniqueID()), 2.0f, FColor::Cyan, FString::Printf(TEXT("Side view: %s hand in front (%s / %s / %s = main)"),
+			bLeft ? TEXT("left") : TEXT("right"), *LeftFrontViewKey.ToString(), *RightFrontViewKey.ToString(), *MainViewKey.ToString()));
 	}
 }
 
@@ -112,6 +173,7 @@ void APianoViewSwitcher::ShowMainView()
 	bSide = false;
 	if (GEngine)
 	{
-		GEngine->AddOnScreenDebugMessage(int32(GetUniqueID()), 2.0f, FColor::Cyan, TEXT("Main view (") + SideViewKey.ToString() + TEXT(" = side view)"));
+		GEngine->AddOnScreenDebugMessage(int32(GetUniqueID()), 2.0f, FColor::Cyan, FString::Printf(TEXT("Main view (%s = left hand in front, %s = right hand in front)"),
+			*LeftFrontViewKey.ToString(), *RightFrontViewKey.ToString()));
 	}
 }

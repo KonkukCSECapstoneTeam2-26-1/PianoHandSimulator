@@ -304,7 +304,13 @@ def check_corpus_outputs_clean():
         FINGERING_DIR, "results", "*_polyphonic_result.json")))
         if os.path.basename(p).split("_poly")[0]
         not in {"test", "v2_test", "complex_test"}]
-    f += ok("결과 JSON 존재", len(paths) >= 20, f"{len(paths)}개")
+    # 코퍼스가 비었거나 배치를 안 돌린 상태를 잡는 감시선이다. 품질 지표가 아니다.
+    # 2026-12-06 에 활성 코퍼스를 실제 피아노 레퍼토리 4곡 + 기준 코퍼스 12곡 =
+    # 16개로 좁혔다(이전 25개). 밴드/게임 멀티트랙 편곡은 드럼·베이스 트랙을 손에
+    # 배정할 수 없어 30~70% 를 버리는데, 그것은 엔진 정확도가 아니라 요구사항 2.3
+    # (피아노 트랙 자동 선별) 미구현 때문이고 지표에 섞여 효과를 가렸다.
+    # 옮긴 곡과 복원 방법: assets/midi/legacy/README.md
+    f += ok("결과 JSON 존재", len(paths) >= 16, f"{len(paths)}개")
     hard = rep = split = 0
     for path in paths:
         notes = M.load_notes(path)

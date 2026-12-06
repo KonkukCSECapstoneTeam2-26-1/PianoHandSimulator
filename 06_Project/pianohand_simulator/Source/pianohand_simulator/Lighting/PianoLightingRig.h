@@ -1,13 +1,18 @@
-// Play-time lighting presets: key / fill / rim lights that follow the hand, the level's sun and sky light, and a
-// post-process (vignette, bloom, grading, depth of field), blended when switching.
+// Play-time lighting presets: key / fill / rim lights, the level's sun and sky light, and a post-process (vignette,
+// bloom, grading, depth of field), blended when switching.
+//
+// bLightWholeKeyboard (default): the lights stay fixed over the keyboard like a stage spot - aimed at the keyboard's
+// centre, the preset offsets scaled up (KeyboardDistanceScale) and the spot cones opened just enough to cover every key
+// (+ KeyboardPaddingCm), with a soft edge (KeyboardConeMarginDeg). Off: the lights follow TargetBone on the right hand.
 //
 // Place one in the lighting sublevel (Scripts/add_lighting_rig.py). In Play, PresetKey (default L) cycles the presets.
 // Default presets: 0 Day (the level as it was), 1 Concert (dark hall, warm spot from above, rim from behind),
-// 2 Film (soft three-point light). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
+// 2 Film (soft three-point light), 3 Warm Side (one low warm side light, like a concert photo). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
 //
-// The hand and keyboard are found at runtime (the first APianoKeyboardActor and its HandActor), because the rig lives
-// in a sublevel and actors cannot reference actors of another level. Light offsets are in the keyboard frame
-// (X depth into the piano, Y toward higher keys, Z up), relative to TargetBone on the hand.
+// The hands and keyboard are found at runtime (the first APianoKeyboardActor, its HandActor and LeftHandActor), because
+// the rig lives in a sublevel and actors cannot reference actors of another level. Light offsets are in the keyboard
+// actor's frame (X depth into the piano, Y = actor +Y, Z up), relative to the keyboard centre or to TargetBone.
+// Depth of field focuses on the middle of the two hands (one hand: that hand).
 
 #pragma once
 
@@ -17,6 +22,7 @@
 #include "PianoLightingRig.generated.h"
 
 class USpotLightComponent;
+class ULocalLightComponent;
 class URectLightComponent;
 class UPostProcessComponent;
 class ADirectionalLight;
@@ -122,7 +128,29 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting", meta = (ClampMin = "0.0", ClampMax = "5.0"))
 	float BlendSeconds = 1.0f;
 
-	/** Bone the lights aim at (the rig follows it). */
+	/** Light the whole keyboard from fixed positions (a spot on the keys) instead of following the right hand. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting|Keyboard")
+	bool bLightWholeKeyboard = true;
+
+	/** Keyboard mode: the presets' light offsets are multiplied by this (farther lights = more even over the keys).
+	 *  Intensity is multiplied by its square, so the keyboard centre stays as bright as the preset says. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting|Keyboard", meta = (ClampMin = "1.0", ClampMax = "4.0"))
+	float KeyboardDistanceScale = 1.6f;
+
+	/** Keyboard mode: the presets' lateral (Y) offset is multiplied by this. 1 = the preset's side angle (one end of the
+	 *  keyboard brighter), 0 = straight in front / behind (even along the keys). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting|Keyboard", meta = (ClampMin = "0.0", ClampMax = "1.0"))
+	float KeyboardLateralScale = 0.4f;
+
+	/** Keyboard mode: area around the keys that is still fully lit (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting|Keyboard", meta = (ClampMin = "0.0", ClampMax = "50.0"))
+	float KeyboardPaddingCm = 6.0f;
+
+	/** Keyboard mode: soft edge of the pool of light outside the fully lit area (deg). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting|Keyboard", meta = (ClampMin = "0.0", ClampMax = "30.0"))
+	float KeyboardConeMarginDeg = 4.0f;
+
+	/** Bone the lights aim at when bLightWholeKeyboard is off (the rig follows it), and the depth of field focus. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoLighting")
 	FName TargetBone = TEXT("middle_01_r");
 
@@ -174,8 +202,12 @@ private:
 	static FPianoLightPreset Lerp(const FPianoLightPreset& A, const FPianoLightPreset& B, float T);
 	void Apply(const FPianoLightPreset& P);
 	bool FindTarget(FVector& OutTarget, FVector& OutDepth, FVector& OutLateral, FVector& OutUp) const;
+	/** Keyboard mode placement: returns the cone (deg) that covers the keys + padding; scales the intensity in OutLight. */
+	float PlaceOverKeyboard(ULocalLightComponent* C, FPianoRigLight& InOutLight, const FVector& Center, const FVector& Half,
+		const FVector& D, const FVector& Lat, const FVector& Up) const;
 
 	TWeakObjectPtr<AActor> HandActor;
+	TWeakObjectPtr<AActor> LeftHandActor;
 	TWeakObjectPtr<AActor> PianoActor;
 	float SunBase = 0.0f;
 	float SkyBase = 0.0f;

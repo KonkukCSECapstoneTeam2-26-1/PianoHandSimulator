@@ -14,7 +14,12 @@ public class pianohand_simulator : ModuleRules
 			"CoreUObject",
 			"Engine",
 			"InputCore",
-			"EnhancedInput"
+			"EnhancedInput",
+			// song director: finds the song assets (UPianoSongAsset) at Play
+			"AssetRegistry",
+			// song director: the song list in Play
+			"Slate",
+			"SlateCore"
 		});
 
 		// Custom GPU skinning pipeline (global compute shaders, RDG, readback)

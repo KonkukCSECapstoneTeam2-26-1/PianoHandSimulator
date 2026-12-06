@@ -127,6 +127,24 @@ void APianoLightingRig::ResetPresetsToDefaults()
 	Film.FilmGrain = 0.05f;
 	Film.DofFstop = 4.0f;
 	Presets.Add(Film);
+
+	// One warm, low side light from the player's low-key side: it grazes the back of the hand (no blown-out top) and
+	// lights the finger sides, wrist and white keys; the far side falls into shadow. Almost no rim, black background.
+	FPianoLightPreset WarmSide;
+	WarmSide.Name = TEXT("Warm Side");
+	WarmSide.SunScale = 0.0f;
+	WarmSide.SkyScale = 0.02f;
+	WarmSide.Key = MakeLight(8.0f, 2900.0f, FVector(-55.0, -60.0, 35.0), 15.0f, 30.0f);
+	WarmSide.Fill = MakeLight(0.4f, 3500.0f, FVector(-50.0, 55.0, 15.0), 60.0f, 30.0f);
+	WarmSide.Rim = MakeLight(3.0f, 4500.0f, FVector(60.0, 15.0, 20.0), 5.0f, 30.0f);
+	WarmSide.Vignette = 0.6f;
+	WarmSide.Bloom = 0.5f;
+	WarmSide.Contrast = 1.05f;
+	WarmSide.Saturation = 1.0f;
+	WarmSide.WhiteTemp = 6500.0f;            // neutral: keep the light's own warmth
+	WarmSide.FilmGrain = 0.08f;
+	WarmSide.DofFstop = 2.8f;
+	Presets.Add(WarmSide);
 }
 
 void APianoLightingRig::BeginPlay()
@@ -140,10 +158,14 @@ void APianoLightingRig::BeginPlay()
 	{
 		PianoActor = *It;
 		HandActor = It->HandActor.Get();
+		LeftHandActor = It->LeftHandActor.Get();
 		break;
 	}
-	UE_LOG(LogPianoLighting, Log, TEXT("[PianoLighting] ready: %d presets, %s toggles | hand %s, piano %s, sun %s (%.2f), sky %s (%.2f)"),
-		Presets.Num(), *PresetKey.ToString(), *GetNameSafe(HandActor.Get()), *GetNameSafe(PianoActor.Get()),
+	UE_LOG(LogPianoLighting, Log, TEXT("[PianoLighting] ready: %d presets, %s toggles | %s | hands %s + %s, piano %s, sun %s (%.2f), sky %s (%.2f)"),
+		Presets.Num(), *PresetKey.ToString(),
+		bLightWholeKeyboard ? *FString::Printf(TEXT("fixed over the keyboard (distance x%.2f, lateral x%.2f)"), KeyboardDistanceScale, KeyboardLateralScale)
+		                    : TEXT("following the right hand"),
+		*GetNameSafe(HandActor.Get()), *GetNameSafe(LeftHandActor.Get()), *GetNameSafe(PianoActor.Get()),
 		*GetNameSafe(Sun.Get()), SunBase, *GetNameSafe(Sky.Get()), SkyBase);
 
 	if (Presets.Num() == 0)
@@ -231,6 +253,18 @@ FPianoLightPreset APianoLightingRig::Lerp(const FPianoLightPreset& A, const FPia
 	return P;
 }
 
+namespace
+{
+	FVector HandPoint(const AActor* Hand, FName Bone)
+	{
+		if (const USkeletalMeshComponent* Skel = Hand->FindComponentByClass<USkeletalMeshComponent>())
+		{
+			return Skel->GetBoneIndex(Bone) != INDEX_NONE ? Skel->GetSocketLocation(Bone) : Skel->Bounds.Origin;
+		}
+		return Hand->GetActorLocation();
+	}
+}
+
 bool APianoLightingRig::FindTarget(FVector& OutTarget, FVector& OutDepth, FVector& OutLateral, FVector& OutUp) const
 {
 	const AActor* Hand = HandActor.Get();
@@ -238,16 +272,36 @@ bool APianoLightingRig::FindTarget(FVector& OutTarget, FVector& OutDepth, FVecto
 	{
 		return false;
 	}
-	OutTarget = Hand->GetActorLocation();
-	if (const USkeletalMeshComponent* Skel = Hand->FindComponentByClass<USkeletalMeshComponent>())
-	{
-		OutTarget = Skel->GetBoneIndex(TargetBone) != INDEX_NONE ? Skel->GetSocketLocation(TargetBone) : Skel->Bounds.Origin;
-	}
+	OutTarget = HandPoint(Hand, TargetBone);
 	const AActor* Frame = PianoActor.IsValid() ? PianoActor.Get() : Hand;
 	OutDepth = Frame->GetActorForwardVector();
 	OutLateral = Frame->GetActorRightVector();
 	OutUp = Frame->GetActorUpVector();
 	return true;
+}
+
+float APianoLightingRig::PlaceOverKeyboard(ULocalLightComponent* C, FPianoRigLight& InOutLight, const FVector& Center,
+	const FVector& Half, const FVector& D, const FVector& Lat, const FVector& Up) const
+{
+	const float K = KeyboardDistanceScale;
+	const FVector Off = InOutLight.OffsetCm * FVector(K, K * KeyboardLateralScale, K);   // keyboard frame
+	const FVector Pos = Center + D * Off.X + Lat * Off.Y + Up * Off.Z;
+	const FVector Dir = (Center - Pos).GetSafeNormal();
+	C->SetWorldLocationAndRotation(Pos, Dir.Rotation());
+	// the same light level at the keyboard centre as the preset gives at its (unscaled) distance
+	InOutLight.IntensityCd *= float((Center - Pos).SizeSquared() / FMath::Max(InOutLight.OffsetCm.SizeSquared(), 1.0));
+
+	// widest angle from the light's axis to a corner of the key area (+ padding)
+	double MaxCos = 1.0;
+	for (int32 Sx = -1; Sx <= 1; Sx += 2)
+	{
+		for (int32 Sy = -1; Sy <= 1; Sy += 2)
+		{
+			const FVector Corner = Center + D * (Sx * (Half.X + KeyboardPaddingCm)) + Lat * (Sy * (Half.Y + KeyboardPaddingCm));
+			MaxCos = FMath::Min(MaxCos, FVector::DotProduct(Dir, (Corner - Pos).GetSafeNormal()));
+		}
+	}
+	return float(FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(MaxCos, -1.0, 1.0))));
 }
 
 void APianoLightingRig::Apply(const FPianoLightPreset& P)
@@ -263,20 +317,44 @@ void APianoLightingRig::Apply(const FPianoLightPreset& P)
 
 	FVector T, D, Lat, Up;
 	const bool bHasTarget = FindTarget(T, D, Lat, Up);
-	if (bHasTarget)
+	if (bHasTarget && LeftHandActor.IsValid())
 	{
-		PlaceLight(KeyLight, P.Key, T, D, Lat, Up);
-		PlaceLight(FillLight, P.Fill, T, D, Lat, Up);
-		PlaceLight(RimLight, P.Rim, T, D, Lat, Up);
+		T = (T + HandPoint(LeftHandActor.Get(), TargetBone)) * 0.5;   // focus between the hands
 	}
-	SetLight(KeyLight, bHasTarget ? P.Key : FPianoRigLight());
-	SetLight(FillLight, bHasTarget ? P.Fill : FPianoRigLight());
-	SetLight(RimLight, bHasTarget ? P.Rim : FPianoRigLight());
-	KeyLight->SetOuterConeAngle(P.Key.ConeDeg);
-	KeyLight->SetInnerConeAngle(P.Key.ConeDeg * 0.5f);
+
+	FVector KeyCenter, KeyHalf;
+	const APianoKeyboardActor* Keyboard = Cast<APianoKeyboardActor>(PianoActor.Get());
+	const bool bOverKeys = bLightWholeKeyboard && Keyboard && Keyboard->GetKeyArea(KeyCenter, KeyHalf);
+	FPianoRigLight Key = P.Key, Fill = P.Fill, Rim = P.Rim;
+	if (bOverKeys)
+	{
+		D = Keyboard->GetActorForwardVector();
+		Lat = Keyboard->GetActorRightVector();
+		Up = Keyboard->GetActorUpVector();
+		const float KeyCone = PlaceOverKeyboard(KeyLight, Key, KeyCenter, KeyHalf, D, Lat, Up);
+		PlaceOverKeyboard(FillLight, Fill, KeyCenter, KeyHalf, D, Lat, Up);
+		const float RimCone = PlaceOverKeyboard(RimLight, Rim, KeyCenter, KeyHalf, D, Lat, Up);
+		// fully lit over the keys, a soft edge just outside: a pool of light on the keyboard
+		KeyLight->SetInnerConeAngle(FMath::Min(KeyCone, 79.0f));
+		KeyLight->SetOuterConeAngle(FMath::Min(KeyCone + KeyboardConeMarginDeg, 80.0f));
+		RimLight->SetInnerConeAngle(FMath::Min(RimCone, 79.0f));
+		RimLight->SetOuterConeAngle(FMath::Min(RimCone + KeyboardConeMarginDeg, 80.0f));
+	}
+	else if (bHasTarget)
+	{
+		PlaceLight(KeyLight, Key, T, D, Lat, Up);
+		PlaceLight(FillLight, Fill, T, D, Lat, Up);
+		PlaceLight(RimLight, Rim, T, D, Lat, Up);
+		KeyLight->SetOuterConeAngle(Key.ConeDeg);
+		KeyLight->SetInnerConeAngle(Key.ConeDeg * 0.5f);
+		RimLight->SetOuterConeAngle(Rim.ConeDeg);
+		RimLight->SetInnerConeAngle(Rim.ConeDeg * 0.5f);
+	}
+	const bool bPlaced = bOverKeys || bHasTarget;
+	SetLight(KeyLight, bPlaced ? Key : FPianoRigLight());
+	SetLight(FillLight, bPlaced ? Fill : FPianoRigLight());
+	SetLight(RimLight, bPlaced ? Rim : FPianoRigLight());
 	KeyLight->SetSourceRadius(P.Key.SoftnessCm);
-	RimLight->SetOuterConeAngle(P.Rim.ConeDeg);
-	RimLight->SetInnerConeAngle(P.Rim.ConeDeg * 0.5f);
 	RimLight->SetSourceRadius(P.Rim.SoftnessCm);
 	FillLight->SetSourceWidth(P.Fill.SoftnessCm);
 	FillLight->SetSourceHeight(P.Fill.SoftnessCm * 0.6f);
@@ -297,7 +375,7 @@ void APianoLightingRig::Apply(const FPianoLightPreset& P)
 		const APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr;
 		if (PC && PC->PlayerCameraManager)
 		{
-			S.DepthOfFieldFocalDistance = FVector::Dist(PC->PlayerCameraManager->GetCameraLocation(), T);   // focus on the hand
+			S.DepthOfFieldFocalDistance = FVector::Dist(PC->PlayerCameraManager->GetCameraLocation(), T);   // focus between the hands
 		}
 	}
 }

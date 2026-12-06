@@ -7,7 +7,7 @@
   - spawns PH_LightingRig there, wired to the sun and sky light (same sublevel; the hand and piano are found at Play)
   - saves both levels
 Lighting work then only touches L_PianoHandFinal_Lighting, so it does not collide with edits to the main level.
-Run once; a second run stops if a rig already exists. In Play: L cycles Day / Concert / Film.
+Run once; a second run stops if a rig already exists. In Play: L cycles Day / Concert / Film / Warm Side.
 """
 import unreal
 
