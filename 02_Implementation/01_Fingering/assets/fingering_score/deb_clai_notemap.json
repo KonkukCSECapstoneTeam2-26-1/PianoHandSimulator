@@ -1,0 +1,5035 @@
+{
+ "piece": "deb_clai",
+ "midi": "deb_clai.mid",
+ "source": "MuseScore 사용자 업로드 악보 (Debussy, Suite bergamasque III, 운지 포함). 내부 지표 산출 전용",
+ "notes": {
+  "0": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 240
+  },
+  "1": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 240
+  },
+  "4": {
+   "finger": "13",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 1440
+  },
+  "5": {
+   "finger": "25",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 1440
+  },
+  "8": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 2400
+  },
+  "9": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 2400
+  },
+  "10": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 2640
+  },
+  "11": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 2640
+  },
+  "16": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 4560
+  },
+  "17": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 4560
+  },
+  "18": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 4800
+  },
+  "19": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 4800
+  },
+  "23": {
+   "finger": "35",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 6120
+  },
+  "24": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 6480
+  },
+  "25": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 6480
+  },
+  "26": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 6720
+  },
+  "27": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 6720
+  },
+  "28": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 6960
+  },
+  "29": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 6960
+  },
+  "35": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 8880
+  },
+  "36": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 9120
+  },
+  "37": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 9360
+  },
+  "38": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 9600
+  },
+  "39": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 9840
+  },
+  "44": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 10320
+  },
+  "45": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 10560
+  },
+  "46": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 10800
+  },
+  "47": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 10800
+  },
+  "49": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 11040
+  },
+  "50": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 11280
+  },
+  "51": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 11520
+  },
+  "52": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 57,
+   "tick": 12240
+  },
+  "53": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 12240
+  },
+  "59": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 13200
+  },
+  "60": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 13440
+  },
+  "61": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 13680
+  },
+  "62": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 13920
+  },
+  "63": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 14160
+  },
+  "65": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 14400
+  },
+  "66": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 14640
+  },
+  "67": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 14880
+  },
+  "68": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 15120
+  },
+  "69": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 15120
+  },
+  "71": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 15360
+  },
+  "72": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 15600
+  },
+  "73": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 15840
+  },
+  "76": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 16560
+  },
+  "77": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 16560
+  },
+  "78": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 16920
+  },
+  "80": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 53,
+   "tick": 17520
+  },
+  "81": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 17520
+  },
+  "82": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 17760
+  },
+  "83": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 17760
+  },
+  "84": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 18000
+  },
+  "85": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 18000
+  },
+  "86": {
+   "finger": "13",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 18720
+  },
+  "87": {
+   "finger": "25",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 18720
+  },
+  "88": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 19440
+  },
+  "89": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 19440
+  },
+  "90": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 19680
+  },
+  "91": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 19680
+  },
+  "92": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 19680
+  },
+  "93": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 19680
+  },
+  "94": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 19680
+  },
+  "95": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 19680
+  },
+  "96": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 19680
+  },
+  "97": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 19920
+  },
+  "99": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 41,
+   "tick": 21600
+  },
+  "100": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 21600
+  },
+  "103": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 21840
+  },
+  "104": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 21840
+  },
+  "105": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 21840
+  },
+  "106": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 22080
+  },
+  "107": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 22080
+  },
+  "108": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 22320
+  },
+  "109": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 22320
+  },
+  "110": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 22320
+  },
+  "111": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 22320
+  },
+  "112": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 22320
+  },
+  "113": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 23040
+  },
+  "114": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 23040
+  },
+  "115": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 23040
+  },
+  "116": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 23040
+  },
+  "117": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 23040
+  },
+  "124": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 24000
+  },
+  "125": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 24000
+  },
+  "126": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 24000
+  },
+  "127": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 24240
+  },
+  "129": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 25200
+  },
+  "130": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 25920
+  },
+  "133": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 26160
+  },
+  "134": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 26160
+  },
+  "135": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 26160
+  },
+  "136": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 26400
+  },
+  "137": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 26400
+  },
+  "146": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 27720
+  },
+  "147": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 27720
+  },
+  "148": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 28080
+  },
+  "149": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 28320
+  },
+  "150": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 28320
+  },
+  "151": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 28320
+  },
+  "152": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 28320
+  },
+  "153": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 28320
+  },
+  "154": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 28320
+  },
+  "156": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 28800
+  },
+  "159": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 29880
+  },
+  "160": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 27,
+   "tick": 30240
+  },
+  "161": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 30240
+  },
+  "186": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 31920
+  },
+  "187": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 31920
+  },
+  "188": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 31920
+  },
+  "189": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 31920
+  },
+  "190": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 31920
+  },
+  "191": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 31920
+  },
+  "204": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 32640
+  },
+  "205": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 32640
+  },
+  "206": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 32640
+  },
+  "228": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 33480
+  },
+  "229": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 33480
+  },
+  "230": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 33480
+  },
+  "231": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 33840
+  },
+  "232": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 33840
+  },
+  "233": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 33840
+  },
+  "234": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 33840
+  },
+  "235": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 33840
+  },
+  "236": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 33840
+  },
+  "237": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 27,
+   "tick": 34560
+  },
+  "238": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 34560
+  },
+  "239": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 34560
+  },
+  "246": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 35520
+  },
+  "247": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 35520
+  },
+  "248": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 75,
+   "tick": 35520
+  },
+  "258": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 36000
+  },
+  "259": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 36000
+  },
+  "260": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 36000
+  },
+  "267": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 36240
+  },
+  "268": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 36240
+  },
+  "269": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 89,
+   "tick": 36240
+  },
+  "270": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 36480
+  },
+  "271": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 36480
+  },
+  "272": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 36480
+  },
+  "273": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 36480
+  },
+  "274": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 36480
+  },
+  "275": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 36480
+  },
+  "276": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 36720
+  },
+  "277": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 36720
+  },
+  "278": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 36720
+  },
+  "279": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 36720
+  },
+  "280": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 36720
+  },
+  "281": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 36720
+  },
+  "282": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 36960
+  },
+  "283": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 36960
+  },
+  "284": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 36960
+  },
+  "285": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 36960
+  },
+  "286": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 36960
+  },
+  "287": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 36960
+  },
+  "288": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 37200
+  },
+  "289": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 37200
+  },
+  "290": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 37200
+  },
+  "291": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 37200
+  },
+  "292": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 37200
+  },
+  "293": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 37200
+  },
+  "294": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 37440
+  },
+  "295": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 37440
+  },
+  "296": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 37440
+  },
+  "300": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 37770
+  },
+  "301": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 37800
+  },
+  "302": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 37800
+  },
+  "303": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 37800
+  },
+  "304": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 37800
+  },
+  "305": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 37800
+  },
+  "306": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 37800
+  },
+  "307": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 38160
+  },
+  "308": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 38160
+  },
+  "309": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 38160
+  },
+  "310": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 38160
+  },
+  "311": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 38160
+  },
+  "312": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 38160
+  },
+  "313": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 32,
+   "tick": 38880
+  },
+  "314": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 38880
+  },
+  "315": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 39240
+  },
+  "316": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 39240
+  },
+  "317": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 39240
+  },
+  "321": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 39600
+  },
+  "322": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 39600
+  },
+  "323": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 39600
+  },
+  "325": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 39960
+  },
+  "326": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 84,
+   "tick": 39960
+  },
+  "327": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 40320
+  },
+  "328": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 40320
+  },
+  "329": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 40320
+  },
+  "330": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 40320
+  },
+  "331": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 40320
+  },
+  "332": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 40320
+  },
+  "333": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 40680
+  },
+  "334": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 40680
+  },
+  "335": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 40680
+  },
+  "336": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 33,
+   "tick": 41040
+  },
+  "337": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 45,
+   "tick": 41040
+  },
+  "338": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 41280
+  },
+  "339": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 41280
+  },
+  "340": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 41280
+  },
+  "341": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 41280
+  },
+  "342": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 41280
+  },
+  "343": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 41280
+  },
+  "344": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 41280
+  },
+  "366": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 42240
+  },
+  "367": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 42240
+  },
+  "368": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 42240
+  },
+  "369": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 42240
+  },
+  "370": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 42240
+  },
+  "371": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 42240
+  },
+  "372": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 42240
+  },
+  "373": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 42480
+  },
+  "374": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 42480
+  },
+  "375": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 42480
+  },
+  "380": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 34,
+   "tick": 43200
+  },
+  "381": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 43200
+  },
+  "382": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 43560
+  },
+  "383": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 43560
+  },
+  "384": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 43560
+  },
+  "388": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 43920
+  },
+  "389": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 43920
+  },
+  "390": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 43920
+  },
+  "391": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 44280
+  },
+  "392": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 44280
+  },
+  "393": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 44280
+  },
+  "397": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 44640
+  },
+  "398": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 44640
+  },
+  "399": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 44640
+  },
+  "400": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 45000
+  },
+  "401": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 45000
+  },
+  "402": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 45000
+  },
+  "403": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 36,
+   "tick": 45360
+  },
+  "404": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 48,
+   "tick": 45360
+  },
+  "405": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 45600
+  },
+  "406": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 45600
+  },
+  "407": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 45600
+  },
+  "408": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 45600
+  },
+  "409": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 45600
+  },
+  "410": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 45600
+  },
+  "411": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 45600
+  },
+  "433": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 46560
+  },
+  "434": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 46560
+  },
+  "435": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 46560
+  },
+  "440": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 46800
+  },
+  "441": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 46800
+  },
+  "442": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 46800
+  },
+  "443": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 46800
+  },
+  "444": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 46800
+  },
+  "445": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 46800
+  },
+  "446": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 46800
+  },
+  "447": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 37,
+   "tick": 47520
+  },
+  "448": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 47520
+  },
+  "449": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 47880
+  },
+  "450": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 47880
+  },
+  "451": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 47880
+  },
+  "456": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 48240
+  },
+  "457": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 48240
+  },
+  "458": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 48240
+  },
+  "459": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 48600
+  },
+  "460": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 48600
+  },
+  "461": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 48600
+  },
+  "469": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 49320
+  },
+  "472": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 49680
+  },
+  "473": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 49680
+  },
+  "475": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 49920
+  },
+  "476": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 49920
+  },
+  "477": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 49920
+  },
+  "478": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 49920
+  },
+  "479": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 49920
+  },
+  "499": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 50880
+  },
+  "500": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 50880
+  },
+  "505": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 51120
+  },
+  "506": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 51120
+  },
+  "510": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 51360
+  },
+  "511": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 51360
+  },
+  "512": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 51360
+  },
+  "516": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 51600
+  },
+  "517": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 51600
+  },
+  "518": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 51600
+  },
+  "519": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 51600
+  },
+  "520": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 51600
+  },
+  "521": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 51600
+  },
+  "522": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 51720
+  },
+  "523": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 51740
+  },
+  "524": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 51760
+  },
+  "525": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 77,
+   "tick": 51780
+  },
+  "526": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 51800
+  },
+  "529": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 53160
+  },
+  "530": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 53177
+  },
+  "531": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 53194
+  },
+  "532": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 53211
+  },
+  "533": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 53228
+  },
+  "539": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 53914
+  },
+  "541": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 53948
+  },
+  "542": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 53965
+  },
+  "549": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 55400
+  },
+  "550": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 55420
+  },
+  "551": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 55440
+  },
+  "552": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 37,
+   "tick": 56160
+  },
+  "553": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 56160
+  },
+  "554": {
+   "finger": "35",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 56160
+  },
+  "555": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 56280
+  },
+  "556": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 56400
+  },
+  "557": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 56520
+  },
+  "558": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 56640
+  },
+  "559": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 56760
+  },
+  "560": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 41,
+   "tick": 56880
+  },
+  "561": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 48,
+   "tick": 57000
+  },
+  "562": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 57120
+  },
+  "563": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 57240
+  },
+  "564": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 57360
+  },
+  "565": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 57480
+  },
+  "566": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 57600
+  },
+  "567": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 57600
+  },
+  "568": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 71,
+   "tick": 57600
+  },
+  "569": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 52,
+   "tick": 57720
+  },
+  "570": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 57840
+  },
+  "571": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 59,
+   "tick": 57960
+  },
+  "572": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 64,
+   "tick": 58080
+  },
+  "573": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 58080
+  },
+  "574": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 58200
+  },
+  "576": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 58320
+  },
+  "577": {
+   "finger": "35",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 58320
+  },
+  "593": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 60000
+  },
+  "594": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 59,
+   "tick": 60120
+  },
+  "595": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 60240
+  },
+  "596": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 64,
+   "tick": 60360
+  },
+  "597": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 37,
+   "tick": 60480
+  },
+  "598": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 60480
+  },
+  "599": {
+   "finger": "43",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 60480
+  },
+  "600": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 60600
+  },
+  "601": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 60720
+  },
+  "602": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 60840
+  },
+  "603": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 60960
+  },
+  "604": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 60960
+  },
+  "605": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 60960
+  },
+  "606": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 61080
+  },
+  "607": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 61200
+  },
+  "608": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 61200
+  },
+  "609": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 61200
+  },
+  "610": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 61320
+  },
+  "611": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 61440
+  },
+  "612": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 61560
+  },
+  "613": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 61680
+  },
+  "614": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 61800
+  },
+  "615": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 61920
+  },
+  "616": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 61920
+  },
+  "617": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 61920
+  },
+  "618": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 62040
+  },
+  "619": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 62160
+  },
+  "620": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 62280
+  },
+  "621": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 62400
+  },
+  "622": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 62400
+  },
+  "623": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 62400
+  },
+  "624": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 62520
+  },
+  "625": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 62640
+  },
+  "626": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 62640
+  },
+  "627": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 79,
+   "tick": 62640
+  },
+  "628": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 62760
+  },
+  "629": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 62880
+  },
+  "630": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 62880
+  },
+  "631": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 62880
+  },
+  "632": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 55,
+   "tick": 63000
+  },
+  "633": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 63120
+  },
+  "634": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 63120
+  },
+  "635": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 63120
+  },
+  "636": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 63240
+  },
+  "637": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 67,
+   "tick": 63360
+  },
+  "638": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 63360
+  },
+  "639": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 63360
+  },
+  "640": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 63480
+  },
+  "641": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 63600
+  },
+  "642": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 63600
+  },
+  "643": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 55,
+   "tick": 63720
+  },
+  "644": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 63840
+  },
+  "645": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 63840
+  },
+  "646": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 63960
+  },
+  "647": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 64080
+  },
+  "648": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 64080
+  },
+  "649": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 64200
+  },
+  "650": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 64320
+  },
+  "651": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 55,
+   "tick": 64440
+  },
+  "652": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 58,
+   "tick": 64440
+  },
+  "653": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 64560
+  },
+  "654": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 64680
+  },
+  "655": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 64800
+  },
+  "656": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 64800
+  },
+  "657": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 64920
+  },
+  "658": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 65040
+  },
+  "659": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 65160
+  },
+  "660": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 65280
+  },
+  "661": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 65400
+  },
+  "662": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 65520
+  },
+  "663": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 65640
+  },
+  "664": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 65760
+  },
+  "665": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 65880
+  },
+  "666": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 66000
+  },
+  "667": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 66120
+  },
+  "668": {
+   "finger": "53",
+   "hand": "Left",
+   "pitch": 41,
+   "tick": 66240
+  },
+  "670": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 48,
+   "tick": 66360
+  },
+  "671": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 66480
+  },
+  "672": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 66600
+  },
+  "673": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 66720
+  },
+  "676": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 66833
+  },
+  "678": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 66975
+  },
+  "700": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 69120
+  },
+  "701": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 46,
+   "tick": 69240
+  },
+  "702": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 69360
+  },
+  "703": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 69480
+  },
+  "704": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 69600
+  },
+  "705": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 69720
+  },
+  "706": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 69840
+  },
+  "707": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 69960
+  },
+  "708": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 70080
+  },
+  "709": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 70200
+  },
+  "710": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 70200
+  },
+  "711": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 70320
+  },
+  "712": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 70440
+  },
+  "713": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 62,
+   "tick": 70560
+  },
+  "714": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 74,
+   "tick": 70560
+  },
+  "715": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 70680
+  },
+  "716": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 70800
+  },
+  "717": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 70920
+  },
+  "718": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 70920
+  },
+  "719": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 71040
+  },
+  "720": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 71160
+  },
+  "721": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 62,
+   "tick": 71280
+  },
+  "722": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 71280
+  },
+  "723": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 71400
+  },
+  "724": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 71520
+  },
+  "725": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 71640
+  },
+  "726": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 71760
+  },
+  "727": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 71880
+  },
+  "728": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 72000
+  },
+  "729": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 72120
+  },
+  "730": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 72240
+  },
+  "731": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 72360
+  },
+  "732": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 72480
+  },
+  "733": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 72600
+  },
+  "734": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 72720
+  },
+  "735": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 72720
+  },
+  "736": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 72720
+  },
+  "737": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 72840
+  },
+  "738": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 72960
+  },
+  "739": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 73080
+  },
+  "740": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 73200
+  },
+  "741": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 73320
+  },
+  "750": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 74160
+  },
+  "751": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 74160
+  },
+  "757": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 74880
+  },
+  "758": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 59,
+   "tick": 74880
+  },
+  "794": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 77760
+  },
+  "795": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 77880
+  },
+  "796": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 78000
+  },
+  "797": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 71,
+   "tick": 78120
+  },
+  "798": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 78120
+  },
+  "799": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 78240
+  },
+  "800": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 78360
+  },
+  "801": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 78480
+  },
+  "802": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 78480
+  },
+  "803": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 88,
+   "tick": 78480
+  },
+  "804": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 78600
+  },
+  "805": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 71,
+   "tick": 78720
+  },
+  "806": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 78840
+  },
+  "807": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 78840
+  },
+  "808": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 78960
+  },
+  "809": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 79080
+  },
+  "810": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 79200
+  },
+  "811": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 79200
+  },
+  "812": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 92,
+   "tick": 79200
+  },
+  "813": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 71,
+   "tick": 79320
+  },
+  "814": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 79440
+  },
+  "815": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 76,
+   "tick": 79560
+  },
+  "816": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 79560
+  },
+  "817": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 88,
+   "tick": 79680
+  },
+  "818": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 83,
+   "tick": 79800
+  },
+  "819": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 79920
+  },
+  "820": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 92,
+   "tick": 79920
+  },
+  "821": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 80040
+  },
+  "822": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 80160
+  },
+  "823": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 80280
+  },
+  "824": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 80400
+  },
+  "825": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 80520
+  },
+  "826": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 80640
+  },
+  "827": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 90,
+   "tick": 80640
+  },
+  "828": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 80760
+  },
+  "829": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 80880
+  },
+  "830": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 81000
+  },
+  "831": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 81120
+  },
+  "832": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 81240
+  },
+  "835": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 81480
+  },
+  "836": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 81600
+  },
+  "843": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 82320
+  },
+  "847": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 82800
+  },
+  "848": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 82800
+  },
+  "849": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 82920
+  },
+  "850": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 83040
+  },
+  "854": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 83520
+  },
+  "855": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 83520
+  },
+  "856": {
+   "finger": "53",
+   "hand": "Right",
+   "pitch": 93,
+   "tick": 83520
+  },
+  "857": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 83640
+  },
+  "858": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 83760
+  },
+  "859": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 76,
+   "tick": 83880
+  },
+  "860": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 97,
+   "tick": 84000
+  },
+  "861": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 84120
+  },
+  "862": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 59,
+   "tick": 84240
+  },
+  "863": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 84240
+  },
+  "864": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 84360
+  },
+  "865": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 84480
+  },
+  "869": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 57,
+   "tick": 84960
+  },
+  "870": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 85080
+  },
+  "871": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 85200
+  },
+  "876": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 85680
+  },
+  "877": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 85800
+  },
+  "878": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 85920
+  },
+  "879": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 86040
+  },
+  "880": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 86160
+  },
+  "881": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 86160
+  },
+  "882": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 86280
+  },
+  "884": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 86400
+  },
+  "885": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 88,
+   "tick": 86400
+  },
+  "886": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 86520
+  },
+  "887": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 86640
+  },
+  "890": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 86760
+  },
+  "891": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 86880
+  },
+  "892": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 86880
+  },
+  "893": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 86880
+  },
+  "894": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 87000
+  },
+  "895": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 76,
+   "tick": 87120
+  },
+  "896": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 87120
+  },
+  "897": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 83,
+   "tick": 87120
+  },
+  "898": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 78,
+   "tick": 87240
+  },
+  "899": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 76,
+   "tick": 87360
+  },
+  "900": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 87480
+  },
+  "901": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 87480
+  },
+  "902": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 87480
+  },
+  "903": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 87600
+  },
+  "904": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 87720
+  },
+  "906": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 87960
+  },
+  "907": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 88080
+  },
+  "910": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 88200
+  },
+  "911": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 57,
+   "tick": 88320
+  },
+  "912": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 88320
+  },
+  "913": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 88320
+  },
+  "914": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 88440
+  },
+  "915": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 88560
+  },
+  "916": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 88560
+  },
+  "917": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 76,
+   "tick": 88560
+  },
+  "918": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 88680
+  },
+  "919": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 52,
+   "tick": 88800
+  },
+  "922": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 88920
+  },
+  "923": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 57,
+   "tick": 89040
+  },
+  "926": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 89160
+  },
+  "927": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 89280
+  },
+  "928": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 89280
+  },
+  "929": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 71,
+   "tick": 89280
+  },
+  "930": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 89400
+  },
+  "931": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 57,
+   "tick": 89520
+  },
+  "934": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 89640
+  },
+  "935": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 52,
+   "tick": 89760
+  },
+  "936": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 64,
+   "tick": 89760
+  },
+  "937": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 89760
+  },
+  "938": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 89880
+  },
+  "939": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 90000
+  },
+  "941": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 90120
+  },
+  "942": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 90240
+  },
+  "943": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 90240
+  },
+  "944": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 90240
+  },
+  "945": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 90360
+  },
+  "946": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 42,
+   "tick": 90480
+  },
+  "947": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 90480
+  },
+  "948": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 64,
+   "tick": 90480
+  },
+  "949": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 90600
+  },
+  "950": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 90720
+  },
+  "954": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 90840
+  },
+  "955": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 90960
+  },
+  "956": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 91080
+  },
+  "958": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 91200
+  },
+  "961": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 58,
+   "tick": 91440
+  },
+  "966": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 91920
+  },
+  "969": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 92160
+  },
+  "970": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 92160
+  },
+  "971": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 92160
+  },
+  "976": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 92640
+  },
+  "977": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 92640
+  },
+  "978": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 92640
+  },
+  "1010": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 95040
+  },
+  "1012": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 95160
+  },
+  "1013": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 95280
+  },
+  "1014": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 95280
+  },
+  "1015": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 95280
+  },
+  "1016": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 95280
+  },
+  "1017": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 95400
+  },
+  "1018": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 95520
+  },
+  "1022": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 95640
+  },
+  "1023": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 95760
+  },
+  "1024": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 95760
+  },
+  "1025": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 95760
+  },
+  "1026": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 95760
+  },
+  "1027": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 95880
+  },
+  "1028": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 96000
+  },
+  "1029": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 58,
+   "tick": 96000
+  },
+  "1030": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 96120
+  },
+  "1031": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 96240
+  },
+  "1032": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 96240
+  },
+  "1033": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 96360
+  },
+  "1034": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 96480
+  },
+  "1038": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 96600
+  },
+  "1039": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 96720
+  },
+  "1040": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 96720
+  },
+  "1041": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 96840
+  },
+  "1042": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 96960
+  },
+  "1043": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 96960
+  },
+  "1044": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 97080
+  },
+  "1068": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 98400
+  },
+  "1070": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 98520
+  },
+  "1071": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 98640
+  },
+  "1075": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 98760
+  },
+  "1082": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 99360
+  },
+  "1083": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 99360
+  },
+  "1085": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 99480
+  },
+  "1086": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 99600
+  },
+  "1087": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 99720
+  },
+  "1088": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 99840
+  },
+  "1089": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 99840
+  },
+  "1090": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 99960
+  },
+  "1091": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 100080
+  },
+  "1095": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 100560
+  },
+  "1097": {
+   "finger": "53",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 100680
+  },
+  "1098": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 100800
+  },
+  "1100": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 100920
+  },
+  "1101": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 101040
+  },
+  "1105": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 101400
+  },
+  "1108": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 101520
+  },
+  "1131": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 103680
+  },
+  "1132": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 103800
+  },
+  "1133": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 103920
+  },
+  "1134": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 104040
+  },
+  "1135": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 104160
+  },
+  "1136": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 104280
+  },
+  "1140": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 104760
+  },
+  "1141": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 104880
+  },
+  "1142": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 84,
+   "tick": 105000
+  },
+  "1146": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 105480
+  },
+  "1147": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 105600
+  },
+  "1148": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 105720
+  },
+  "1150": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 105960
+  },
+  "1151": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 106080
+  },
+  "1152": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 106200
+  },
+  "1153": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 106320
+  },
+  "1154": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 106440
+  },
+  "1156": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 106560
+  },
+  "1159": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 106920
+  },
+  "1160": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 107040
+  },
+  "1161": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 83,
+   "tick": 107160
+  },
+  "1163": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 107280
+  },
+  "1166": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 107640
+  },
+  "1167": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 107760
+  },
+  "1168": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 81,
+   "tick": 107880
+  },
+  "1170": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 108120
+  },
+  "1171": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 72,
+   "tick": 108240
+  },
+  "1172": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 77,
+   "tick": 108360
+  },
+  "1173": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 80,
+   "tick": 108480
+  },
+  "1174": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 84,
+   "tick": 108600
+  },
+  "1177": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 109440
+  },
+  "1180": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 69,
+   "tick": 110280
+  },
+  "1181": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 72,
+   "tick": 110400
+  },
+  "1184": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 75,
+   "tick": 110520
+  },
+  "1188": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 81,
+   "tick": 110760
+  },
+  "1191": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 111600
+  },
+  "1193": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 112440
+  },
+  "1194": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 112560
+  },
+  "1197": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 112680
+  },
+  "1201": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 80,
+   "tick": 112920
+  },
+  "1206": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 113760
+  },
+  "1210": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 114600
+  },
+  "1211": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 114720
+  },
+  "1214": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 72,
+   "tick": 114840
+  },
+  "1218": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 78,
+   "tick": 115080
+  },
+  "1221": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 115920
+  },
+  "1223": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 116760
+  },
+  "1224": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 116880
+  },
+  "1225": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 116880
+  },
+  "1226": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 116880
+  },
+  "1227": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 117000
+  },
+  "1228": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 117120
+  },
+  "1229": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 117120
+  },
+  "1230": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 84,
+   "tick": 117120
+  },
+  "1231": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 75,
+   "tick": 117240
+  },
+  "1232": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 117360
+  },
+  "1233": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 117360
+  },
+  "1234": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 87,
+   "tick": 117600
+  },
+  "1236": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 117840
+  },
+  "1241": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 118080
+  },
+  "1242": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 118080
+  },
+  "1243": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 118320
+  },
+  "1245": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 48,
+   "tick": 118800
+  },
+  "1246": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 54,
+   "tick": 118920
+  },
+  "1247": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 119040
+  },
+  "1248": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 119040
+  },
+  "1249": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 119040
+  },
+  "1250": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 119160
+  },
+  "1251": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 119280
+  },
+  "1252": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 119280
+  },
+  "1253": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 119280
+  },
+  "1254": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 119400
+  },
+  "1258": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 120240
+  },
+  "1259": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 60,
+   "tick": 120240
+  },
+  "1260": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 120240
+  },
+  "1261": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 69,
+   "tick": 120240
+  },
+  "1262": {
+   "finger": "53",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 120240
+  },
+  "1264": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 121080
+  },
+  "1265": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 121200
+  },
+  "1266": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 121200
+  },
+  "1267": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 121200
+  },
+  "1268": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 121320
+  },
+  "1269": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 121440
+  },
+  "1270": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 121440
+  },
+  "1271": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 78,
+   "tick": 121440
+  },
+  "1272": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 70,
+   "tick": 121560
+  },
+  "1273": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 121680
+  },
+  "1274": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 121680
+  },
+  "1275": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 82,
+   "tick": 121920
+  },
+  "1276": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 122160
+  },
+  "1283": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 122640
+  },
+  "1284": {
+   "finger": "45",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 122880
+  },
+  "1286": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 123240
+  },
+  "1287": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 58,
+   "tick": 123360
+  },
+  "1288": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 123360
+  },
+  "1289": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 123360
+  },
+  "1290": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 123480
+  },
+  "1291": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 123600
+  },
+  "1292": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 123600
+  },
+  "1293": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 123600
+  },
+  "1294": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 123720
+  },
+  "1295": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 123840
+  },
+  "1296": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 123840
+  },
+  "1300": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 124560
+  },
+  "1301": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 124560
+  },
+  "1302": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 124920
+  },
+  "1304": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 53,
+   "tick": 125520
+  },
+  "1305": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 125520
+  },
+  "1306": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 125760
+  },
+  "1307": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 125760
+  },
+  "1309": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 126000
+  },
+  "1310": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 126000
+  },
+  "1311": {
+   "finger": "13",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 126720
+  },
+  "1312": {
+   "finger": "25",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 126720
+  },
+  "1324": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 129600
+  },
+  "1327": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 129840
+  },
+  "1328": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 129840
+  },
+  "1329": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 129840
+  },
+  "1330": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 130080
+  },
+  "1331": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 75,
+   "tick": 130080
+  },
+  "1335": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 130320
+  },
+  "1336": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 130320
+  },
+  "1337": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 130320
+  },
+  "1338": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 61,
+   "tick": 131040
+  },
+  "1339": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 131040
+  },
+  "1340": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 131040
+  },
+  "1341": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 131040
+  },
+  "1353": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 41,
+   "tick": 133920
+  },
+  "1354": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 134160
+  },
+  "1355": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 134160
+  },
+  "1356": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 63,
+   "tick": 134400
+  },
+  "1357": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 134640
+  },
+  "1358": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 134640
+  },
+  "1359": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 134640
+  },
+  "1360": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 135360
+  },
+  "1361": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 135360
+  },
+  "1362": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 135360
+  },
+  "1363": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 39,
+   "tick": 136080
+  },
+  "1364": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 58,
+   "tick": 136320
+  },
+  "1365": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 136320
+  },
+  "1366": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 136320
+  },
+  "1367": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 136560
+  },
+  "1368": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 136800
+  },
+  "1369": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 136800
+  },
+  "1370": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 136800
+  },
+  "1371": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 73,
+   "tick": 136800
+  },
+  "1372": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 137520
+  },
+  "1373": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 63,
+   "tick": 137520
+  },
+  "1374": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 137520
+  },
+  "1375": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 137520
+  },
+  "1377": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 138480
+  },
+  "1378": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 66,
+   "tick": 138480
+  },
+  "1379": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 70,
+   "tick": 138480
+  },
+  "1380": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 51,
+   "tick": 138600
+  },
+  "1381": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 138720
+  },
+  "1382": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 138960
+  },
+  "1383": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 72,
+   "tick": 138960
+  },
+  "1384": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 77,
+   "tick": 138960
+  },
+  "1385": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 80,
+   "tick": 138960
+  },
+  "1386": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 139680
+  },
+  "1390": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 37,
+   "tick": 140400
+  },
+  "1391": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 140520
+  },
+  "1392": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 140640
+  },
+  "1393": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 140760
+  },
+  "1394": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 140880
+  },
+  "1395": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 61,
+   "tick": 141000
+  },
+  "1396": {
+   "finger": "5",
+   "hand": "Left",
+   "pitch": 41,
+   "tick": 141120
+  },
+  "1397": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 48,
+   "tick": 141240
+  },
+  "1398": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 141360
+  },
+  "1399": {
+   "finger": "1",
+   "hand": "Right",
+   "pitch": 56,
+   "tick": 141480
+  },
+  "1400": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 60,
+   "tick": 141600
+  },
+  "1401": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 65,
+   "tick": 141720
+  },
+  "1415": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 68,
+   "tick": 143280
+  },
+  "1416": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 71,
+   "tick": 143280
+  },
+  "1417": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 52,
+   "tick": 143400
+  },
+  "1418": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 143520
+  },
+  "1419": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 59,
+   "tick": 143640
+  },
+  "1420": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 143760
+  },
+  "1421": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 66,
+   "tick": 143880
+  },
+  "1450": {
+   "finger": "4",
+   "hand": "Right",
+   "pitch": 80,
+   "tick": 147600
+  },
+  "1451": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 83,
+   "tick": 147600
+  },
+  "1452": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 59,
+   "tick": 147720
+  },
+  "1453": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 64,
+   "tick": 147840
+  },
+  "1454": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 147960
+  },
+  "1455": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 71,
+   "tick": 148080
+  },
+  "1456": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 76,
+   "tick": 148200
+  },
+  "1457": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 148320
+  },
+  "1466": {
+   "finger": "53",
+   "hand": "Right",
+   "pitch": 85,
+   "tick": 149760
+  },
+  "1467": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 150480
+  },
+  "1468": {
+   "finger": "5",
+   "hand": "Right",
+   "pitch": 88,
+   "tick": 150480
+  },
+  "1470": {
+   "finger": "2",
+   "hand": "Right",
+   "pitch": 89,
+   "tick": 151200
+  },
+  "1471": {
+   "finger": "3",
+   "hand": "Right",
+   "pitch": 92,
+   "tick": 151200
+  },
+  "1472": {
+   "finger": "3",
+   "hand": "Left",
+   "pitch": 44,
+   "tick": 151320
+  },
+  "1473": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 49,
+   "tick": 151440
+  },
+  "1474": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 53,
+   "tick": 151560
+  },
+  "1475": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 56,
+   "tick": 151680
+  },
+  "1477": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 65,
+   "tick": 151920
+  },
+  "1478": {
+   "finger": "4",
+   "hand": "Left",
+   "pitch": 68,
+   "tick": 152160
+  },
+  "1479": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 73,
+   "tick": 152400
+  },
+  "1480": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 77,
+   "tick": 152640
+  },
+  "1481": {
+   "finger": "1",
+   "hand": "Left",
+   "pitch": 80,
+   "tick": 152880
+  },
+  "1482": {
+   "finger": "2",
+   "hand": "Left",
+   "pitch": 85,
+   "tick": 153120
+  }
+ }
+}
