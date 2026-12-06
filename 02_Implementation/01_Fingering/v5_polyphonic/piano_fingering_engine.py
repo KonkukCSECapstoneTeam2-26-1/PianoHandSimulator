@@ -58,6 +58,8 @@ FINGER_WRIST_OFFSET_R = shared_constants.FINGER_WRIST_OFFSET_R
 
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
+BLACK_KEY_THUMB_PENALTY = shared_constants.BLACK_KEY_THUMB_PENALTY
+BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 
 # 성부별 손가락 선호. 실험 시 이 이름들을 바꿔치기한다 (tools/measure_finger_balance.py).
 ROLE_AFFINITY = shared_constants.ROLE_AFFINITY
@@ -1198,8 +1200,10 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
 
         note_penalty = sum(FINGER_DIFFICULTY[f] for f in curr_f_tuple)
         for i, f in enumerate(curr_f_tuple):
-            if curr_notes[i].is_black and f == 1: note_penalty += 25
-            if curr_notes[i].is_black and f == 5: note_penalty += 10
+            if curr_notes[i].is_black and f == 1:
+                note_penalty += BLACK_KEY_THUMB_PENALTY
+            if curr_notes[i].is_black and f == 5:
+                note_penalty += BLACK_KEY_PINKY_PENALTY
 
         # 7. 손 모양 — 간격 배분이 손의 자연 모양에서 벗어난 양.
         #    MAX_SPAN 은 상한만 보므로 그 안의 배분에는 기준이 없었다

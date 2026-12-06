@@ -40,7 +40,7 @@ import measure_score_match as msm           # noqa: E402
 PIECE = "deb_clai"
 #: 추출 당시 수치. 벗어나면 추출이나 엔진 중 하나가 바뀐 것이다
 EXPECT_NOTES = 838
-MIN_SIGNED = 0.38          # 측정값 43.6%
+MIN_SIGNED = 0.42          # 측정값 44.5% (2026-12-06 가중치 스윕 전 43.6%)
 MIN_HAND = 0.90            # 측정값 96.4%
 MAX_CHORD_VIOLATION = 0.05  # 화음 방향 예외 허용 비율 (측정값 1/186)
 MIN_SHUFFLE_COLLISIONS = 5

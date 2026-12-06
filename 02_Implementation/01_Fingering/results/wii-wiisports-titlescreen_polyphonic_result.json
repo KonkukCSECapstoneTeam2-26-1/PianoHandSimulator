@@ -167,7 +167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -175,9 +175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.606,
-        "wrist_x_mm": 754.52,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 743.01,
+        "wrist_yaw_deg": 3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 71,
@@ -195,9 +195,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.606,
-        "wrist_x_mm": 754.52,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 743.01,
+        "wrist_yaw_deg": 3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 76,
@@ -215,9 +215,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.606,
-        "wrist_x_mm": 754.52,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 743.01,
+        "wrist_yaw_deg": 3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 80,
@@ -235,9 +235,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.606,
-        "wrist_x_mm": 754.52,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 743.01,
+        "wrist_yaw_deg": 3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 83,
@@ -347,7 +347,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -355,9 +355,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.592,
-        "wrist_x_mm": 737.6,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 725.1,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 71,
@@ -375,9 +375,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.592,
-        "wrist_x_mm": 737.6,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 725.1,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 75,
@@ -395,9 +395,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.592,
-        "wrist_x_mm": 737.6,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 725.1,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 78,
@@ -415,9 +415,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.592,
-        "wrist_x_mm": 737.6,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 725.1,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 83,
@@ -435,8 +435,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.774,
-        "wrist_x_mm": 930.86,
-        "wrist_yaw_deg": -1.5,
+        "wrist_x_mm": 920.69,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": 0
     },
     {
@@ -455,8 +455,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.774,
-        "wrist_x_mm": 930.86,
-        "wrist_yaw_deg": -1.5,
+        "wrist_x_mm": 920.69,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": 0
     },
     {
@@ -467,7 +467,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": false,
@@ -475,8 +475,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.774,
-        "wrist_x_mm": 930.86,
-        "wrist_yaw_deg": -1.5,
+        "wrist_x_mm": 920.69,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": 0
     },
     {
@@ -575,9 +575,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.743,
-        "wrist_x_mm": 885.06,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 894.52,
+        "wrist_yaw_deg": 1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 85,
@@ -595,9 +595,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.743,
-        "wrist_x_mm": 885.06,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 894.52,
+        "wrist_yaw_deg": 1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 92,
@@ -607,7 +607,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -615,9 +615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.743,
-        "wrist_x_mm": 885.06,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 894.52,
+        "wrist_yaw_deg": 1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 63,
@@ -715,9 +715,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.72,
-        "wrist_x_mm": 859.92,
-        "wrist_yaw_deg": 6.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 871.27,
+        "wrist_yaw_deg": -1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 83,
@@ -735,9 +735,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.72,
-        "wrist_x_mm": 859.92,
-        "wrist_yaw_deg": 6.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 871.27,
+        "wrist_yaw_deg": -1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 90,
@@ -747,7 +747,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -755,9 +755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.72,
-        "wrist_x_mm": 859.92,
-        "wrist_yaw_deg": 6.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 871.27,
+        "wrist_yaw_deg": -1.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 27,
@@ -967,7 +967,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -975,9 +975,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 848.49,
+        "wrist_x_mm": 833.49,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 75,
@@ -2007,7 +2007,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -2015,9 +2015,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -2587,7 +2587,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -2595,9 +2595,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -2687,7 +2687,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -2695,9 +2695,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -2707,7 +2707,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -2715,9 +2715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 63,
@@ -2727,7 +2727,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -2735,9 +2735,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -2747,17 +2747,17 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 1,
+        "finger": 2,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
         "target_x_mm": 632.57,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 73,
@@ -2787,7 +2787,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -2795,9 +2795,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -2907,7 +2907,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -2915,7 +2915,7 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 200.13,
+        "wrist_x_mm": 229.23,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -3215,9 +3215,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 579.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.12,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3227,7 +3227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -3235,9 +3235,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 579.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.12,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 27,
@@ -3275,9 +3275,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -3295,9 +3295,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3307,7 +3307,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.528,
         "key_depth": 0.528,
         "is_black": true,
@@ -3315,9 +3315,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.39,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -3335,9 +3335,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -3355,9 +3355,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.29,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3367,7 +3367,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -3375,9 +3375,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 27,
@@ -3415,9 +3415,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -3435,9 +3435,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.29,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3447,7 +3447,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -3455,9 +3455,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -3495,9 +3495,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3507,7 +3507,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -3515,9 +3515,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -3535,9 +3535,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -3555,9 +3555,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -3575,9 +3575,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.93,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3587,7 +3587,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -3595,9 +3595,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -3635,9 +3635,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -3655,9 +3655,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.38,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3667,7 +3667,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -3675,9 +3675,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -3715,9 +3715,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -3735,9 +3735,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.93,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3747,7 +3747,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -3755,9 +3755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -3775,9 +3775,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -3795,9 +3795,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.85,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -3807,7 +3807,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -3815,9 +3815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -4587,7 +4587,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -4595,9 +4595,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -4647,7 +4647,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -4655,8 +4655,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -4675,8 +4675,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -4695,8 +4695,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -4715,8 +4715,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -4747,7 +4747,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -4755,9 +4755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -5467,7 +5467,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 5,
+        "finger": 4,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -5475,8 +5475,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 592.12,
-        "wrist_yaw_deg": -4.5,
+        "wrist_x_mm": 594.71,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -5495,8 +5495,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 592.12,
-        "wrist_yaw_deg": -4.5,
+        "wrist_x_mm": 594.71,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -5567,15 +5567,15 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 1,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
         "target_x_mm": 152.29,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.115,
-        "wrist_x_mm": 112.19,
+        "wrist_x_mm": 194.09,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -5687,7 +5687,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -5695,9 +5695,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 153.27,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -5867,7 +5867,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -5875,9 +5875,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -6755,9 +6755,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.667,
-        "wrist_x_mm": 790.43,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 797.29,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 85,
@@ -6767,7 +6767,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -6775,9 +6775,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.667,
-        "wrist_x_mm": 790.43,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 797.29,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 59,
@@ -6895,9 +6895,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 813.86,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 820.72,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 87,
@@ -6907,7 +6907,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -6915,9 +6915,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 813.86,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 820.72,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 28,
@@ -8687,7 +8687,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -8695,9 +8695,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 71,
@@ -9155,9 +9155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -9167,7 +9167,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -9175,9 +9175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -9215,9 +9215,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -9227,7 +9227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -9235,9 +9235,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 54,
@@ -9355,9 +9355,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -9367,7 +9367,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -9375,9 +9375,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -9415,9 +9415,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -9427,7 +9427,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -9435,9 +9435,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -9475,9 +9475,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 569.63,
-        "wrist_yaw_deg": -8.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 566.58,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -9487,7 +9487,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -9495,9 +9495,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 569.63,
-        "wrist_yaw_deg": -8.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 566.58,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 78,
@@ -9515,9 +9515,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 81,
@@ -9535,9 +9535,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 90,
@@ -9547,7 +9547,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -9555,9 +9555,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 58,
@@ -9607,7 +9607,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -9615,9 +9615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 581.42,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 578.37,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -9635,9 +9635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 581.42,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 578.37,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -9655,9 +9655,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 83,
@@ -9675,9 +9675,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 92,
@@ -9687,7 +9687,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -9695,9 +9695,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 30,
@@ -9707,7 +9707,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -9715,9 +9715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 81,
@@ -9735,8 +9735,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -9755,8 +9755,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -9767,7 +9767,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": false,
@@ -9775,8 +9775,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -9787,7 +9787,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -9795,9 +9795,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.42,
-        "wrist_x_mm": 524.09,
-        "wrist_yaw_deg": -2.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 522.06,
+        "wrist_yaw_deg": -7.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -9815,9 +9815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.42,
-        "wrist_x_mm": 524.09,
-        "wrist_yaw_deg": -2.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 522.06,
+        "wrist_yaw_deg": -7.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -9887,7 +9887,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -9895,9 +9895,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 54,
@@ -10047,7 +10047,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 2,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -10055,7 +10055,7 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 176.7,
+        "wrist_x_mm": 151.9,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -12975,8 +12975,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.3,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 581.35,
+        "wrist_yaw_deg": -8.0,
         "wrist_roll_deg": 0
     },
     {
@@ -12987,7 +12987,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -12995,8 +12995,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.3,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 581.35,
+        "wrist_yaw_deg": -8.0,
         "wrist_roll_deg": 0
     },
     {
@@ -13035,8 +13035,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -13055,8 +13055,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -13067,7 +13067,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
@@ -13075,8 +13075,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -13095,9 +13095,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 584.78,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 585.59,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -13107,7 +13107,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -13115,9 +13115,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 584.78,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 585.59,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -13155,9 +13155,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -13167,7 +13167,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -13175,9 +13175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 76,
@@ -13195,8 +13195,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -13207,7 +13207,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 4,
+        "finger": 3,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": false,
@@ -13215,8 +13215,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -13227,7 +13227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
@@ -13235,8 +13235,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -13255,9 +13255,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -13267,7 +13267,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -13275,9 +13275,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -13707,7 +13707,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.528,
         "key_depth": 0.528,
         "is_black": true,
@@ -13715,9 +13715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.39,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 62,
@@ -13735,9 +13735,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -13755,9 +13755,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -2.68,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 62,
@@ -13775,9 +13775,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -13795,9 +13795,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -1.34,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -13807,7 +13807,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -13815,9 +13815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -14607,7 +14607,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.37,
         "key_depth": 0.37,
         "is_black": false,
@@ -14615,8 +14615,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.7,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -14627,7 +14627,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -14635,8 +14635,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -14655,8 +14655,8 @@
         "target_y_mm": 60.0,
         "target_z_mm": 2.95,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -14707,7 +14707,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -14715,9 +14715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 82.99,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 73,
@@ -15007,17 +15007,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 514.49,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 537.92,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -15027,7 +15027,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -15035,9 +15035,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 514.49,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 537.92,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 25,
@@ -15067,7 +15067,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
@@ -15075,9 +15075,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 535.3,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -15087,7 +15087,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -15095,9 +15095,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 535.3,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 57,
@@ -15115,8 +15115,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 552.68,
-        "wrist_yaw_deg": 3.0,
+        "wrist_x_mm": 544.56,
+        "wrist_yaw_deg": 1.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15127,7 +15127,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -15135,8 +15135,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 552.68,
-        "wrist_yaw_deg": 3.0,
+        "wrist_x_mm": 544.56,
+        "wrist_yaw_deg": 1.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15147,7 +15147,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -15155,9 +15155,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 529.31,
-        "wrist_yaw_deg": -4.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -15167,7 +15167,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -15175,9 +15175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 529.31,
-        "wrist_yaw_deg": -4.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 26,
@@ -15427,7 +15427,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 2,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": false,
@@ -15435,7 +15435,7 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 516.59,
+        "wrist_x_mm": 528.96,
         "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
@@ -15455,7 +15455,7 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 516.59,
+        "wrist_x_mm": 528.96,
         "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
@@ -15487,16 +15487,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 1,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 538.56,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 552.07,
+        "wrist_yaw_deg": 6.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15507,7 +15507,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 2,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
@@ -15515,8 +15515,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 538.56,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 552.07,
+        "wrist_yaw_deg": 6.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15547,16 +15547,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 1,
+        "finger": 2,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 552.07,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 528.96,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15567,7 +15567,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
@@ -15575,8 +15575,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 552.07,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 528.96,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -15587,15 +15587,15 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.591,
         "key_depth": 0.591,
         "is_black": false,
         "target_x_mm": 831.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.91,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 819.01,
+        "wrist_x_mm": 871.81,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -15687,17 +15687,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 1,
+        "finger": 5,
         "pressure": 0.591,
         "key_depth": 0.591,
         "is_black": true,
         "target_x_mm": 820.0,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 1.76,
         "wrist_pos_normalized": 0.678,
-        "wrist_x_mm": 860.1,
+        "wrist_x_mm": 763.2,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 12
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 25,
@@ -16147,7 +16147,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -16155,9 +16155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 112.09,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 57,
@@ -16387,17 +16387,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 1,
+        "finger": 3,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 544.56,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -16407,7 +16407,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -16415,9 +16415,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 544.56,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -16747,7 +16747,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -16755,9 +16755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 56,
@@ -17287,7 +17287,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -17295,9 +17295,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -17327,7 +17327,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -17335,9 +17335,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 549.41,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 548.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -17355,9 +17355,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 549.41,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 548.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 34,
@@ -17735,8 +17735,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -17747,7 +17747,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -17755,8 +17755,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -17767,7 +17767,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.669,
         "key_depth": 0.669,
         "is_black": true,
@@ -17775,9 +17775,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.759,
-        "wrist_x_mm": 871.91,
+        "wrist_x_mm": 856.91,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -17787,7 +17787,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -17795,8 +17795,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -17815,8 +17815,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -17847,7 +17847,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.669,
         "key_depth": 0.669,
         "is_black": true,
@@ -17855,9 +17855,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 848.49,
+        "wrist_x_mm": 833.49,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 56,
@@ -17875,8 +17875,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -17887,7 +17887,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -17895,8 +17895,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -18107,7 +18107,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -18115,9 +18115,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 70,
@@ -18167,7 +18167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -18175,9 +18175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -18187,7 +18187,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -18195,9 +18195,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 68,
@@ -18215,9 +18215,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.76,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 77,
@@ -18247,7 +18247,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -18255,9 +18255,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 56,
@@ -18767,7 +18767,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -18775,9 +18775,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 90,
@@ -19007,7 +19007,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -19015,9 +19015,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 85,
@@ -19147,7 +19147,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -19155,9 +19155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 92,
@@ -19247,7 +19247,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -19255,9 +19255,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 516.1,
-        "wrist_yaw_deg": 7.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 549.41,
+        "wrist_yaw_deg": -2.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -19267,17 +19267,17 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 1,
+        "finger": 3,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
         "target_x_mm": 562.29,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 516.1,
-        "wrist_yaw_deg": 7.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 549.41,
+        "wrist_yaw_deg": -2.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 70,
@@ -19307,7 +19307,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -19315,9 +19315,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 527.44,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 567.9,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -19327,7 +19327,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -19335,9 +19335,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 527.44,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 567.9,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 70,
@@ -19367,7 +19367,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -19375,9 +19375,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 82.99,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -19847,16 +19847,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
         "target_x_mm": 527.14,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 541.14,
-        "wrist_yaw_deg": -6.0,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -19875,8 +19875,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 541.14,
-        "wrist_yaw_deg": -6.0,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -19895,8 +19895,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 566.32,
-        "wrist_yaw_deg": 4.5,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -19907,7 +19907,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": false,
@@ -19915,8 +19915,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 566.32,
-        "wrist_yaw_deg": 4.5,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -20167,7 +20167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -20175,9 +20175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 90,
@@ -20555,9 +20555,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 4.13,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -20567,7 +20567,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -20575,9 +20575,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -20587,7 +20587,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -20595,9 +20595,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -20607,7 +20607,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -20615,9 +20615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 587.53,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 576.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -20627,7 +20627,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -20635,9 +20635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 587.53,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 576.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -20655,8 +20655,8 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 608.47,
-        "wrist_yaw_deg": 7.0,
+        "wrist_x_mm": 597.16,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 12
     },
     {
@@ -20667,7 +20667,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -20675,8 +20675,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 608.47,
-        "wrist_yaw_deg": 7.0,
+        "wrist_x_mm": 597.16,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 12
     },
     {
@@ -21467,7 +21467,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -21475,9 +21475,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -22047,7 +22047,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -22055,9 +22055,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -22147,7 +22147,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -22155,9 +22155,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -22167,7 +22167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -22175,9 +22175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 63,
@@ -22187,7 +22187,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -22195,9 +22195,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -22207,17 +22207,17 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 1,
+        "finger": 2,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
         "target_x_mm": 632.57,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.474,
-        "wrist_x_mm": 599.31,
-        "wrist_yaw_deg": 9.5,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 591.06,
+        "wrist_yaw_deg": -4.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 73,
@@ -22247,7 +22247,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -22255,9 +22255,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -22367,7 +22367,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -22375,7 +22375,7 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 200.13,
+        "wrist_x_mm": 229.23,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -22675,9 +22675,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 579.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.12,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -22687,7 +22687,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -22695,9 +22695,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 579.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.12,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 27,
@@ -22735,9 +22735,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -22755,9 +22755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -22767,7 +22767,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.528,
         "key_depth": 0.528,
         "is_black": true,
@@ -22775,9 +22775,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.39,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -22795,9 +22795,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -22815,9 +22815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.29,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -22827,7 +22827,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -22835,9 +22835,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 27,
@@ -22875,9 +22875,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 63,
@@ -22895,9 +22895,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.29,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -22907,7 +22907,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -22915,9 +22915,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.479,
-        "wrist_x_mm": 577.01,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 582.28,
+        "wrist_yaw_deg": -5.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -22955,9 +22955,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -22967,7 +22967,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -22975,9 +22975,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -22995,9 +22995,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -23015,9 +23015,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -23035,9 +23035,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.93,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -23047,7 +23047,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -23055,9 +23055,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -23095,9 +23095,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -23115,9 +23115,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.38,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -23127,7 +23127,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -23135,9 +23135,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -23175,9 +23175,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -23195,9 +23195,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.93,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -23207,7 +23207,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -23215,9 +23215,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -23235,9 +23235,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -23255,9 +23255,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.85,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -23267,7 +23267,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -23275,9 +23275,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.7,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 584.13,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 59,
@@ -24047,7 +24047,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -24055,9 +24055,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -24107,7 +24107,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -24115,8 +24115,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -24135,8 +24135,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -24155,8 +24155,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -24175,8 +24175,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.506,
-        "wrist_x_mm": 626.46,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 616.4,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -24207,7 +24207,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -24215,9 +24215,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -24927,7 +24927,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 5,
+        "finger": 4,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
@@ -24935,8 +24935,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 592.12,
-        "wrist_yaw_deg": -4.5,
+        "wrist_x_mm": 594.71,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -24955,8 +24955,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.477,
-        "wrist_x_mm": 592.12,
-        "wrist_yaw_deg": -4.5,
+        "wrist_x_mm": 594.71,
+        "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
     {
@@ -25027,15 +25027,15 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 1,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
         "target_x_mm": 152.29,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.115,
-        "wrist_x_mm": 112.19,
+        "wrist_x_mm": 194.09,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -25147,7 +25147,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -25155,9 +25155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 153.27,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -25327,7 +25327,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -25335,9 +25335,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -26215,9 +26215,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.667,
-        "wrist_x_mm": 790.43,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 797.29,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 85,
@@ -26227,7 +26227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -26235,9 +26235,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.667,
-        "wrist_x_mm": 790.43,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 797.29,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 59,
@@ -26355,9 +26355,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 813.86,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 820.72,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 87,
@@ -26367,7 +26367,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -26375,9 +26375,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 813.86,
-        "wrist_yaw_deg": 8.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 820.72,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 28,
@@ -28147,7 +28147,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -28155,9 +28155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 71,
@@ -28615,9 +28615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -28627,7 +28627,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -28635,9 +28635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -28675,9 +28675,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -28687,7 +28687,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -28695,9 +28695,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 54,
@@ -28815,9 +28815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -28827,7 +28827,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -28835,9 +28835,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -28875,9 +28875,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -28887,7 +28887,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -28895,9 +28895,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 566.58,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 569.63,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -28935,9 +28935,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 569.63,
-        "wrist_yaw_deg": -8.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 566.58,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -28947,7 +28947,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -28955,9 +28955,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 569.63,
-        "wrist_yaw_deg": -8.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 566.58,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 78,
@@ -28975,9 +28975,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 81,
@@ -28995,9 +28995,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 90,
@@ -29007,7 +29007,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -29015,9 +29015,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.713,
-        "wrist_x_mm": 855.4,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 867.54,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 58,
@@ -29067,7 +29067,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -29075,9 +29075,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 581.42,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 578.37,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 66,
@@ -29095,9 +29095,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.471,
-        "wrist_x_mm": 581.42,
-        "wrist_yaw_deg": -3.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 578.37,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -29115,9 +29115,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 83,
@@ -29135,9 +29135,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 92,
@@ -29147,7 +29147,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": true,
@@ -29155,9 +29155,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 878.83,
-        "wrist_yaw_deg": 5.0,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 890.97,
+        "wrist_yaw_deg": -3.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 30,
@@ -29167,7 +29167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -29175,9 +29175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 81,
@@ -29195,8 +29195,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -29215,8 +29215,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.35,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -29227,7 +29227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": false,
@@ -29235,8 +29235,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.751,
-        "wrist_x_mm": 897.26,
-        "wrist_yaw_deg": 5.5,
+        "wrist_x_mm": 907.43,
+        "wrist_yaw_deg": -1.5,
         "wrist_roll_deg": 0
     },
     {
@@ -29247,7 +29247,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -29255,9 +29255,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.42,
-        "wrist_x_mm": 524.09,
-        "wrist_yaw_deg": -2.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 522.06,
+        "wrist_yaw_deg": -7.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -29275,9 +29275,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.42,
-        "wrist_x_mm": 524.09,
-        "wrist_yaw_deg": -2.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 522.06,
+        "wrist_yaw_deg": -7.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -29347,7 +29347,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -29355,9 +29355,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 54,
@@ -29507,7 +29507,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 2,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -29515,7 +29515,7 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 176.7,
+        "wrist_x_mm": 151.9,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -32435,8 +32435,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.3,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 581.35,
+        "wrist_yaw_deg": -8.0,
         "wrist_roll_deg": 0
     },
     {
@@ -32447,7 +32447,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -32455,8 +32455,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.483,
-        "wrist_x_mm": 578.3,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 581.35,
+        "wrist_yaw_deg": -8.0,
         "wrist_roll_deg": 0
     },
     {
@@ -32495,8 +32495,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -32515,8 +32515,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -32527,7 +32527,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
@@ -32535,8 +32535,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.632,
-        "wrist_x_mm": 766.02,
-        "wrist_yaw_deg": -3.0,
+        "wrist_x_mm": 756.08,
+        "wrist_yaw_deg": 4.0,
         "wrist_roll_deg": 0
     },
     {
@@ -32555,9 +32555,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 584.78,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 585.59,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -32567,7 +32567,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -32575,9 +32575,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 584.78,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 585.59,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -32615,9 +32615,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.43,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -32627,7 +32627,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -32635,9 +32635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 76,
@@ -32655,8 +32655,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -32667,7 +32667,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 4,
+        "finger": 3,
         "pressure": 0.732,
         "key_depth": 0.732,
         "is_black": false,
@@ -32675,8 +32675,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.32,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -32687,7 +32687,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 5,
+        "finger": 4,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": false,
@@ -32695,8 +32695,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -10.0,
         "wrist_pos_normalized": 0.705,
-        "wrist_x_mm": 829.8,
-        "wrist_yaw_deg": -1.0,
+        "wrist_x_mm": 828.22,
+        "wrist_yaw_deg": 6.5,
         "wrist_roll_deg": 0
     },
     {
@@ -32715,9 +32715,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -7.09,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -32727,7 +32727,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -32735,9 +32735,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 605.59,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 598.92,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -33167,7 +33167,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.528,
         "key_depth": 0.528,
         "is_black": true,
@@ -33175,9 +33175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.39,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 62,
@@ -33195,9 +33195,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -5.28,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -33215,9 +33215,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -2.68,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 62,
@@ -33235,9 +33235,9 @@
         "target_y_mm": 15.33,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 64,
@@ -33255,9 +33255,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -1.34,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -33267,7 +33267,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -33275,9 +33275,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.494,
-        "wrist_x_mm": 613.35,
-        "wrist_yaw_deg": 0.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 616.08,
+        "wrist_yaw_deg": -8.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 28,
@@ -34067,7 +34067,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.37,
         "key_depth": 0.37,
         "is_black": false,
@@ -34075,8 +34075,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -3.7,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -34087,7 +34087,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -34095,8 +34095,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -34115,8 +34115,8 @@
         "target_y_mm": 60.0,
         "target_z_mm": 2.95,
         "wrist_pos_normalized": 0.475,
-        "wrist_x_mm": 594.6,
-        "wrist_yaw_deg": 13.0,
+        "wrist_x_mm": 598.91,
+        "wrist_yaw_deg": 5.5,
         "wrist_roll_deg": -12
     },
     {
@@ -34167,7 +34167,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -34175,9 +34175,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 82.99,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 73,
@@ -34467,17 +34467,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 514.49,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 537.92,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -34487,7 +34487,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -34495,9 +34495,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 514.49,
-        "wrist_yaw_deg": -3.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 537.92,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 25,
@@ -34527,7 +34527,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
@@ -34535,9 +34535,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 535.3,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -34547,7 +34547,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -34555,9 +34555,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 535.3,
-        "wrist_yaw_deg": -1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 57,
@@ -34575,8 +34575,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 552.68,
-        "wrist_yaw_deg": 3.0,
+        "wrist_x_mm": 544.56,
+        "wrist_yaw_deg": 1.0,
         "wrist_roll_deg": 0
     },
     {
@@ -34587,7 +34587,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -34595,8 +34595,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 552.68,
-        "wrist_yaw_deg": 3.0,
+        "wrist_x_mm": 544.56,
+        "wrist_yaw_deg": 1.0,
         "wrist_roll_deg": 0
     },
     {
@@ -34607,7 +34607,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": false,
@@ -34615,9 +34615,9 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.75,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 529.31,
-        "wrist_yaw_deg": -4.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -34627,7 +34627,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -34635,9 +34635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 529.31,
-        "wrist_yaw_deg": -4.5,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 26,
@@ -34887,7 +34887,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 2,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": false,
@@ -34895,7 +34895,7 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 516.59,
+        "wrist_x_mm": 528.96,
         "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
@@ -34915,7 +34915,7 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.54,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 516.59,
+        "wrist_x_mm": 528.96,
         "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
@@ -34947,16 +34947,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 1,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 538.56,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 552.07,
+        "wrist_yaw_deg": 6.0,
         "wrist_roll_deg": 0
     },
     {
@@ -34967,7 +34967,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 2,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": false,
@@ -34975,8 +34975,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -5.98,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 538.56,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 552.07,
+        "wrist_yaw_deg": 6.0,
         "wrist_roll_deg": 0
     },
     {
@@ -35007,16 +35007,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 1,
+        "finger": 2,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 552.07,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 528.96,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -35027,7 +35027,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
@@ -35035,8 +35035,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.443,
-        "wrist_x_mm": 552.07,
-        "wrist_yaw_deg": 6.0,
+        "wrist_x_mm": 528.96,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -35047,15 +35047,15 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.591,
         "key_depth": 0.591,
         "is_black": false,
         "target_x_mm": 831.71,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -5.91,
         "wrist_pos_normalized": 0.69,
-        "wrist_x_mm": 819.01,
+        "wrist_x_mm": 871.81,
         "wrist_yaw_deg": 0.0,
         "wrist_roll_deg": 0
     },
@@ -35147,17 +35147,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 1,
+        "finger": 5,
         "pressure": 0.591,
         "key_depth": 0.591,
         "is_black": true,
         "target_x_mm": 820.0,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 1.76,
         "wrist_pos_normalized": 0.678,
-        "wrist_x_mm": 860.1,
+        "wrist_x_mm": 763.2,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 12
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 25,
@@ -35607,7 +35607,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -35615,9 +35615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 112.09,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 57,
@@ -35847,17 +35847,17 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 1,
+        "finger": 3,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": false,
         "target_x_mm": 503.71,
-        "target_y_mm": 15.33,
+        "target_y_mm": 40.89,
         "target_z_mm": -3.94,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 544.56,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -35867,7 +35867,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -35875,9 +35875,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.437,
-        "wrist_x_mm": 544.56,
-        "wrist_yaw_deg": 1.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 515.3,
+        "wrist_yaw_deg": -7.5,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 30,
@@ -36207,7 +36207,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -36215,9 +36215,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 56,
@@ -36747,7 +36747,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -36755,9 +36755,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.149,
-        "wrist_x_mm": 229.23,
+        "wrist_x_mm": 244.23,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 80,
@@ -36787,7 +36787,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.598,
         "key_depth": 0.598,
         "is_black": true,
@@ -36795,9 +36795,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 549.41,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 548.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -36815,9 +36815,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.69,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 549.41,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 548.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 34,
@@ -37195,8 +37195,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37207,7 +37207,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.543,
         "key_depth": 0.543,
         "is_black": true,
@@ -37215,8 +37215,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 2.24,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37227,7 +37227,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.669,
         "key_depth": 0.669,
         "is_black": true,
@@ -37235,9 +37235,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.759,
-        "wrist_x_mm": 871.91,
+        "wrist_x_mm": 856.91,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
@@ -37247,7 +37247,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.709,
         "key_depth": 0.709,
         "is_black": true,
@@ -37255,8 +37255,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37275,8 +37275,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.58,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37307,7 +37307,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.669,
         "key_depth": 0.669,
         "is_black": true,
@@ -37315,9 +37315,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 0.98,
         "wrist_pos_normalized": 0.736,
-        "wrist_x_mm": 848.49,
+        "wrist_x_mm": 833.49,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 56,
@@ -37335,8 +37335,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37347,7 +37347,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 4,
         "pressure": 0.654,
         "key_depth": 0.654,
         "is_black": true,
@@ -37355,8 +37355,8 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.13,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 526.84,
-        "wrist_yaw_deg": 0.0,
+        "wrist_x_mm": 517.25,
+        "wrist_yaw_deg": -2.0,
         "wrist_roll_deg": 0
     },
     {
@@ -37567,7 +37567,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -37575,9 +37575,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 70,
@@ -37627,7 +37627,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -37635,9 +37635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -37647,7 +37647,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.394,
         "key_depth": 0.394,
         "is_black": true,
@@ -37655,9 +37655,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.73,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 68,
@@ -37675,9 +37675,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 1.76,
         "wrist_pos_normalized": 0.467,
-        "wrist_x_mm": 586.42,
-        "wrist_yaw_deg": 9.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 585.01,
+        "wrist_yaw_deg": 2.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 77,
@@ -37707,7 +37707,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -37715,9 +37715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.069,
-        "wrist_x_mm": 135.51,
+        "wrist_x_mm": 150.51,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 56,
@@ -38227,7 +38227,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -38235,9 +38235,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 90,
@@ -38467,7 +38467,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -38475,9 +38475,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 85,
@@ -38607,7 +38607,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -38615,9 +38615,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.126,
-        "wrist_x_mm": 205.8,
+        "wrist_x_mm": 220.8,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 92,
@@ -38707,7 +38707,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -38715,9 +38715,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 516.1,
-        "wrist_yaw_deg": 7.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 549.41,
+        "wrist_yaw_deg": -2.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -38727,17 +38727,17 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 1,
+        "finger": 3,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
         "target_x_mm": 562.29,
-        "target_y_mm": 60.0,
+        "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 516.1,
-        "wrist_yaw_deg": 7.0,
-        "wrist_roll_deg": -12
+        "wrist_x_mm": 549.41,
+        "wrist_yaw_deg": -2.0,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 70,
@@ -38767,7 +38767,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -38775,9 +38775,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 527.44,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 567.9,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 61,
@@ -38787,7 +38787,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "INNER",
-        "finger": 2,
+        "finger": 4,
         "pressure": 0.575,
         "key_depth": 0.575,
         "is_black": true,
@@ -38795,9 +38795,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.92,
         "wrist_pos_normalized": 0.431,
-        "wrist_x_mm": 527.44,
-        "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 567.9,
+        "wrist_yaw_deg": -4.0,
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 70,
@@ -38827,7 +38827,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 3,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -38835,9 +38835,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.046,
-        "wrist_x_mm": 82.99,
+        "wrist_x_mm": 127.09,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 59,
@@ -39307,16 +39307,16 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 3,
+        "finger": 1,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": false,
         "target_x_mm": 527.14,
-        "target_y_mm": 40.89,
+        "target_y_mm": 15.33,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 541.14,
-        "wrist_yaw_deg": -6.0,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -39335,8 +39335,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -4.49,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 541.14,
-        "wrist_yaw_deg": -6.0,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -39355,8 +39355,8 @@
         "target_y_mm": 15.33,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 566.32,
-        "wrist_yaw_deg": 4.5,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -39367,7 +39367,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 3,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": false,
@@ -39375,8 +39375,8 @@
         "target_y_mm": 40.89,
         "target_z_mm": -6.46,
         "wrist_pos_normalized": 0.466,
-        "wrist_x_mm": 566.32,
-        "wrist_yaw_deg": 4.5,
+        "wrist_x_mm": 559.24,
+        "wrist_yaw_deg": -3.0,
         "wrist_roll_deg": 0
     },
     {
@@ -39627,7 +39627,7 @@
         "pedal_down": false,
         "hand": "Left",
         "role": "BASS",
-        "finger": 4,
+        "finger": 5,
         "pressure": 1.0,
         "key_depth": 1.0,
         "is_black": true,
@@ -39635,9 +39635,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": -2.33,
         "wrist_pos_normalized": 0.103,
-        "wrist_x_mm": 182.37,
+        "wrist_x_mm": 197.37,
         "wrist_yaw_deg": 0.0,
-        "wrist_roll_deg": 0
+        "wrist_roll_deg": 12
     },
     {
         "pitch": 90,
@@ -40015,9 +40015,9 @@
         "target_y_mm": 60.0,
         "target_z_mm": 4.13,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -40027,7 +40027,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "INNER",
-        "finger": 2,
+        "finger": 3,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -40035,9 +40035,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 66,
@@ -40047,7 +40047,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.449,
         "key_depth": 0.449,
         "is_black": true,
@@ -40055,9 +40055,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 3.18,
         "wrist_pos_normalized": 0.46,
-        "wrist_x_mm": 549.25,
-        "wrist_yaw_deg": 7.5,
-        "wrist_roll_deg": 12
+        "wrist_x_mm": 549.42,
+        "wrist_yaw_deg": 1.5,
+        "wrist_roll_deg": 0
     },
     {
         "pitch": 61,
@@ -40075,9 +40075,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 575.16,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 576.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 66,
@@ -40087,7 +40087,7 @@
         "pedal_down": false,
         "hand": "Right",
         "role": "MELODY",
-        "finger": 4,
+        "finger": 5,
         "pressure": 0.646,
         "key_depth": 0.646,
         "is_black": true,
@@ -40095,9 +40095,9 @@
         "target_y_mm": 66.44,
         "target_z_mm": 1.21,
         "wrist_pos_normalized": 0.489,
-        "wrist_x_mm": 575.16,
-        "wrist_yaw_deg": -2.0,
-        "wrist_roll_deg": 0
+        "wrist_x_mm": 576.29,
+        "wrist_yaw_deg": -6.0,
+        "wrist_roll_deg": -12
     },
     {
         "pitch": 61,
