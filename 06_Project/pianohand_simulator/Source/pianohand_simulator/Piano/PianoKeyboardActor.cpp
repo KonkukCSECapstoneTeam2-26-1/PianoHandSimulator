@@ -110,6 +110,35 @@ void APianoKeyboardActor::Rebuild()
 	BuildKeys();
 }
 
+bool APianoKeyboardActor::GetKeyArea(FVector& OutCenter, FVector& OutHalfExtentCm) const
+{
+	if (KeyInfo.Num() == 0)
+	{
+		return false;
+	}
+	float Lo = TNumericLimits<float>::Max(), Hi = TNumericLimits<float>::Lowest(), Top = TNumericLimits<float>::Lowest();
+	for (const FKeyInfo& K : KeyInfo)
+	{
+		Lo = FMath::Min(Lo, K.Y - K.HalfWidth);
+		Hi = FMath::Max(Hi, K.Y + K.HalfWidth);
+		if (!K.bBlack)
+		{
+			Top = FMath::Max(Top, K.Top);
+		}
+	}
+	const FTransform& ActorXf = GetActorTransform();
+	const FVector LocalCenter(double(PianoKeys::WhiteLength) * 0.5, double(Lo + Hi) * 0.5, double(Top));
+	const FVector LocalHalf(double(PianoKeys::WhiteLength) * 0.5, double(Hi - Lo) * 0.5, 0.0);
+	OutCenter = ActorXf.TransformPosition(LocalCenter);
+	OutHalfExtentCm = LocalHalf * ActorXf.GetScale3D().GetAbs();
+	return true;
+}
+
+FVector APianoKeyboardActor::GetHigherKeysDirection() const
+{
+	return GetActorRightVector() * LateralSign;
+}
+
 void APianoKeyboardActor::PlaceUnderHand()
 {
 	UPianoHandWristMotionComponent* Wrist = FindWrist();

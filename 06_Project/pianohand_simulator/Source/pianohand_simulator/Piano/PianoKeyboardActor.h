@@ -111,6 +111,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "PianoKeyboard")
 	void SetPressMode(EPianoKeyPressMode NewMode);
 
+	/**
+	 * The key area in world space: OutCenter = middle of the keyboard on the white key tops, OutHalfExtentCm = half size
+	 * along the actor's X (depth, front edge to back of the white keys) / Y (lowest to highest key) / Z (0).
+	 * False until the keys are built.
+	 */
+	UFUNCTION(BlueprintPure, Category = "PianoKeyboard")
+	bool GetKeyArea(FVector& OutCenter, FVector& OutHalfExtentCm) const;
+
+	/** World direction toward the higher keys (the actor's +Y or -Y, see LateralSign). */
+	UFUNCTION(BlueprintPure, Category = "PianoKeyboard")
+	FVector GetHigherKeysDirection() const;
+
 	/** Contact: the finger pad's lowest point is this far below the nail tip (cm). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.5"))
 	float ContactPadDropCm = 0.3f;
