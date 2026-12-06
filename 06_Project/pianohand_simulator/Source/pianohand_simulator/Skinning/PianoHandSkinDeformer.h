@@ -345,6 +345,15 @@ public:
 		SHADER_PARAMETER_TEXTURE(Texture2D, WrinkleMask)
 		SHADER_PARAMETER_SAMPLER(SamplerState, WrinkleMaskSampler)
 		SHADER_PARAMETER_SRV(Buffer<float2>, UVInputBuffer)
+		/** Scan relief: detail height of a scanned hand (open / bent pose) in mesh UV space, moved onto the vertices. */
+		SHADER_PARAMETER(uint32, bHasScanHeight)
+		SHADER_PARAMETER(float, ScanHeightGain)
+		SHADER_PARAMETER(float, ScanHeightRange)
+		SHADER_PARAMETER(float, ScanBendStretch)
+		SHADER_PARAMETER(float, ScanBendCompress)
+		SHADER_PARAMETER(float, ScanReplace)
+		SHADER_PARAMETER_TEXTURE(Texture2D, ScanHeight)
+		SHADER_PARAMETER_SAMPLER(SamplerState, ScanHeightSampler)
 		/** Phase 7 - joint contact + volume-preserving bulge (implicit-skinning style capsules per bone). */
 		SHADER_PARAMETER(uint32, bContactBulge)
 		SHADER_PARAMETER(float, ContactMargin)
@@ -865,6 +874,49 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|MaskCrease", meta = (UIMin = "0.5", UIMax = "8"))
 	float MaskSharpness = 3.0f;
 
+	/**
+	 * Scan relief (12-06). Detail height of a photogrammetry hand scan transferred into this mesh's UV space
+	 * (R = height of the open hand, G = unused, B = coverage; 0.5 = no offset, full scale +-ScanHeightRange cm). DisplaceCS moves
+	 * each vertex along its normal by it, so the scanned folds exist in the SILHOUETTE and the recomputed normals
+	 * shade them - the dense mesh's ~0.7 mm vertex spacing carries the band the bake leaves in this map, the
+	 * finer residue stays in the material's normal map. The tension map scales the amplitude of this one wrinkle
+	 * map, so slack knuckle skin stands in folds on a straight finger and is ironed flat on a bent one.
+	 * The texture is baked from a licensed scan and is NOT in the repository: when the asset is absent the
+	 * pass is simply off and the procedural crease / gather terms are used as before.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief")
+	TSoftObjectPtr<UTexture2D> ScanHeightMap = TSoftObjectPtr<UTexture2D>(FSoftObjectPath(TEXT("/Game/PianoHand/Textures/Scan/T_PH_ScanHeight_hand.T_PH_ScanHeight_hand")));
+
+	/** Height multiplier. 1 = as scanned (folds of ~0.3 mm); above 1 exaggerates them. 0 switches the pass off. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief", meta = (UIMin = "0", UIMax = "6"))
+	float ScanHeightGain = 2.5f;
+
+	/** cm, full scale of the height map. MUST match HEIGHT_RANGE_CM of the bake. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief", meta = (UIMin = "0.01", UIMax = "0.5"))
+	float ScanHeightRange = 0.3f;
+
+	/**
+	 * Tension -> amplitude of the ONE scanned wrinkle map (colour units: stretch x TensionScale, saturated).
+	 * Amplitude = clamp(1 - stretch * ScanBendStretch + compression * ScanBendCompress, 0, 2): at 1 the folds are
+	 * ironed flat when the stretch colour saturates (a knuckle bent ~30 degrees), and deepened up to x2 inside a bend.
+	 * (The open/fist cross-fade these used to drive is gone: two unrelated patterns morphing made the skin crawl.)
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief", meta = (UIMin = "0", UIMax = "20"))
+	float ScanBendStretch = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief", meta = (UIMin = "0", UIMax = "20"))
+	float ScanBendCompress = 1.0f;
+
+	/** How far the scan replaces the procedural crease groove, dorsal gather ridges and bend ripples where it covers the skin (1 = fully). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|ScanRelief", meta = (UIMin = "0", UIMax = "1"))
+	float ScanReplace = 1.0f;
+
+	/** The loaded height map (null when the licensed asset is not on this machine). Resolved once, on first use. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTexture2D> ScanHeightLoaded = nullptr;
+	bool bScanHeightResolved = false;
+	UTexture2D* ResolveScanHeight();
+
 	/** cm, half-distance of the palmar PIP double crease (material's PalmSplit). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoHand|MaskCrease", meta = (UIMin = "0", UIMax = "0.6"))
 	float MaskPalmSplit = 0.3f;
@@ -1294,6 +1346,12 @@ struct FPianoHandDeformerFrameParams
 
 	/** Mask-driven primary groove (null resource = band-wide groove as before). */
 	FTextureResource* WrinkleMaskResource = nullptr;
+	FTextureResource* ScanHeightResource = nullptr;
+	float ScanHeightGain = 0.0f;
+	float ScanHeightRange = 0.3f;
+	float ScanBendStretch = 1.0f;
+	float ScanBendCompress = 1.0f;
+	float ScanReplace = 1.0f;
 	float MaskCreaseDepth = 0.04f;
 	float MaskCreaseWidth = 0.12f;
 	float MaskCreaseRange = 2.0f;
