@@ -28,8 +28,35 @@
     음표      유실 음표 — 늘어나면 안 된다
     B14       자기 비일관성(반복 음형의 운지 갈림) — 나빠지면 안 된다
     Mgen      기준 코퍼스(합성 5곡 290음) 교재 운지 일치율 — 떨어지면 안 된다
-    실곡      달빛 838음 부호 포함 일치율 — **올리려는 것**
+    실곡      달빛 838음 부호 포함 일치율
     편차      손가락 사용 분포가 악보와 어긋난 최대 폭(pp) — 낮을수록 좋다
+    간격      3음 이상 화음의 간격 배분 어긋남 비율 — 올라가면 악화
+
+## '실곡' 열로 설정을 고르지 말 것
+
+2026-12-06 에 이 도구로 고른 설정을 적용한 뒤, 같은 838음을 **음 단위로**
+다시 비교했다.
+
+    운지가 바뀐 음   171 (채점 음표의 20.4%)
+      틀림 -> 맞음    60
+      맞음 -> 틀림    52
+      순증감          +8     단측 이항검정 p = 0.25
+
+**순증감 +0.9pp 는 잡음과 구분되지 않았다.** 이 격자에서 실곡 열의 전 범위
+(43.6~44.5%)가 그 폭 안에 들어간다. 즉 일치율은 설정을 가르는 지표가 못 된다.
+
+'간격' 열도 마찬가지다. 그것도 총량이고, 사람이 14.9% 이므로 낮을수록 좋은
+지표가 아니다. 화음 단위로 재면 악보와의 일치가 80.6% -> 79.1% 로 제자리다
+(일치하게 된 화음 4 · 어긋나게 된 화음 5, p = 0.75).
+
+**결국 이 격자에서 설정을 가른 지표는 없었다.** 움직인 것은 분포 한 축이고
+(소지 -7.8pp -> +1.4pp, 838음 중 96음 -> 173음), 대신 약지가 -0.7pp -> -6.4pp
+로 새로 어긋났다. 상세는 `01_Design/22_Finger_Balance.md` §6.3.1~6.3.3.
+
+방향별 비교는 이쪽으로 할 것.
+
+    python tools/measure_score_match.py --compare <이전 결과.json>
+    python tools/measure_score_match.py --uneven-compare <이전 결과.json>
 
 ## 과적합 경고
 
@@ -56,6 +83,7 @@ import contextlib
 import glob
 import io
 import itertools
+import json
 import os
 import shutil
 import sys
@@ -73,6 +101,7 @@ import piano_fingering_engine as engine    # noqa: E402
 import metrics as M                        # noqa: E402
 import pig_match as pm                     # noqa: E402
 import measure_score_match as msm          # noqa: E402
+import measure_finger_balance as mfb        # noqa: E402
 
 SKIP = {"test", "v2_test", "complex_test"}
 #: 실곡 정답이 있는 곡
@@ -159,7 +188,8 @@ def run_corpus(cfg, files, work):
     out_dir = os.path.join(work, "corpus")
     shutil.rmtree(out_dir, ignore_errors=True)
     os.makedirs(out_dir, exist_ok=True)
-    agg = dict(notes=0, hard=0, repeated=0, split=0, failed=[])
+    agg = dict(notes=0, hard=0, repeated=0, split=0,
+               chords=0, uneven=0, failed=[])
     score_path = None
     for name, path in files:
         try:
@@ -179,6 +209,15 @@ def run_corpus(cfg, files, work):
         rf = M.repeated_figures(chords)
         agg["repeated"] += rf["repeated"]
         agg["split"] += rf["inconsistent"]
+        # 화음 간격 배분 어긋남 (test_finger_balance.py 와 같은 셈).
+        # mfb 는 dict 를 받으므로 M.load_notes(Note 객체) 를 쓰지 않는다.
+        with open(res, encoding="utf-8") as fh:
+            raw = json.load(fh)
+        for hand in ("Left", "Right"):
+            for ch in mfb.hand_chords(raw, hand):
+                agg["chords"] += 1
+                agg["uneven"] += 1 if mfb.uneven(
+                    sorted(ch, key=lambda n: n["pitch"])) else 0
     agg["score_path"] = score_path
     return agg
 
@@ -241,7 +280,7 @@ def sweep(configs, files, nmap, notes_midi):
           + _pad("d5", 5) + _pad("흑엄", 6)
           + _pad("흑소", 6) + _pad("음표", 8) + _pad("하드", 6)
           + _pad("B14", 8) + _pad("Mgen", 8) + _pad("실곡", 8)
-          + _pad("편차", 8) + "판정")
+          + _pad("편차", 8) + _pad("간격", 8) + "판정")
     print("-" * 108)
     try:
         base = None
@@ -251,7 +290,8 @@ def sweep(configs, files, nmap, notes_midi):
             sm, worst, tot = score_match(agg["score_path"], nmap, notes_midi)
             if base is None:
                 base = dict(notes=agg["notes"], mgen=mgen, sm=sm,
-                            split=agg["split"], worst=worst)
+                            split=agg["split"], worst=worst,
+                            uneven=agg["uneven"] / max(agg["chords"], 1))
             flags = []
             if agg["hard"]:
                 flags.append("하드위반")
@@ -262,8 +302,12 @@ def sweep(configs, files, nmap, notes_midi):
                 flags.append(f"Mgen-{(base['mgen'] - mgen) * 100:.1f}pp")
             if agg["split"] > base["split"]:
                 flags.append(f"B14+{agg['split'] - base['split']}")
+            unev = agg["uneven"] / max(agg["chords"], 1)
+            if unev > base["uneven"] + 1e-9:
+                flags.append(f"간격+{(unev - base['uneven']) * 100:.2f}pp")
             if sm > base["sm"] + 1e-9:
-                flags.append(f"실곡+{(sm - base['sm']) * 100:.1f}pp")
+                # 순증감이다. 개선의 증거가 아니다 — 아래 안내문 참고
+                flags.append(f"(실곡{(sm - base['sm']) * 100:+.1f}pp)")
             print(_pad(label, 12) + _pad(cfg["d3"], 5)
                   + _pad(cfg.get("d4", 6), 5) + _pad(cfg["d5"], 5)
                   + _pad(cfg["bt"], 6) + _pad(cfg["bp"], 6)
@@ -272,10 +316,11 @@ def sweep(configs, files, nmap, notes_midi):
                   + _pad(f"{mgen * 100:.1f}%" if mgen else "—", 8)
                   + _pad(f"{sm * 100:.1f}%", 8)
                   + _pad(f"{worst:.1f}pp", 8)
+                  + _pad(f"{unev * 100:.2f}%", 8)
                   + (" · ".join(flags) if flags else "변화없음"))
             for msg in agg["failed"]:
                 print(f"    [실패] {msg}")
-            rows.append((label, cfg, agg, mgen, sm, worst))
+            rows.append((label, cfg, agg, mgen, sm, worst, unev))
     finally:
         engine.FINGER_DIFFICULTY.clear()
         engine.FINGER_DIFFICULTY.update(base_diff)
@@ -283,8 +328,15 @@ def sweep(configs, files, nmap, notes_midi):
         engine.BLACK_KEY_PINKY_PENALTY = base_bp
         shutil.rmtree(work, ignore_errors=True)
     print("-" * 108)
-    print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 을 모두 지키면서")
-    print(" '실곡' 이 가장 높고 '편차' 가 가장 낮은 설정을 고른다.")
+    print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
+    print()
+    print(" ※ '실곡' 열의 차이로 설정을 고르지 말 것. 2026-12-06 스윕에서 이 열의")
+    print("   전 범위(43.6~44.5%)가 잡음 폭 안이었다 — 운지가 바뀐 음 171개 중")
+    print("   60음 개선 · 52음 악화로 순증감 +8, 단측 이항검정 p = 0.25.")
+    print("   방향별 비교: tools/measure_score_match.py --compare <이전 결과.json>")
+    print(" ※ '간격' 열도 총량이다. 사람(달빛 악보)은 같은 화음에서 14.9% 이므로")
+    print("   낮을수록 좋은 지표가 아니다. 악화인지 보려면 화음 단위로 잴 것:")
+    print("   tools/measure_score_match.py --uneven-compare <이전 결과.json>")
     print(" ※ 정답이 달빛(Db장조·흑건 73.6%) 하나뿐이라 흑건 벌점은 과적합 위험이 있다.")
     print()
     return rows

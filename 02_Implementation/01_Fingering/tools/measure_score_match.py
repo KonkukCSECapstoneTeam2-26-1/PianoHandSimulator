@@ -39,11 +39,21 @@
     python tools/measure_score_match.py                      # deb_clai
     python tools/measure_score_match.py --name deb_clai --confusion
 
+변경 전후를 비교할 때는 **순증감을 보지 말고** `--compare` 를 쓸 것.
+
+    git show <커밋>:02_Implementation/01_Fingering/results/deb_clai_polyphonic_result.json > old.json
+    python tools/measure_score_match.py --compare old.json
+
+일치율이 43.6% -> 44.5% 로 올라도 운지가 바뀐 음이 171개면 59음 개선 ·
+52음 악화일 수 있다. 그때 방향은 잡음과 구분되지 않는다(p = 0.28).
+`--compare` 는 전이를 방향별로 세고 단측 이항검정 p 값을 함께 낸다.
+
 Windows 콘솔(cp949)에서는 `PYTHONIOENCODING=utf-8` 을 지정할 것.
 """
 import argparse
 import collections
 import json
+import math
 import os
 import random
 import sys
@@ -129,6 +139,157 @@ def collisions(rows):
             seen[(r["hand"], r["finger"])].add(r["pitch"])
         bad += sum(1 for v in seen.values() if len(v) > 1)
     return bad
+
+
+def compare(nmap, old, new, idx_old, idx_new):
+    """두 결과를 정답에 대고 **음 단위**로 비교한다.
+
+    순증감(43.6% -> 44.5%) 만 보면 개선인지 알 수 없다. 운지가 바뀐 음이
+    171개인데 순증감이 +8 이면, 59음이 좋아지고 52음이 나빠진 것일 수 있다.
+    그 경우 방향은 동전 던지기와 구분되지 않는다. 그래서 전이를 세고
+    단측 이항검정 p 값을 함께 낸다.
+    """
+    fixed = broke = same_wrong = moved = tot = 0
+    ok_old = ok_new = 0
+    examples = {"fixed": [], "broke": []}
+    for key, g in sorted(nmap["notes"].items(), key=lambda kv: int(kv[0])):
+        mi = int(key)
+        if mi not in idx_old or mi not in idx_new:
+            continue
+        gf = int(g["finger"][0]) * (1 if g["hand"] == "Right" else -1)
+        o = old[idx_old[mi]]
+        nw = new[idx_new[mi]]
+        os_ = o["finger"] * (1 if o["hand"] == "Right" else -1)
+        ns = nw["finger"] * (1 if nw["hand"] == "Right" else -1)
+        tot += 1
+        ok_old += 1 if os_ == gf else 0
+        ok_new += 1 if ns == gf else 0
+        if os_ == ns:
+            continue
+        moved += 1
+        if os_ != gf and ns == gf:
+            fixed += 1
+            if len(examples["fixed"]) < 5:
+                examples["fixed"].append((g["tick"], g["pitch"], gf, os_, ns))
+        elif os_ == gf and ns != gf:
+            broke += 1
+            if len(examples["broke"]) < 5:
+                examples["broke"].append((g["tick"], g["pitch"], gf, os_, ns))
+        else:
+            same_wrong += 1
+
+    print("=" * 76)
+    print(" 두 결과 비교 — 순증감이 아니라 방향별 개수")
+    print("=" * 76)
+    print(f" 채점 음표              {tot}")
+    print(f" 이전 맞음              {ok_old:5d}  ({ok_old / tot * 100:.1f}%)")
+    print(f" 이후 맞음              {ok_new:5d}  ({ok_new / tot * 100:.1f}%)")
+    print("-" * 76)
+    print(f" 운지가 바뀐 음         {moved:5d}  "
+          f"(채점 음표의 {moved / tot * 100:.1f}%)")
+    print(f"   틀림 -> 맞음         {fixed:5d}")
+    print(f"   맞음 -> 틀림         {broke:5d}")
+    print(f"   틀림 -> 틀림(다름)   {same_wrong:5d}")
+    print(f"   순증감               {fixed - broke:+5d}")
+    print("-" * 76)
+    n, k = fixed + broke, fixed
+    if n:
+        pv = sum(math.comb(n, i) for i in range(k, n + 1)) / 2.0 ** n
+        print(f" 방향이 결정된 {n}음 중 {k}음 개선 — 단측 이항검정 p = {pv:.4f}")
+        if pv > 0.05:
+            print(" → 방향이 잡음과 구분되지 않는다. 순증감을 개선으로 읽지 말 것")
+    for kind, label in (("fixed", "좋아진 예"), ("broke", "나빠진 예")):
+        if examples[kind]:
+            print()
+            print(f" {label} (tick, pitch, 정답, 이전, 이후)")
+            for row in examples[kind]:
+                print("   " + "  ".join(f"{v:>6}" for v in row))
+    print()
+    return dict(total=tot, old=ok_old, new=ok_new, moved=moved,
+                fixed=fixed, broke=broke)
+
+
+def uneven_compare(nmap, old, new, idx_old, idx_new):
+    """화음 간격 배분을 **악보와 화음 단위로** 비교.
+
+    총량(사람 14.9% / 전 10.4% / 후 17.9%)은 분포 지표다. 정답이 있으면
+    화음마다 사람과 같은 판정이 나오는지를 세야 한다. 총량이 크게 움직여도
+    화음 단위로는 제자리인 경우가 있다 (80.6% -> 79.1%, p = 0.75).
+    """
+    sys.path.insert(0, BASE_DIR)
+    import measure_finger_balance as mfb
+
+    groups = collections.defaultdict(list)
+    for key, g in nmap["notes"].items():
+        mi = int(key)
+        if mi in idx_old and mi in idx_new:
+            groups[(g["tick"], g["hand"])].append((mi, g))
+
+    def judgeable(chord):
+        return len([1 for a, b in zip(chord, chord[1:])
+                    if b["finger"] != a["finger"]]) >= 2
+
+    judged = 0
+    tot = {"사람": 0, "이전": 0, "이후": 0}
+    agree = {"이전": 0, "이후": 0}
+    up = dn = 0
+    for _key, mem in sorted(groups.items()):
+        if len(mem) < 3:
+            continue
+        mem.sort(key=lambda t: t[1]["pitch"])
+        sets = {
+            "사람": [{"pitch": g["pitch"], "finger": int(g["finger"][0])}
+                   for _mi, g in mem],
+            "이전": [{"pitch": g["pitch"], "finger": old[idx_old[mi]]["finger"]}
+                   for mi, g in mem],
+            "이후": [{"pitch": g["pitch"], "finger": new[idx_new[mi]]["finger"]}
+                   for mi, g in mem],
+        }
+        if not all(judgeable(v) for v in sets.values()):
+            continue
+        judged += 1
+        h = mfb.uneven(sets["사람"])
+        tot["사람"] += h
+        verdict = {}
+        for k in ("이전", "이후"):
+            e = mfb.uneven(sets[k])
+            tot[k] += e
+            verdict[k] = (e == h)
+            agree[k] += verdict[k]
+        if not verdict["이전"] and verdict["이후"]:
+            up += 1
+        if verdict["이전"] and not verdict["이후"]:
+            dn += 1
+
+    if not judged:
+        print(" 판정 가능한 화음이 없다 — 비교 생략")
+        print()
+        return None
+
+    print("=" * 76)
+    print(" 화음 간격 배분 — 악보와 화음 단위로 비교")
+    print("=" * 76)
+    print(f" 판정 가능한 화음  {judged}")
+    print(" 총량 (분포 지표 · 이것으로 판단하지 말 것)")
+    for k in ("사람", "이전", "이후"):
+        print(f"   {k}   {tot[k]:3d}/{judged} = {tot[k] / judged * 100:5.1f}%")
+    print("-" * 76)
+    print(" 악보와 화음 단위 일치")
+    for k in ("이전", "이후"):
+        print(f"   {k}   {agree[k]:3d}/{judged} "
+              f"= {agree[k] / judged * 100:5.1f}%")
+    print("-" * 76)
+    print(f" 악보와 일치하게 된 화음   {up}")
+    print(f" 악보와 어긋나게 된 화음   {dn}")
+    n, k = up + dn, up
+    if n:
+        pv = sum(math.comb(n, i) for i in range(k, n + 1)) / 2.0 ** n
+        print(f" 방향이 결정된 {n}개 중 {k}개 개선 — 단측 이항검정 p = {pv:.4f}")
+        if pv > 0.05:
+            print(" → 잡음과 구분되지 않는다")
+    print()
+    return dict(judged=judged, agree_old=agree["이전"],
+                agree_new=agree["이후"], up=up, down=dn)
 
 
 def report(name, nmap, result, idx_map, show_confusion=True):
@@ -226,6 +387,11 @@ def main(argv):
     ap = argparse.ArgumentParser(description="악보 정답 운지 일치율")
     ap.add_argument("--name", default="deb_clai")
     ap.add_argument("--no-confusion", action="store_true")
+    ap.add_argument("--compare", metavar="OLD_RESULT.json",
+                    help="이전 결과 JSON 과 음 단위로 비교 (방향별 개수 + p 값). "
+                         "예: git show <커밋>:<경로> > old.json")
+    ap.add_argument("--uneven-compare", metavar="OLD_RESULT.json",
+                    help="화음 간격 배분을 악보와 화음 단위로 비교")
     args = ap.parse_args(argv)
 
     nmap = load_notemap(args.name)
@@ -236,6 +402,14 @@ def main(argv):
     idx_map = map_to_result(notes, result)
     report(args.name, nmap, result, idx_map,
            show_confusion=not args.no_confusion)
+    if args.compare:
+        with open(args.compare, encoding="utf-8") as fh:
+            old = json.load(fh)
+        compare(nmap, old, result, map_to_result(notes, old), idx_map)
+    if args.uneven_compare:
+        with open(args.uneven_compare, encoding="utf-8") as fh:
+            old = json.load(fh)
+        uneven_compare(nmap, old, result, map_to_result(notes, old), idx_map)
     return 0
 
 

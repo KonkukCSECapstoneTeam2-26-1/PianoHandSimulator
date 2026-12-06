@@ -40,7 +40,12 @@ import measure_score_match as msm           # noqa: E402
 PIECE = "deb_clai"
 #: 추출 당시 수치. 벗어나면 추출이나 엔진 중 하나가 바뀐 것이다
 EXPECT_NOTES = 838
-MIN_SIGNED = 0.42          # 측정값 44.5% (2026-12-06 가중치 스윕 전 43.6%)
+#: 실곡 일치율 바닥. 측정값 44.5% (가중치 스윕 전 43.6%).
+#: **44.5 - 43.6 = +0.9pp 를 개선으로 읽지 말 것.** 운지가 바뀐 음 171개 중
+#: 60음 개선 · 52음 악화이고 단측 이항검정 p = 0.25 다. 이 상수는 개선의
+#: 증거가 아니라 '크게 무너지지 않았다' 는 회귀 감시선이다.
+#: 방향별 비교: tools/measure_score_match.py --compare <이전 결과.json>
+MIN_SIGNED = 0.42
 MIN_HAND = 0.90            # 측정값 96.4%
 MAX_CHORD_VIOLATION = 0.05  # 화음 방향 예외 허용 비율 (측정값 1/186)
 MIN_SHUFFLE_COLLISIONS = 5
