@@ -10,19 +10,38 @@ set(SOURCES
 include(FetchContent)
 
 # -------------------------------------------------------------------
-# 1. Vulkan SDK (need to be installed)
+# 1. GLM (math lib, 두 실행 파일 공통)
 # -------------------------------------------------------------------
-find_package(Vulkan REQUIRED)
+FetchContent_Declare(
+    glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG        1.0.3	# recent version tag
+)
+FetchContent_MakeAvailable(glm)
 
-# find glslc compiler (included in Vulkan SDK)
-find_program(Vulkan_GLSL_COMPILER NAMES glslc HINTS "$ENV{VULKAN_SDK}/bin")
-if(NOT Vulkan_GLSL_COMPILER)
-    message(FATAL_ERROR "glslc (shader compiler) not found! Please install Vulkan SDK.")
+# -------------------------------------------------------------------
+# 2. ik_export: IK 만 풀어 CSV 를 쓰는 실행 파일 (Vulkan SDK 불필요, GLM 만 사용)
+# -------------------------------------------------------------------
+add_executable(ik_export src/ik_export.cpp)
+target_link_libraries(ik_export PRIVATE glm::glm)
+
+# -------------------------------------------------------------------
+# 3. 화면 앱 (Vulkan SDK 가 있을 때만). 없으면 ik_export 만 빌드한다.
+#    -DPH_BUILD_VIEWER=OFF 로 Vulkan SDK 가 있어도 끌 수 있다.
+# -------------------------------------------------------------------
+option(PH_BUILD_VIEWER "Build the Vulkan viewer (needs the Vulkan SDK)" ON)
+if(PH_BUILD_VIEWER)
+    find_package(Vulkan QUIET)
+    find_program(Vulkan_GLSL_COMPILER NAMES glslc HINTS "$ENV{VULKAN_SDK}/bin")
+    if(NOT Vulkan_FOUND OR NOT Vulkan_GLSL_COMPILER)
+        message(STATUS "Vulkan SDK (or glslc) not found: building ik_export only")
+        set(PH_BUILD_VIEWER OFF)
+    endif()
+endif()
+if(NOT PH_BUILD_VIEWER)
+    return()
 endif()
 
-# -------------------------------------------------------------------
-# 2. GLFW (window generationa and input management)
-# -------------------------------------------------------------------
 FetchContent_Declare(
     glfw
     GIT_REPOSITORY https://github.com/glfw/glfw.git
@@ -31,16 +50,6 @@ FetchContent_Declare(
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(glfw)
-
-# -------------------------------------------------------------------
-# 3. GLM (math lib)
-# -------------------------------------------------------------------
-FetchContent_Declare(
-    glm
-    GIT_REPOSITORY https://github.com/g-truc/glm.git
-    GIT_TAG        1.0.3	# recent version tag
-)
-FetchContent_MakeAvailable(glm)
 
 # -------------------------------------------------------------------
 # 4. exe file generation and link

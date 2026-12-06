@@ -48,30 +48,33 @@ UE 에서 손(또는 건반)만 옮기면 손끝이 같은 거리만큼 건반 �
 | `PH_PINKY_DROP_MM` | 새끼가 누르는 동안 손목을 낮추는 거리 (mm) | 15 (예전 0) | 새끼가 뻗지 않고 굽는다. 그동안 다른 손가락 관절이 손목보다 위로 올라올 수 있다 |
 | `PH_REST_DROP_MM` | 쉬는 손가락 대기 목표 높이를 엄지 포함 전부 낮추는 거리 (mm) | 3 (예전 0) | 키우면 쉬는 손가락이 건반에 가까워지지만 이웃 손가락 겹침이 늘고, 5 mm 면 새끼가 건반에 닿는다 |
 
-1. IK 빌드 (Vulkan SDK 필요, `02_Implementation/02_IK/README.md`):
+자세한 사용법은 `02_Implementation/02_IK/IK_Export_Manual.md`.
+
+1. IK 빌드 (**Vulkan SDK 없어도 된다**. CMake · Visual Studio C++ · git 만 필요):
    ```
    cd 02_Implementation/02_IK
-   cmake -S . -B build && cmake --build build --config Release
+   cmake -S . -B build && cmake --build build --config Release --target ik_export
    ```
-2. 내보내기 (`build/Release` 에서, Git Bash 기준):
+   Vulkan SDK 가 없으면 화면 앱(`Vulkan_IK_Tutorial`)은 건너뛰고 `ik_export` 만 만든다.
+2. 내보내기 (`02_Implementation/02_IK` 에서, Git Bash 기준). 이 폴더에 바로 쓴다:
    ```
-   cd build/Release
-   PH_WRIST_HEIGHT_MM=55 PH_WRIST_REACH_MM=40 PH_EXPORT_CSV=1 PH_EXPORT_ONLY=1 ./Vulkan_IK_Tutorial.exe
+   PH_WRIST_HEIGHT_MM=55 PH_WRIST_REACH_MM=40 ./build/Release/ik_export.exe --out ../../06_Project/pianohand_simulator/Data/IKExport --name deb_clai
    ```
-   PowerShell 이면 `$env:PH_WRIST_HEIGHT_MM=55; $env:PH_WRIST_REACH_MM=40; $env:PH_EXPORT_CSV=1; $env:PH_EXPORT_ONLY=1; .\Vulkan_IK_Tutorial.exe`
+   PowerShell 이면 `$env:PH_WRIST_HEIGHT_MM=55; $env:PH_WRIST_REACH_MM=40; .\build\Release\ik_export.exe --out ..\..\06_Project\pianohand_simulator\Data\IKExport --name deb_clai`
    (끝난 뒤 `Remove-Item Env:PH_*` 로 지운다).
+   - `--fingering <CSV>` 로 다른 운지 CSV 를 줄 수 있다(생략하면 `01_Fingering/results/ue5/deb_clai_polyphonic_result_datatable.csv`).
+     운지 CSV 를 못 읽으면 CSV 를 쓰지 않고 멈춘다(종료 코드 1).
+   - 결과는 화면 앱의 `PH_EXPORT_CSV=1 PH_EXPORT_ONLY=1 ./Vulkan_IK_Tutorial.exe` 와 바이트 단위로 같다. 화면 앱은 `ik_*.csv` 로 쓰므로 4 단계처럼 복사해야 한다.
 3. 출력에서 확인할 줄
    - 첫 줄 `wrist base height ... mm above white keys, wrist reach ... mm`: 준 값이 들어갔는지
    - `WRIST height`: 손목의 건반 위 평균 높이, 손가락 관절이 손목보다 위로 올라온 프레임 비율
    - `thumb / index / ... : tip error >= 1 cm`, `KEY ...`: 손끝이 건반에 닿는 비율
-4. `ik_joints.csv` / `ik_wrist.csv` 를 이 폴더의 `deb_clai_joints.csv` / `deb_clai_wrist.csv` 로,
-   `ik_joints_L.csv` / `ik_wrist_L.csv` 를 `deb_clai_L_joints.csv` / `deb_clai_L_wrist.csv` 로 복사하고
-   (왼손 진단은 출력의 `[Export L]` 줄, 검증은 `_l,` 을 `_r,` 로 바꾼 사본으로)
+4. 검증 (왼손 진단은 출력의 `[Export L]` 줄, 검증은 `_l,` 을 `_r,` 로 바꾼 사본으로):
    `python Scripts/check_ik_csv.py Data/IKExport/deb_clai_joints.csv Data/IKExport/deb_clai_wrist.csv` (RESULT OK 확인)
 5. 위 "새 CSV 를 받았을 때 할 일" 그대로.
 
 값별 비교(deb_clai 오른손, 높이는 예전 단위 0.35~0.65 = 약 43~59 mm, 앞쪽 거리 1.2~0.5 = 61~26 mm)는
-`02_Implementation/02_IK/src/Vulkan_IK_Tutorial.cpp` 의 `baseWristY` / `wristReachMargin` 주석에 있다.
+`02_Implementation/02_IK/src/ik_core.hpp` 의 `baseWristY` / `wristReachMargin` 주석에 있다.
 
 ---
 
