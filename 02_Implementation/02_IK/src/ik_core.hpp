@@ -267,6 +267,30 @@ const float kIkDualTolMm = static_cast<float>(envInt("PH_IK_DUAL_TOL_MM", 20));
 //   엄지 끝보다 2.7 cm 앞이라 엄지-새끼 선이 건반 줄과 약 12도 어긋난다. 새끼 쪽으로 꺾으면 엄지가 앞으로 나와 덜 뻗는다.
 //   deb_clai 오른손(옆 10 mm) 0 / 6 / 12 / 18도: 엄지 실패 30.2 / 19.0 / 13.7 / 31.6%, 새끼 25.3 / 35.4 / 37.4 / 48.6%, 전체 0.54 / 0.50 / 0.52 / 0.57 cm
 //   (운지 3fc7022 이전 측정). 12도 이상은 운지법 yaw 와 더해 한계 25도에 자주 걸린다.
+// [끼인 쉬는 손가락] 양옆(엄지 쪽 · 새끼 쪽)에 누르는 손가락이 있는 쉬는 손가락(검지~약지)의 대기 목표.
+//   PH_REST_BETWEEN=1   좌우: 자기 줄 대신 두 이웃 타건 목표 사이를 손가락 순서대로 나눈 자리 (검지·약지 사이 중지 = 가운데)
+//                       자기 줄에 머물면 양옆이 비대칭으로 벌어질 때 한쪽으로 치우쳤다
+//   PH_REST_EXTEND=1    모양: 이완 곡선(PIP 45 / DIP 20도) 대신 길이의 PH_REST_EXTEND_PCT% 로 곧게 뻗고 건반 윗면 위
+//                       PH_REST_EXTEND_LIFT_MM 에 둔다. 손을 벌려 누르는 사이에서 쉬는 손가락이 건반 쪽으로 말려 보였다
+const int gRestBetween = envInt("PH_REST_BETWEEN", 1);
+const int gRestExtend = envInt("PH_REST_EXTEND", 1);
+const float kRestExtendPct = static_cast<float>(envInt("PH_REST_EXTEND_PCT", 92));
+const float kRestExtendLiftMm = static_cast<float>(envInt("PH_REST_EXTEND_LIFT_MM", 15));
+//   PH_REST_BLEND_MS    끼임이 시작 · 끝날 때 대기 목표를 이 시간에 걸쳐 섞는다 (0 = 바로 바꿈). 낮게 굽힘 <-> 높게 뻗음 이 한 프레임에
+//                       바뀌면 풀이 자세가 튀었다. 아래 끝마디 연동 세기도 누르기 시작 · 끝낼 때 같은 시간에 걸쳐 바뀐다
+//   PH_REST_DIP_PCT     쉬는 손가락(검지~소지) 끝마디 연동: DIP = PIP x 이 비율(%). 0 = 끔. 손끝 목표가 점 하나라 굽힘 관절 셋 중
+//                       하나가 남는데, 0도 출발 풀이는 지렛대가 짧은 DIP 를 한계(32도) 바로 아래까지 써서 끝마디가 갈고리처럼 남았다
+//   측정 (12/6, 네 곡 = deb_clai / sonate-k331 / bwv-846 / mi-mineur, 끔 -> 기본 넷 다 켬). t = 끼인 손가락의 좌우 위치,
+//   양옆 이웃 손끝 사이 0~1, 손가락 순서대로 고르게 놓인 자리와의 차가 0.1 넘는 프레임:
+//     t 치우침 0.1 초과      57 / 64 / 48 / 69%  ->  33 / 24 / 14 / 42%
+//     끼인 손가락 PIP / DIP   69~75 / 31~32 도    ->  38~48 / 24~28 도,   손끝 건반 위 0.8~1.1 -> 2.0~2.3 cm
+//     지그재그 (오른손)        861 / 256 / 1230 / 674  ->  850 / 254 / 1289 / 686,  20도 넘는 튐 891 -> 804 (deb_clai)
+//     누르는 손가락 정확도 · 도착(0~150 ms) 오차: 그대로.  mi-mineur 왼손 약지-새끼 손끝 엇갈림 0.6 -> 5% (499 프레임 중)
+//   섞기 0 ms 는 sonate 왼손 지그재그 185 (120 ms 138), 250 ms 는 섞는 동안 덜 펴지고 덜 가운데로 온다.
+//   PH_REST_EXTEND_PCT=96 은 더 편다(PIP 36, DIP 21) 대신 지그재그가 92 보다 3~4% 많다.
+const float kRestBlendMs = static_cast<float>(envInt("PH_REST_BLEND_MS", 120));
+const float kRestDipRatio = static_cast<float>(envInt("PH_REST_DIP_PCT", 67)) * 0.01f;
+
 const float kWristYawBaseDeg = static_cast<float>(envInt("PH_WRIST_YAW_BASE_DEG", 6));
 const float kThumbCmcExtDeg = static_cast<float>(envInt("PH_THUMB_CMC_EXT", 25));
 // 손목 위치 (UE 쪽에서도 코드 수정 없이 다시 내보낼 수 있게 환경 변수로 연다. 문서: 06_Project/.../Data/IKExport/README.md)
@@ -617,6 +641,12 @@ protected:
     glm::vec3 pressTarget[10] = {};
     std::map<uint64_t, float> lockedPressX;
     bool diagPressing[10] = {};
+    // 진단용: 쉬는 손가락 목표의 단계별 값 [0] 자기 줄(1단계) [1] 미리 다가가기 뒤(2-0), 풀이 직후(3-1 이웃 벌림 제한 전) 손끝
+    glm::vec3 diagRestStage[2][10] = {}, diagTipPreAbd[10] = {};
+    // 끼인 쉬는 손가락 목표 섞기 (PH_REST_BLEND_MS): 섞는 비율, 마지막 끼인 목표(손 좌표 x, 건반 윗면 위 높이, 손 좌표 z)
+    float restBetweenW[10] = {}, restDipW[10] = {};
+    glm::vec3 restBetweenLocal[10] = {};
+    float lastKinMs = -1.0f;
     long abdDiffFixCount = 0;   // 이웃 벌림 차이 제한이 고친 쌍 수 (PH_ABD_DIFF)
 
     void initFinger() {
@@ -874,6 +904,10 @@ protected:
     void updateJacobianKinematics(float time, const std::vector<NoteEvent>& activeNotes,
                                   const std::vector<NoteEvent>& upcomingNotes = std::vector<NoteEvent>()) {
         const float nowMs = std::fmod(time * 1000.0f, songLengthMs);
+        // 직전 호출과의 시간 차 (목표 섞기용). 처음이거나 곡이 처음으로 돌아가면 0
+        const float kinDtMs = (lastKinMs < 0.0f || nowMs < lastKinMs) ? 0.0f : std::min(nowMs - lastKinMs, 100.0f);
+        lastKinMs = nowMs;
+        const float blendStep = (kRestBlendMs > 0.0f) ? kinDtMs / kRestBlendMs : 1.0f;
         // 프레임레이트와 무관한 보간을 위한 dt 계산 (긴 멈춤 후 손목이 순간이동하지 않도록 상한을 둠)
         static float lastTime = time;
         float dt = glm::clamp(time - lastTime, 0.0f, 0.1f);
@@ -1335,6 +1369,15 @@ protected:
                     wSum += w; fwdSum += w * pressFwd[j];
                 }
             }
+            // 양옆에서 누르는 가장 가까운 손가락 (엄지 포함). 둘 다 있으면 "끼인" 쉬는 손가락
+            int nbLo = -1, nbHi = -1;
+            if (f != 0) {
+                for (int k = f - 1; k >= 0; k--) if (pressingNow[h * 5 + k]) { nbLo = k; break; }
+                for (int k = f + 1; k < 5; k++) if (pressingNow[h * 5 + k]) { nbHi = k; break; }
+            }
+            const bool between = nbLo >= 0 && nbHi >= 0;
+            const bool betweenOn = between && (gRestBetween > 0 || gRestExtend > 0);
+            if (f != 0) restBetweenW[i] += std::clamp((betweenOn ? 1.0f : 0.0f) - restBetweenW[i], -blendStep, blendStep);
             auto restTipAt = [&](float keyTopY) {
                 const float drop = std::clamp(rootW.y - (keyTopY + kRestLift), 0.0f, 0.95f * reach);
                 float fwd = std::sqrt(reach * reach - drop * drop);   // MCP 만 돌려 이 높이에 맞춘 앞쪽 거리
@@ -1352,6 +1395,33 @@ protected:
                 // 뿌리 간격만큼 더 벌어졌다(약지 손끝이 중지에서 4.0 cm, 뿌리 간격 1.87 cm). fea4c8a 부터 있던 버그 (12/2 수정).
                 glm::vec3 tip = wristPos[h] + wristRot[h] * glm::vec3(hand[i].rootOffset.x + fwd, hand[i].rootOffset.y, restSplay(i, fwd));
                 tip.y = keyTopY + kRestLift;
+                // 끼인 쉬는 손가락의 목표를 손 좌표로 계산해 둔다 (끼임이 끝나도 섞는 동안 이 값을 쓴다)
+                if (betweenOn) {
+                    float fwdB = fwd, liftB = kRestLift;
+                    if (gRestExtend > 0) {           // 곧게 뻗은 길이로, 건반 위 kRestExtendLiftMm 높이 (이웃 깊이 따라가기 대신)
+                        liftB = kRestExtendLiftMm * 0.1f * kIkUnitPerCm;
+                        const float len = kRestExtendPct * 0.01f * fingerLen;
+                        const float dropE = std::clamp(rootW.y - (keyTopY + liftB), 0.0f, 0.9f * len);
+                        fwdB = std::sqrt(len * len - dropE * dropE);
+                    }
+                    float z = restSplay(i, fwdB);
+                    if (gRestBetween > 0) {          // 두 이웃 타건 목표 사이를 손가락 순서대로 나눈 자리
+                        const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[h]));
+                        const float zLo = (Rt * (pressTarget[h * 5 + nbLo] - wristPos[h])).z;
+                        const float zHi = (Rt * (pressTarget[h * 5 + nbHi] - wristPos[h])).z;
+                        z = glm::mix(zLo, zHi, float(f - nbLo) / float(nbHi - nbLo));
+                    }
+                    // 뿌리 기준 좌우 약 27도(0.5 = tan) 안으로. 곧게 뻗을 때는 비킨 만큼 앞쪽 거리를 줄여 뿌리 -> 손끝 거리를 유지
+                    const float dz = std::clamp(z - hand[i].rootOffset.z, -0.5f * fwdB, 0.5f * fwdB);
+                    if (gRestExtend > 0) fwdB = std::sqrt(std::max(0.0f, fwdB * fwdB - dz * dz));
+                    restBetweenLocal[i] = glm::vec3(hand[i].rootOffset.x + fwdB, liftB, hand[i].rootOffset.z + dz);
+                }
+                if (restBetweenW[i] > 0.0f) {
+                    const glm::vec3& Lb = restBetweenLocal[i];
+                    glm::vec3 tb = wristPos[h] + wristRot[h] * glm::vec3(Lb.x, hand[i].rootOffset.y, Lb.z);
+                    tb.y = keyTopY + Lb.y;
+                    tip = glm::mix(tip, tb, restBetweenW[i]);
+                }
                 return tip;
             };
             // 엄지: 손허리뼈가 기준 방향으로 기울고 맞섬 roll 이 있어 평면 계산이 맞지 않는다. MCP / IP 는 거의 편 5도로 두고
@@ -1390,6 +1460,7 @@ protected:
             if (tip.x > kBlackKeyStartX) tip = (f == 0) ? thumbRestTip(kBlackTopY) : restTipAt(kBlackTopY);
             desiredTargets[i] = tip;
         }
+        for (int i = 0; i < 10; i++) diagRestStage[0][i] = desiredTargets[i];
 
         // 2. 활성화된 Note 위치로 덮어쓰기
         for (const auto& note : activeNotes) {
@@ -1426,6 +1497,7 @@ protected:
                 desiredTargets[i] = glm::mix(desiredTargets[i], hover, closeness);
             }
         }
+        for (int i = 0; i < 10; i++) diagRestStage[1][i] = desiredTargets[i];
 
         // 2-1. [좌우 비켜나기] 누르는 손가락이 옆 건반을 치려고 쉬는 이웃의 줄로 꺾여 들어오면 손끝이 서로 엇갈렸다
         // (한쪽만 누르는 이웃 쌍 프레임의 20~36%에서 손끝 좌우 순서 뒤집힘). 손 좌표계에서 검지~소지의 손끝 좌우 위치가
@@ -1485,6 +1557,11 @@ protected:
         for (int i = 0; i < 10; i++) { diagDesired[i] = desiredTargets[i]; diagSmoothed[i] = smoothedTargets[i]; diagPressing[i] = false; }
         for (const auto& note : activeNotes)
             if (note.finger >= 1 && note.finger <= 5) diagPressing[note.hand * 5 + note.finger - 1] = true;
+        // 끝마디 연동 세기: 쉬는 검지~소지는 1 쪽으로, 누르는 손가락은 0 쪽으로 PH_REST_BLEND_MS 에 걸쳐 옮긴다
+        for (int i = 0; i < 10; i++) {
+            const bool couple = kRestDipRatio > 0.0f && (i % 5) != 0 && !diagPressing[i];
+            restDipW[i] += std::clamp((couple ? 1.0f : 0.0f) - restDipW[i], -blendStep, blendStep);
+        }
 
         // 3. 자코비안 IK 알고리즘 적용
         // [진단 결과] 이전 프레임의 각도로 웜스타트하면 한 번 나쁜 국소 최적해(관절이
@@ -1592,6 +1669,14 @@ protected:
                     W_inv[dofIndex_w++] = calcWInv(angle.z, limits.axialTwist.x, limits.axialTwist.y);
                 }
 
+                // [끝마디 연동] PIP 굽힘 열에 DIP 굽힘 열을 비율만큼 더해 한 관절처럼 움직이고, DIP 의 독립 움직임은 그만큼 줄인다
+                // (세기 cw = 1 이면 DIP = PIP x 비율, 0 이면 예전과 같다)
+                const float cw = (fingerIdx % 5 != 0) ? restDipW[fingerIdx] : 0.0f;
+                if (cw > 0.0f) {
+                    J_cols[3] += cw * kRestDipRatio * J_cols[6];
+                    W_inv[6] *= (1.0f - cw);
+                }
+
                 // 2. Weighted DLS 매트릭스 계산 (J * W^-1 * J^T)
                 glm::mat3 JWJt = glm::mat3(0.0f);
                 for (int i = 0; i < 9; i++) {
@@ -1622,6 +1707,7 @@ protected:
                     );
                     dofIndex += 3;
                 }
+                if (cw > 0.0f) dThetaPerJoint[2].x += cw * kRestDipRatio * dThetaPerJoint[1].x;
 
                 float maxStep = 0.1f;
                 float totalStepLenSq = glm::dot(dThetaPerJoint[0], dThetaPerJoint[0]) + glm::dot(dThetaPerJoint[1], dThetaPerJoint[1]) + glm::dot(dThetaPerJoint[2], dThetaPerJoint[2]);
@@ -1663,6 +1749,8 @@ protected:
             ikSolveCount[fingerIdx]++;
             if (!converged) ikFailCount[fingerIdx]++;
         }
+
+        for (int i = 0; i < 10; i++) diagTipPreAbd[i] = hand[i].joints[3].pos;
 
         // 3-1. [이웃 벌림 차이 제한] 손가락을 따로 풀어서, 한 손가락만 옆 건반으로 크게 꺾이면 쉬는 이웃과 엇갈렸다.
         // 이웃(검지-중지, 중지-약지, 약지-소지)의 뿌리 벌림 각 차이 d(+ = 벌어짐, - = 모임)를 [min, max] 안으로 넣는다.
@@ -1765,6 +1853,10 @@ public:
         float maxAngleStepDeg = 0.0f; long angleStepsOver20 = 0;
         float wristXMin = 1e9f, wristXMax = -1e9f, yawMin = 1e9f, yawMax = -1e9f, rollMin = 1e9f, rollMax = -1e9f;
         long arrCount[2] = {}, arrMiss[2] = {}; double arrErr[2] = {};   // 도착: 누른 지 [0, 50) / [50, 150) ms 손끝 오차
+        // 끼인 쉬는 손가락: 양옆(엄지 쪽 lo, 새끼 쪽 hi)에 누르는 손가락이 있는 프레임. key = lo*25 + g*5 + hi
+        // t = 손 좌표 좌우(z)에서 lo 손끝 0 ~ hi 손끝 1 사이 위치. 단계: 자기 줄, 미리 다가가기, 비켜나기(최종 목표), 보간 목표, 풀이 직후, 최종
+        struct Sandwich { long n = 0, skew = 0; double t[6] = {}, tRoot = 0, spreadCm = 0, flex[3] = {}, reach = 0, aboveKeyCm = 0; };
+        std::map<int, Sandwich> sandwich;
     };
 
     // 양손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md).
@@ -1841,6 +1933,57 @@ public:
                 if (flipped) ++D.ovFlip[f - 1];
                 if (dminCm < 1.0f) ++D.ovClose[f - 1];
                 if (flipped || dminCm < 1.0f) ++D.ovAny[f - 1];
+            }
+
+            // 끼인 쉬는 손가락 진단: 양옆에 누르는 손가락이 있을 때 좌우로 어디에 놓이나 (단계별), 모양
+            for (int g = 1; g < 4; ++g) {
+                if (diagPressing[b + g]) continue;
+                int lo = -1, hi = -1;
+                for (int k = g - 1; k >= 0; --k) if (diagPressing[b + k]) { lo = k; break; }
+                for (int k = g + 1; k < 5; ++k) if (diagPressing[b + k]) { hi = k; break; }
+                if (lo < 0 || hi < 0) continue;
+                auto lz = [&](const glm::vec3& p) { return zs * (Rt * (p - wristPos[h])).z; };   // + = 새끼 쪽 (양손 같은 뜻)
+                const float z0 = lz(hand[b + lo].joints[3].pos), z1 = lz(hand[b + hi].joints[3].pos);
+                if (std::abs(z1 - z0) < 1e-4f) continue;
+                auto T = [&](const glm::vec3& p) { return (lz(p) - z0) / (z1 - z0); };
+                ExportDiag::Sandwich& S = D.sandwich[lo * 25 + g * 5 + hi];
+                const int i = b + g;
+                const float tt[6] = { T(diagRestStage[0][i]), T(diagRestStage[1][i]), T(diagDesired[i]), T(diagSmoothed[i]),
+                                      T(diagTipPreAbd[i]), T(hand[i].joints[3].pos) };
+                ++S.n;
+                for (int k = 0; k < 6; ++k) S.t[k] += tt[k];
+                const float r0 = zs * hand[b + lo].rootOffset.z, r1 = zs * hand[b + hi].rootOffset.z;
+                const float tRoot = (zs * hand[i].rootOffset.z - r0) / (r1 - r0);
+                S.tRoot += tRoot;
+                if (std::abs(tt[5] - tRoot) > 0.25f) ++S.skew;
+                S.spreadCm += (z1 - z0) * cmPerUnit;
+                for (int j = 0; j < 3; ++j) S.flex[j] += -glm::degrees(hand[i].joints[j].angle.x);
+                const float len = kSegmentCm[g][0] + kSegmentCm[g][1] + kSegmentCm[g][2];
+                S.reach += glm::distance(hand[i].joints[0].pos, hand[i].joints[3].pos) * cmPerUnit / len;
+                S.aboveKeyCm += (hand[i].joints[3].pos.y - (-0.5f)) * cmPerUnit;
+                // PH_SANDWICH_DUMP=<파일> 이면 프레임별로 쓴다 (분석용)
+                static std::ofstream dump = [] {
+                    const char* path = std::getenv("PH_SANDWICH_DUMP");
+                    std::ofstream o; if (path) { o.open(path); o << "hand,frame,time_ms,lo,g,hi,t_lane,t_look,t_push,t_smooth,t_solved,t_final,t_root,spread_cm,mcp,pip,dip,above_key_cm,abd_lo,abd_g,abd_hi,dmin_lo_cm,dmin_hi_cm,tip_d_lo_cm,tip_d_hi_cm,pip_t\n"; }
+                    return o;
+                }();
+                if (dump.is_open()) {
+                    dump << h << "," << frame << "," << timeMs << "," << lo << "," << g << "," << hi;
+                    for (int k = 0; k < 6; ++k) dump << "," << tt[k];
+                    dump << "," << tRoot << "," << (z1 - z0) * cmPerUnit;
+                    for (int j = 0; j < 3; ++j) dump << "," << -glm::degrees(hand[i].joints[j].angle.x);
+                    dump << "," << (hand[i].joints[3].pos.y - (-0.5f)) * cmPerUnit;
+                    for (int k : { lo, g, hi }) dump << "," << zs * glm::degrees(hand[b + k].joints[0].angle.y);
+                    for (int k : { lo, hi }) {
+                        float dm = 1e9f;
+                        for (int u = 0; u < 3; ++u) for (int v = 0; v < 3; ++v)
+                            dm = std::min(dm, segmentDistance(hand[i].joints[u].pos, hand[i].joints[u + 1].pos, hand[b + k].joints[v].pos, hand[b + k].joints[v + 1].pos));
+                        dump << "," << dm * cmPerUnit;
+                    }
+                    for (int k : { lo, hi }) dump << "," << glm::distance(hand[i].joints[3].pos, hand[b + k].joints[3].pos) * cmPerUnit;
+                    dump << "," << (lz(hand[i].joints[2].pos) - lz(hand[b + lo].joints[2].pos)) / (lz(hand[b + hi].joints[2].pos) - lz(hand[b + lo].joints[2].pos));
+                    dump << "\n";
+                }
             }
 
             // 쉬는 손가락 진단: 손끝과 (a) IK가 이번 프레임에 쫓은 보간 목표, (b) 최종 대기 목표 사이 거리
@@ -2105,5 +2248,17 @@ protected:
                   << P << "wrist x (depth) range: " << D.wristXMin * cmPerUnit << " ~ " << D.wristXMax * cmPerUnit << " cm ("
                   << (D.wristXMax - D.wristXMin) * cmPerUnit << " cm), yaw " << D.yawMin << " ~ " << D.yawMax << ", roll " << D.rollMin << " ~ " << D.rollMax << " deg"
                   << std::endl;
+        // 끼인 쉬는 손가락 (양옆이 누르는 중): 좌우 위치 t (0 = 엄지 쪽 이웃 손끝, 1 = 새끼 쪽), 단계별 평균과 모양
+        for (const auto& [key, S] : D.sandwich) {
+            if (S.n < 10) continue;
+            const double n = static_cast<double>(S.n);
+            const int lo = key / 25, g = (key / 5) % 5, hi = key % 5;
+            std::cout << P << "SANDWICH " << fingerNames[g] << " between " << fingerNames[lo] << "+" << fingerNames[hi]
+                      << ": " << S.n << " frames, spread " << S.spreadCm / n << " cm | t lane " << S.t[0] / n << " look " << S.t[1] / n
+                      << " push " << S.t[2] / n << " smooth " << S.t[3] / n << " solved " << S.t[4] / n << " final " << S.t[5] / n
+                      << " (roots " << S.tRoot / n << ", off by > 0.25: " << 100.0 * S.skew / n << "%)"
+                      << " | flex MCP/PIP/DIP " << S.flex[0] / n << "/" << S.flex[1] / n << "/" << S.flex[2] / n
+                      << " reach " << S.reach / n << " tip above key " << S.aboveKeyCm / n << " cm" << std::endl;
+        }
     }
 };

@@ -99,6 +99,10 @@ IK 설정은 화면 앱과 같은 환경 변수로 바꿉니다. 아무것도 �
 | `PH_REACH_FIX` | 손목 도달 범위 보정 (roll 포함, 0 = 끔) | 1 |
 | `PH_IK_DUAL` | 두 출발점 IK (0 끔, 1 모든 손가락, 2 엄지만) | 2 |
 | `PH_ABD_DIFF` | 이웃 손가락 벌림 차이 제한 (0 = 끔) | 1 |
+| `PH_REST_BETWEEN` | 양옆이 누르는 쉬는 손가락을 두 이웃 사이(손가락 순서대로)에 둠 (0 = 자기 줄) | 1 |
+| `PH_REST_EXTEND` | 양옆이 누르는 쉬는 손가락을 곧게 뻗어 건반에서 띄움 (`PH_REST_EXTEND_PCT` 길이 %, `PH_REST_EXTEND_LIFT_MM` 높이) | 1 (92 %, 15 mm) |
+| `PH_REST_DIP_PCT` | 쉬는 손가락 끝마디 연동 DIP = PIP x % (0 = 끔) | 67 |
+| `PH_REST_BLEND_MS` | 위 목표 · 연동이 바뀔 때 섞는 시간 (ms) | 120 |
 | `PH_FINGERING_CSV` | `--fingering` 과 같음 (인자가 우선) | |
 
 Git Bash: `PH_WRIST_HEIGHT_MM=55 ./build/Release/ik_export.exe --out ...`
