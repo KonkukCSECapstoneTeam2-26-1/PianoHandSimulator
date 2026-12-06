@@ -19,11 +19,23 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "InputCoreTypes.h"
 #include "PianoKeyboardActor.generated.h"
 
 class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 class UPianoHandWristMotionComponent;
+class USkeletalMeshComponent;
+
+/** What pushes a key down. */
+UENUM(BlueprintType)
+enum class EPianoKeyPressMode : uint8
+{
+	/** The fingering schedule: a key goes down while its note is held, wherever the finger is. */
+	Schedule,
+	/** The fingers: a key goes down as far as a right-hand fingertip sinks below its top (any finger, any key). */
+	Contact,
+};
 
 UCLASS()
 class PIANOHAND_SIMULATOR_API APianoKeyboardActor : public AActor
@@ -72,9 +84,40 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press", meta = (ClampMin = "0.0", ClampMax = "3.0"))
 	float PressDepthCm = 1.0f;
 
-	/** Time to go fully down / up (s). */
+	/** Time to go fully down / up (s). Schedule mode. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press", meta = (ClampMin = "0.001", ClampMax = "0.3"))
 	float PressRampSeconds = 0.03f;
+
+	/**
+	 * Schedule = keys follow the fingering (default). Contact = keys follow the right-hand fingertips: a key goes down as
+	 * far as a nail tip (minus the pad) sinks below its top. In Contact mode the end of Play logs how many scheduled
+	 * notes were really touched and how many keys were pressed with no note ('[PianoKeyboard] contact ...').
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")
+	EPianoKeyPressMode PressMode = EPianoKeyPressMode::Schedule;
+
+	/** Key that switches Schedule <-> Contact during Play. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press")
+	FKey PressModeToggleKey = EKeys::P;
+
+	/** Switch Schedule <-> Contact (also bound to PressModeToggleKey in Play). */
+	UFUNCTION(BlueprintCallable, Category = "PianoKeyboard")
+	void TogglePressMode();
+
+	UFUNCTION(BlueprintCallable, Category = "PianoKeyboard")
+	void SetPressMode(EPianoKeyPressMode NewMode);
+
+	/** Contact: the finger pad's lowest point is this far below the nail tip (cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.5"))
+	float ContactPadDropCm = 0.3f;
+
+	/** Contact: a fingertip this far outside a key's width still presses it (half the pad width, cm). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.0", ClampMax = "1.5"))
+	float ContactLateralMarginCm = 0.3f;
+
+	/** Contact: a key counts as pressed (for the statistics) above this fraction of its travel. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Press|Contact", meta = (ClampMin = "0.05", ClampMax = "1.0"))
+	float ContactPressedFraction = 0.3f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PianoKeyboard|Look")
 	FLinearColor WhiteKeyColor = FLinearColor(0.85f, 0.84f, 0.80f);
@@ -94,6 +137,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 
 private:
 	struct FKeyInfo
@@ -104,7 +148,21 @@ private:
 		float Amount = 0.0f;       // 0 up .. 1 down
 		TArray<FVector2D> Holds;   // (start, end) s, sorted
 		int32 Cursor = 0;
+		// geometry in actor local cm, for Contact
+		bool bBlack = false;
+		float Y = 0.0f;            // lateral centre
+		float HalfWidth = 0.0f;
+		float FrontDepth = 0.0f;   // key starts here (white 0, black BlackFront)
+		float Top = 0.0f;          // unpressed top height
+		// Contact statistics
+		TArray<bool> HoldTouched;  // per Holds entry: a fingertip pressed this key during the note
+		bool bWasContactDown = false;
+		int32 StrayPresses = 0;    // contact presses that started with no note of this key held
 	};
+
+	void ApplyAmount(FKeyInfo& K);
+	void ContactTargets(TArray<float>& OutTarget) const;
+	void LogContactStats(double UpToTime) const;
 
 	void BuildKeys();
 	void PlaceUnderHand();
@@ -127,4 +185,6 @@ private:
 	TArray<FKeyInfo> KeyInfo;   // index = pitch - 21
 	float LateralSign = 1.0f;   // +1 when the IK lateral axis is the actor's +Y
 	double LastTime = -1.0;
+	double MaxTimeSeen = 0.0;
+	double ContactStartTime = -1.0;   // animation time Contact mode was switched on in this pass (statistics window)
 };

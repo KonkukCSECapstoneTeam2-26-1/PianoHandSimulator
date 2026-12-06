@@ -104,4 +104,5 @@ private:
 	double TimingReadSeconds = 0.0;
 	double TimingTotalSeconds = 0.0;
 	double TimingFrameSeconds = 0.0;
+	FVector3f LastRawCentroid = FVector3f::ZeroVector;
 };

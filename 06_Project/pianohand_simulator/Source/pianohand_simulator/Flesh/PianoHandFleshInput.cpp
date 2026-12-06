@@ -472,6 +472,13 @@ void UPianoHandFleshInputComponent::TickComponent(float DeltaTime, ELevelTick Ti
 		bDiagnosticsLogged = true;
 		LogDiagnostics(Positions);
 	}
+	if (bLogDiagnostics && TimingTicks + 1 >= 300)
+	{
+		// raw (Flesh-space) centroid, logged with the timing line: shows whether this Flesh moves at all
+		FVector3f C = FVector3f::ZeroVector;
+		for (const FVector3f& P : Positions) { C += P; }
+		LastRawCentroid = C / (float)Positions.Num();
+	}
 
 	// Flesh component space -> skinned component space
 	const FTransform FleshToSkinned = FleshComponent->GetComponentTransform().GetRelativeTransform(SkinnedComponent->GetComponentTransform());
@@ -512,9 +519,10 @@ void UPianoHandFleshInputComponent::TickComponent(float DeltaTime, ELevelTick Ti
 	TimingFrameSeconds += DeltaTime;
 	if (TimingTicks >= 300)
 	{
-		UE_LOG(LogPianoHand, Display, TEXT("[FleshInput] game thread, avg over %d ticks: read Flesh %.2f ms | whole tick %.2f ms | frame %.1f ms (%.1f FPS)"),
+		UE_LOG(LogPianoHand, Display, TEXT("[FleshInput] game thread, avg over %d ticks: read Flesh %.2f ms | whole tick %.2f ms | frame %.1f ms (%.1f FPS) | %s raw centroid %s"),
 			TimingTicks, 1000.0 * TimingReadSeconds / TimingTicks, 1000.0 * TimingTotalSeconds / TimingTicks,
-			1000.0 * TimingFrameSeconds / TimingTicks, TimingFrameSeconds > 0.0 ? TimingTicks / TimingFrameSeconds : 0.0);
+			1000.0 * TimingFrameSeconds / TimingTicks, TimingFrameSeconds > 0.0 ? TimingTicks / TimingFrameSeconds : 0.0,
+			*GetNameSafe(GetOwner()), *LastRawCentroid.ToString());
 		TimingTicks = 0;
 		TimingReadSeconds = TimingTotalSeconds = TimingFrameSeconds = 0.0;
 	}
@@ -523,6 +531,22 @@ void UPianoHandFleshInputComponent::TickComponent(float DeltaTime, ELevelTick Ti
 void UPianoHandFleshInputComponent::LogDiagnostics(const TArray<FVector3f>& FleshPositions) const
 {
 	UE_LOG(LogPianoHand, Display, TEXT("[FleshInput] first frame: %d Flesh positions for '%s'"), FleshPositions.Num(), *TargetMeshName.ToString());
+
+	// Where things are: which actors, their world transforms, the raw Flesh centroid and the dynamic collection object
+	// (two Flesh actors must not share it). Used to debug a second (duplicated / mirrored) Flesh actor.
+	{
+		FVector3f Centroid = FVector3f::ZeroVector;
+		for (const FVector3f& P : FleshPositions) { Centroid += P; }
+		Centroid /= (float)FMath::Max(1, FleshPositions.Num());
+		const UDeformableTetrahedralComponent* Tet = Cast<UDeformableTetrahedralComponent>(Flesh.Get());
+		const FTransform FleshXf = Flesh->GetComponentTransform();
+		const FTransform SkinXf = Skinned->GetComponentTransform();
+		UE_LOG(LogPianoHand, Display, TEXT("[FleshInput] %s: Flesh %s.%s at %s scale %s | skinned %s.%s at %s scale %s | raw centroid %s (as world via Flesh: %s) | dynamic collection %p sim space %d"),
+			*GetNameSafe(GetOwner()), *GetNameSafe(Flesh->GetOwner()), *Flesh->GetName(), *FleshXf.GetLocation().ToString(), *FleshXf.GetScale3D().ToString(),
+			*GetNameSafe(Skinned->GetOwner()), *Skinned->GetName(), *SkinXf.GetLocation().ToString(), *SkinXf.GetScale3D().ToString(),
+			*Centroid.ToString(), *FleshXf.TransformPosition(FVector(Centroid)).ToString(),
+			Tet ? (const void*)Tet->GetDynamicCollection() : nullptr, Tet ? (int32)Tet->SimulationSpace.SimSpace.GetValue() : -1);
+	}
 
 #if WITH_EDITOR
 	const USkeletalMesh* Mesh = Skinned.IsValid() ? Skinned->GetSkeletalMeshAsset() : nullptr;
