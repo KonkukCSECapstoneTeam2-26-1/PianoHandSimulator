@@ -56,8 +56,6 @@ NotForCommit/
 # Flesh 시뮬레이션 녹화 결과(Geometry Cache). 100MB 초과로 푸시 불가, 재생성 방법은 Docs/Kyungmin/4.4 참조
 06_Project/pianohand_simulator/Content/PianoHand/FleshAssets/GC_*.uasset
 
-# 구매한 스캔 팩에서 구운 텍스처 — 재배포 금지 라이선스, 저장소에 올리지 않음
-06_Project/pianohand_simulator/Content/PianoHand/Textures/Scan/
 
 # 렌더링한 WAV 음원. tools/render_audio.py 로 결과 JSON 에서 언제든 재생성된다.
 # 4곡만 96MB 라 저장소에 둘 물건이 아니다 (GitHub 권고 저장소 크기 1GB).
