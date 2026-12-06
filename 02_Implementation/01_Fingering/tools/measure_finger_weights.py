@@ -632,7 +632,7 @@ def sweep(configs, files, nmap, notes_midi):
             sm, worst, tot, floor, layers = score_match(
                 agg["score_path"], nmap, notes_midi)
             if base is None:
-                base = dict(notes=agg["notes"], mgen=mgen, sm=sm,
+                base = dict(notes=agg["notes"], mgen=mgen, sm=sm, hands=hands,
                             hfloor=hfloor, lmean=lmean,
                             split=agg["split"], worst=worst, floor=floor,
                             b9=agg["b9"],
@@ -644,7 +644,25 @@ def sweep(configs, files, nmap, notes_midi):
                 flags.append(f"유실+{base['notes'] - agg['notes']}")
             if mgen is not None and base["mgen"] is not None \
                     and mgen < base["mgen"] - 1e-9:
-                flags.append(f"Mgen-{(base['mgen'] - mgen) * 100:.1f}pp")
+                flags.append(f"(Mgen{(mgen - base['mgen']) * 100:+.1f}pp)")
+            # 기준 코퍼스는 **칸별**로 본다. 총량 Mgen 하락을 타협 불가
+            # 조건으로 쓰면 이 프로젝트의 원칙(총량으로 판단하지 않는다 —
+            # 지표 과제 12)을 스스로 어긴다. 2026-12-06 의 d3 시험에서
+            # 총량 -1.7pp 가 전부 ref_02_block_chords 한 칸(L -11.1 ·
+            # R -16.7)에서 나왔고 나머지 8칸은 ±0.0 이었다. 총량만 보면
+            # '전반적 악화' 로 읽히지만 실제로는 한 음형의 교재 운지가
+            # 깨진 것이다. 어느 칸이 깨졌는지를 말해야 원인을 찾을 수 있다.
+            if hands and base.get("hands"):
+                drop = sorted(
+                    ((k, base["hands"][k] - v) for k, v in hands.items()
+                     if k in base["hands"] and v < base["hands"][k] - 1e-9),
+                    key=lambda x: -x[1])
+                if drop:
+                    flags.append("칸퇴행 " + " ".join(
+                        "%s%s-%.1f" % (k[0].replace("ref_", "").split("_")[0],
+                                       k[1], d * 100)
+                        for k, d in drop[:3])
+                        + (" +%d칸" % (len(drop) - 3) if len(drop) > 3 else ""))
             if agg["split"] > base["split"]:
                 flags.append(f"B14+{agg['split'] - base['split']}")
             if agg["b9"] > base["b9"]:
@@ -714,7 +732,11 @@ def sweep(configs, files, nmap, notes_midi):
         engine.HAND_SHAPE_TOLERANCE = base_tol
         shutil.rmtree(work, ignore_errors=True)
     print("-" * 142)
-    print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
+    print(" 하드 0 · 유실 없음 · 칸퇴행 없음 · B14 악화 없음 은 타협 불가 조건이다.")
+    print(" ※ 기준 코퍼스는 총량(Mgen)이 아니라 **칸별**로 본다 — 총량을")
+    print("   조건으로 쓰면 과제 12(총량으로 판단하지 않는다)를 스스로 어긴다.")
+    print("   2026-12-06 d3 시험에서 총량 -1.7pp 가 전부 ref_02 한 칸에서")
+    print("   나왔고 나머지 8칸은 ±0.0 이었다. 'Mgen' 열은 참고값이다.")
     print()
     print(" ※ '최저층' 이 주 지표다 — 정답 손가락 다섯 층 중 가장 낮은 정확도.")
     print("   총합이 평평해도 층별로는 교환이 일어난다. 2026-12-06 에 총합")
