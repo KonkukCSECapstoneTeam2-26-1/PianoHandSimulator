@@ -1,0 +1,22 @@
+{
+  "id": "prelude_mi_mineur",
+  "name": "prelude-mi-mineur",
+  "source_midi": "C:\\Users\\PC\\Fork_Git\\PianoHandSimulator\\02_Implementation\\01_Fingering\\assets\\midi\\prelude-mi-mineur.mid",
+  "made": "2026-12-06T17:44:46",
+  "commits": {
+    "fingering": "80fecee",
+    "ik": "46e4245"
+  },
+  "fps": 30,
+  "notes": 603,
+  "length_s": 125.83,
+  "music_end_s": 125.29,
+  "fingering_csv": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur_datatable.csv",
+  "right_joints_csv": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur_joints.csv",
+  "right_wrist_csv": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur_wrist.csv",
+  "left_joints_csv": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur_L_as_r_joints.csv",
+  "left_wrist_csv": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur_L_wrist.csv",
+  "audio_wav": "Data/Songs/prelude_mi_mineur/prelude_mi_mineur.wav",
+  "audio_s": 125.85,
+  "seconds": 3.0
+}

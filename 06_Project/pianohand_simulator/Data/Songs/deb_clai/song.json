@@ -1,0 +1,22 @@
+{
+  "id": "deb_clai",
+  "name": "deb_clai",
+  "source_midi": "C:\\Users\\PC\\Fork_Git\\PianoHandSimulator\\02_Implementation\\01_Fingering\\assets\\midi\\deb_clai.mid",
+  "made": "2026-12-06T17:44:29",
+  "commits": {
+    "fingering": "80fecee",
+    "ik": "46e4245"
+  },
+  "fps": 30,
+  "notes": 1491,
+  "length_s": 248.23,
+  "music_end_s": 247.68,
+  "fingering_csv": "Data/Songs/deb_clai/deb_clai_datatable.csv",
+  "right_joints_csv": "Data/Songs/deb_clai/deb_clai_joints.csv",
+  "right_wrist_csv": "Data/Songs/deb_clai/deb_clai_wrist.csv",
+  "left_joints_csv": "Data/Songs/deb_clai/deb_clai_L_as_r_joints.csv",
+  "left_wrist_csv": "Data/Songs/deb_clai/deb_clai_L_wrist.csv",
+  "audio_wav": "Data/Songs/deb_clai/deb_clai.wav",
+  "audio_s": 248.24,
+  "seconds": 6.5
+}

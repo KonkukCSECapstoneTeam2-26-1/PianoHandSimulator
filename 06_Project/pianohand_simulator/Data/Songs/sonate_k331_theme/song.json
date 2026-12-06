@@ -1,0 +1,22 @@
+{
+  "id": "sonate_k331_theme",
+  "name": "sonate-k331-theme",
+  "source_midi": "C:\\Users\\PC\\Fork_Git\\PianoHandSimulator\\02_Implementation\\01_Fingering\\assets\\midi\\sonate-k331-theme.mid",
+  "made": "2026-12-06T17:44:52",
+  "commits": {
+    "fingering": "80fecee",
+    "ik": "46e4245"
+  },
+  "fps": 30,
+  "notes": 480,
+  "length_s": 76.97,
+  "music_end_s": 76.43,
+  "fingering_csv": "Data/Songs/sonate_k331_theme/sonate_k331_theme_datatable.csv",
+  "right_joints_csv": "Data/Songs/sonate_k331_theme/sonate_k331_theme_joints.csv",
+  "right_wrist_csv": "Data/Songs/sonate_k331_theme/sonate_k331_theme_wrist.csv",
+  "left_joints_csv": "Data/Songs/sonate_k331_theme/sonate_k331_theme_L_as_r_joints.csv",
+  "left_wrist_csv": "Data/Songs/sonate_k331_theme/sonate_k331_theme_L_wrist.csv",
+  "audio_wav": "Data/Songs/sonate_k331_theme/sonate_k331_theme.wav",
+  "audio_s": 76.99,
+  "seconds": 1.6
+}
