@@ -295,6 +295,60 @@ STAGE_SSH = (
 )
 
 
+#: 화음 손 모양 x 포화된 연결 항. 2026-12-06 측정의 처방이다.
+#:
+#: 근거: 달빛 838음에서 **화음(동시) 2-3 쌍이 악보 4.5% 대 엔진 10.3%** 로
+#: 2.3배다(손 배정 일치 808음에서도 4.5% 대 10.4%). 선율(연속) 쪽은
+#: ss=16 적용으로 14.1% 대 15.1% 까지 맞췄으나 화음은 움직이지 않았다 —
+#: 22 §7.7 에 적어둔 그대로다. 절제 감사에서 손 모양(화음)의 결정권이
+#: 3.0% 뿐이라 가중치 1.0 으로는 사정거리가 없다.
+#:
+#: 기존 STAGE_HS 와 조건이 다르다: 그 14개 기각은 공식이 sum·d4=6 이던
+#: 시절이고, 지금은 hinge·d4=4·ss=16 이다. hinge 는 허용폭 안을 공짜로
+#: 두므로 "모두 조금씩 벌어진" 운지를 싸게 만들던 sum 의 결함이 없다.
+#: 크기도 작아졌으니 가중치는 더 올려야 한다.
+BASE_NOW = dict(BASE, d4=4, ss=16.0, tol=1.0, form="hinge", hs=1.0)
+
+STAGE_HS2 = (
+    ("기준 hinge hs=1", BASE_NOW),
+    ("hs=2", dict(BASE_NOW, hs=2.0)),
+    ("hs=4", dict(BASE_NOW, hs=4.0)),
+    ("hs=8", dict(BASE_NOW, hs=8.0)),
+    ("hs=16", dict(BASE_NOW, hs=16.0)),
+    ("hs=32", dict(BASE_NOW, hs=32.0)),
+    ("am=16", dict(BASE_NOW, am=16.0)),
+    ("hs=4 am=16", dict(BASE_NOW, hs=4.0, am=16.0)),
+    ("hs=8 am=16", dict(BASE_NOW, hs=8.0, am=16.0)),
+    ("hs=16 am=16", dict(BASE_NOW, hs=16.0, am=16.0)),
+    ("hs=8 am=12", dict(BASE_NOW, hs=8.0, am=12.0)),
+    ("hs=16 am=12", dict(BASE_NOW, hs=16.0, am=12.0)),
+)
+
+
+#: 중지 축 — 2026-12-06 재시험. 예전 기각(22 §7.3: 최저층 30.2->27.6% ·
+#: 간격 +11.9pp)은 sum 공식 · d4=6 · ss=0 시절이다. 지금은 hinge · d4=4 ·
+#: ss=16 이고 최저층이 40.5% · 간격 8.05% 로 기준 자체가 다르다.
+#:
+#: 근거: 달빛 838음을 화음/선율로 쪼개 보면 중지 과용이 **양쪽 같은 방향**이다
+#: (화음 15.2% 대 20.1% · 선율 19.2% 대 23.2%). 검지는 양쪽 모자라고
+#: (21.5 대 17.6 · 26.5 대 23.9), 약지는 양쪽 이미 맞다(17.0 대 17.8 ·
+#: 11.0 대 12.0). d2 = d3 = 0 이라 검지와 중지를 가르는 항이 하나도 없다.
+#: 2-4 쌍 부족(-7.3pp)의 원인은 약지 회피가 아니라 중지 대체였다.
+STAGE_D3 = (
+    ("기준 d3=0", BASE_NOW),
+    ("d3=1", dict(BASE_NOW, d3=1)),
+    ("d3=2", dict(BASE_NOW, d3=2)),
+    ("d3=3", dict(BASE_NOW, d3=3)),
+    ("d3=1 d5=2", dict(BASE_NOW, d3=1, d5=2)),
+    ("d3=2 d5=2", dict(BASE_NOW, d3=2, d5=2)),
+    ("d3=2 d5=1", dict(BASE_NOW, d3=2, d5=1)),
+    ("d3=1 d4=3", dict(BASE_NOW, d3=1, d4=3)),
+    ("d3=2 d4=3", dict(BASE_NOW, d3=2, d4=3)),
+    ("d3=2 hs=2", dict(BASE_NOW, d3=2, hs=2.0)),
+    ("d3=2 hs=4", dict(BASE_NOW, d3=2, hs=4.0)),
+)
+
+
 STAGE_FORM = (
     ("기준 sum hs=1", BASE),
 ) + tuple(
@@ -652,7 +706,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss", "hs", "form", "ssh"),
+                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -668,7 +722,9 @@ def main(argv):
                 "pos": STAGE_POS, "pb": STAGE_PB,
                 "ss": STAGE_SS, "hs": STAGE_HS,
                 "form": STAGE_FORM,
-                "ssh": STAGE_SSH}
+                "ssh": STAGE_SSH,
+                "hs2": STAGE_HS2,
+                "d3b": STAGE_D3}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0
