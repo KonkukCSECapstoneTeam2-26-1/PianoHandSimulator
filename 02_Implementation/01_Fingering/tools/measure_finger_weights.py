@@ -373,6 +373,25 @@ STAGE_CDS = (
 )
 
 
+#: 화음 허용폭 — 연속 항과 분리해 내린다. 2026-12-06 측정의 처방이다.
+#: 근거: shared_constants.CHORD_SHAPE_TOLERANCE 주석. 허용폭 1.0 이 좁은
+#: 화음에서 건너뛴 쌍의 서열(3-5 0.23 / 1-3 0.86 / 2-4 0.94)을 동점으로
+#: 뭉갠다. tol 을 올리는 쪽(2.0)은 이미 악화로 확인됐다(22 §7.9.2).
+STAGE_CTOL = (
+    ("기준 ctol=1", BASE_NOW),
+) + tuple(
+    ("ctol=%g" % t, dict(BASE_NOW, ctol=t))
+    for t in (0.5, 0.25, 0.0)
+) + tuple(
+    ("ctol=%g hs=%g" % (t, hs), dict(BASE_NOW, ctol=t, hs=hs))
+    for t in (0.5, 0.0)
+    for hs in (2.0, 4.0)
+) + (
+    ("ctol=0 hs=8", dict(BASE_NOW, ctol=0.0, hs=8.0)),
+    ("ctol=0 form=max hs=2", dict(BASE_NOW, ctol=0.0, form="max", hs=2.0)),
+)
+
+
 STAGE_FORM = (
     ("기준 sum hs=1", BASE),
 ) + tuple(
@@ -414,6 +433,8 @@ def apply_cfg(cfg):
         "tol", shared_constants.HAND_SHAPE_TOLERANCE)
     engine.CHORD_DIFFICULTY_SCALE = cfg.get(
         "cds", shared_constants.CHORD_DIFFICULTY_SCALE)
+    engine.CHORD_SHAPE_TOLERANCE = cfg.get(
+        "ctol", shared_constants.CHORD_SHAPE_TOLERANCE)
 
 
 def midi_files(quick=False):
@@ -732,7 +753,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b", "cds"),
+                             "pos", "pb", "ss", "hs", "form", "ssh", "hs2", "d3b", "cds", "ctol"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -751,7 +772,8 @@ def main(argv):
                 "ssh": STAGE_SSH,
                 "hs2": STAGE_HS2,
                 "d3b": STAGE_D3,
-                "cds": STAGE_CDS}
+                "cds": STAGE_CDS,
+                "ctol": STAGE_CTOL}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0

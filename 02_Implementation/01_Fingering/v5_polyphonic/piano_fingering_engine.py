@@ -85,6 +85,7 @@ ROLE_AFFINITY_CHORD_ONLY = shared_constants.ROLE_AFFINITY_CHORD_ONLY
 HAND_SHAPE_PENALTY = shared_constants.HAND_SHAPE_PENALTY
 HAND_SHAPE_FORM = shared_constants.HAND_SHAPE_FORM
 HAND_SHAPE_TOLERANCE = shared_constants.HAND_SHAPE_TOLERANCE
+CHORD_SHAPE_TOLERANCE = shared_constants.CHORD_SHAPE_TOLERANCE
 
 #: 손가락 쌍의 '자연 간격' (반음). 실측 손의 기준 자세 손끝 위치에서 나온다.
 #: 오른손 기준이지만 간격의 절댓값이므로 양손 공통이다.
@@ -159,6 +160,15 @@ def connection_decay(prev_notes, curr_notes):
 
 
 
+
+def _chord_tol():
+    """화음 손 모양의 허용폭. None 이면 연속 항과 같은 값을 쓴다.
+
+    근거: shared_constants.CHORD_SHAPE_TOLERANCE 주석.
+    """
+    return (HAND_SHAPE_TOLERANCE if CHORD_SHAPE_TOLERANCE is None
+            else CHORD_SHAPE_TOLERANCE)
+
 def difficulty_sum(f_tuple):
     """약한 손가락 벌점 합. 화음(2음 이상)에서는 배율을 적용한다.
 
@@ -196,9 +206,10 @@ def hand_shape_cost(notes, fingers):
     if HAND_SHAPE_FORM == "max":
         return max(devs)
     if HAND_SHAPE_FORM == "hinge":
-        return sum(d for d in (x - HAND_SHAPE_TOLERANCE for x in devs) if d > 0.0)
+        tol = _chord_tol()
+        return sum(d for d in (x - tol for x in devs) if d > 0.0)
     if HAND_SHAPE_FORM == "maxhinge":
-        return max(0.0, max(devs) - HAND_SHAPE_TOLERANCE)
+        return max(0.0, max(devs) - _chord_tol())
     return sum(devs)
 
 # 포지션(5지 묶음) 전환 임계값 (반음)
