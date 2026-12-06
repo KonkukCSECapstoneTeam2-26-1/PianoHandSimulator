@@ -11,6 +11,8 @@ exec(open(unreal.Paths.project_dir() + 'Scripts/run_ik_import_deb_clai.py').read
 |---|---|---|
 | `deb_clai_joints.csv` | 손가락 관절 각도 (기준 자세 대비 변화량, 형식은 `Docs/Kyungmin/IK_Handoff_Format.md`) | 위 임포트 스크립트 → `A_IK_DebClai` |
 | `deb_clai_wrist.csv` | 손목 위치·회전 | 손목 회전: 임포트 스크립트 / 손목 위치: `PH_MH_Hand` 의 `PianoHandWristMotionComponent`(`WristCsv`) → 건반 배치·손목 이동 |
+| `deb_clai_L_joints.csv` | 왼손 관절 각도 (뼈 이름 `_l`, 부호는 오른손과 같은 해부학 기준) | (임포터 왼손 지원 예정 → `A_IK_DebClai_L`) |
+| `deb_clai_L_wrist.csv` | 왼손 손목 위치·회전 (오른손과 같은 IK 좌표계) | (왼손 손목 이동 연결 예정) |
 
 ---
 
@@ -62,7 +64,9 @@ UE 에서 손(또는 건반)만 옮기면 손끝이 같은 거리만큼 건반 �
    - 첫 줄 `wrist base height ... mm above white keys, wrist reach ... mm`: 준 값이 들어갔는지
    - `WRIST height`: 손목의 건반 위 평균 높이, 손가락 관절이 손목보다 위로 올라온 프레임 비율
    - `thumb / index / ... : tip error >= 1 cm`, `KEY ...`: 손끝이 건반에 닿는 비율
-4. `ik_joints.csv` / `ik_wrist.csv` 를 이 폴더의 `deb_clai_joints.csv` / `deb_clai_wrist.csv` 로 복사하고
+4. `ik_joints.csv` / `ik_wrist.csv` 를 이 폴더의 `deb_clai_joints.csv` / `deb_clai_wrist.csv` 로,
+   `ik_joints_L.csv` / `ik_wrist_L.csv` 를 `deb_clai_L_joints.csv` / `deb_clai_L_wrist.csv` 로 복사하고
+   (왼손 진단은 출력의 `[Export L]` 줄, 검증은 `_l,` 을 `_r,` 로 바꾼 사본으로)
    `python Scripts/check_ik_csv.py Data/IKExport/deb_clai_joints.csv Data/IKExport/deb_clai_wrist.csv` (RESULT OK 확인)
 5. 위 "새 CSV 를 받았을 때 할 일" 그대로.
 
@@ -71,7 +75,34 @@ UE 에서 손(또는 건반)만 옮기면 손끝이 같은 거리만큼 건반 �
 
 ---
 
-## 현재 버전 (2026-12-02, 5차) — 쉬는 약지를 중지 가까이
+## 현재 버전 (2026-12-06, 6차) — 왼손 추가, 운지법 갱신 반영
+
+- **왼손 CSV 추가** (`Docs/Kyungmin/Left_Hand_IK_Export_Request.md` 요청). 형식·부호는 `Docs/Kyungmin/IK_Handoff_Format.md` 1절
+  - 뼈 이름 `_l`. `abd_deg` · `twist_deg` 는 IK 왼손(거울상)에서 부호를 뒤집어 **오른손과 같은 해부학 부호**(abd + = 엄지 쪽). `flex_deg`, 손목 yaw / roll 은 원래 같은 부호
+  - 손목 위치는 거울 변환 없이 오른손과 같은 IK 좌표계. 왼손 평균 x −3.53 / y 3.38 / z 0.09 cm (오른손 z 18.32 cm)
+- **오른손도 다시 내보냈다.** 12/2 이후 deb_clai 운지법이 바뀌어(`7da4d9f`, `e37742b`, `dbf65f2`) 저장소의 오른손 CSV 가 지금 운지법과 달랐다.
+  양손이 같은 운지법·같은 실행에서 나와야 건반 위 상대 위치가 맞는다. **`A_IK_DebClai` 재임포트 필요**
+  - 오른손 평균 위치 변화 (IK 축): 앞 +0.25, 위 −0.03, 옆 −0.11 cm. `bPlaceUnderHand` 면 할 일 없음
+- IK 코드 변경 없음(풀이 동일). 내보내기만 양손으로, 진단도 손마다(`[Export]` 오른손 / `[Export L]` 왼손)
+- `Scripts/check_ik_csv.py`: 양손 RESULT OK (왼손은 `_l` → `_r` 사본으로)
+
+| 지표 (deb_clai, 운지 오른손 714음 / 왼손 777음) | 오른손 | 왼손 |
+|---|---|---|
+| 손끝 오차 1 cm 이상: 엄지 / 검지 / 중지 / 약지 / 새끼 | 17.4 / 5.9 / 12.6 / 40.7 / 20.0% | 28.3 / 7.2 / 27.5 / 5.5 / **46.6**% |
+| 전체 손끝 평균 오차 | 0.51 cm | 0.65 cm |
+| 새끼 검은 건반 1 cm 이내 | 88.0% | **49.5%** |
+| 이웃 손가락 겹침 / IK 미수렴 | 6.9 / 27.3% | 5.4 / 28.2% |
+| 손가락 관절이 손목 위인 프레임 | 27.4% | 28.2% |
+| 쉬는 새끼 거의 다 편 프레임 (> 0.9) | 84.6% | 79.5% |
+| 인접 프레임 최대 관절 변화 (20도 넘는 횟수) | 77.3도 (1293) | 84.5도 (1999) |
+| 손목 yaw / roll 범위 | −1.9 ~ 20 / ±6도 | −2.8 ~ 20 / ±6도 |
+
+- **왼손 남은 문제** (튜닝은 오른손 기준이었다)
+  - 새끼가 가장 나쁘다: 누를 때 뿌리→목표 / 길이 1.02(오른손 0.95), 58.9% 프레임이 0.95 초과, 옆으로 0.82 cm 모자람(새끼 쪽). 검은 건반이 많다(1750 중 1150)
+  - 엄지·중지 실패 28% 안팎. 약지는 오른손과 반대로 좋다(오른손은 약지가 검은 건반을 주로 누른다)
+  - IK 왼손 엄지 CMC twist 한계(0~15도)가 거울상이 아니라 왼손 엄지 twist 가 해부학적으로 반대쪽(CSV −15~0도)이다. 한계를 거울로 고치면 왼손 엄지 풀이가 바뀐다
+
+## 이전 버전 (2026-12-02, 5차) — 쉬는 약지를 중지 가까이
 
 - 버그 수정: 쉬는 손가락 목표에 뿌리 좌우 위치가 두 번 더해져(`restTipAt`, `fea4c8a` 부터) 쉬는 검지·약지·소지가 뿌리 간격만큼 더 벌어졌다.
   약지는 그 자리까지 닿으려고 쭉 뻗었다.

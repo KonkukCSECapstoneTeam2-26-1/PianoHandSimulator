@@ -585,7 +585,7 @@ public:
         initPianoKeyboard();
         initVulkan();
         if (std::getenv("PH_EXPORT_CSV")) {            // 환경 변수 PH_EXPORT_CSV 가 있을 때만 내보낸다
-            exportJointAnglesCsv("ik_joints.csv", "ik_wrist.csv");
+            exportJointAnglesCsv("ik_joints.csv", "ik_wrist.csv", "ik_joints_L.csv", "ik_wrist_L.csv");
             if (std::getenv("PH_EXPORT_ONLY")) {       // PH_EXPORT_ONLY 도 있으면 화면 루프 없이 바로 종료
                 cleanup();
                 return;
@@ -2590,30 +2590,9 @@ private:
         memcpy(vertexBufferMapped, vertices.data(), sizeof(Vertex) * vertices.size());
     }
 
-    // 오른손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md)
-    void exportJointAnglesCsv(const std::string& jointsPath, const std::string& wristPath, float fps = 30.0f) {
-        const float cmPerUnit = 1.0f / kIkUnitPerCm;          // IK 1 단위 = 5.11 cm
-        static const char* fingerNames[5] = { "thumb", "index", "middle", "ring", "pinky" };
-        static const char* jointSuffix[3] = { "01", "02", "03" };   // joints[0..2] -> _01_r, _02_r, _03_r
-
-        std::ofstream jf(jointsPath), wf(wristPath);
-        if (!jf || !wf) { std::cerr << "[Export] cannot open output files" << std::endl; return; }
-        jf << "frame,time_ms,bone,flex_deg,abd_deg,twist_deg\n";
-        wf << "frame,time_ms,x_cm,y_cm,z_cm,yaw_deg,pitch_deg,roll_deg\n";
-        jf << std::fixed << std::setprecision(4);
-        wf << std::fixed << std::setprecision(4);
-
-        std::cout << "[Export] palm " << (gUsePalm ? "on" : "off") << ", wrist rotation " << (gUseWristRotation ? "on" : "off")
-                  << ", wrist depth gain " << kWristDepthGain << ", abd diff limit mode " << gAbdDiffMode
-                  << " [" << kAbdDiffMinDeg << ", " << kAbdDiffMaxDeg << "] deg"
-                  << ", wrist base height " << (kWristBaseY - kWhiteKeyTopY) / kIkUnitPerCm * 10.0f << " mm above white keys"
-                  << ", wrist reach " << kWristReachMargin / kIkUnitPerCm * 10.0f << " mm" << std::endl;
-        abdDiffFixCount = 0;
-
-        const float innerHz = 60.0f;                                   // 화면에서 보이는 움직임과 같은 갱신 속도
-        const int subSteps = static_cast<int>(innerHz / fps);          // 30 FPS 기록이면 2
-        const int frames = static_cast<int>(std::ceil(songLengthMs / 1000.0f * fps));
-        long pressCount[5] = {}, missCount[5] = {};                    // 오른손 손가락별 손끝 정확도 (누른 프레임 기준)
+    // 내보내기 진단 누적값 (손 하나). 왼손 값 중 좌우 방향이 있는 것(벌림, 손 좌표 옆 성분)은 오른손과 같은 뜻으로 뒤집어 센다.
+    struct ExportDiag {
+        long pressCount[5] = {}, missCount[5] = {};                    // 손가락별 손끝 정확도 (누른 프레임 기준)
         double errSumCm[5] = {};
         double errMaxCm = 0.0;
         long restCount[5] = {}, restMissS[5] = {}, restMissD[5] = {};
@@ -2630,10 +2609,191 @@ private:
         std::vector<float> wristOverCm; long wristOverAt[5][4] = {}; double wristAboveKeyCmSum = 0.0;   // 손목 높이 진단
         long thumbHypN[2] = {}, thumbHyp[2][2] = {}, thumbHyp10[2][2] = {};   // [누름/쉼][MCP/IP] 젖힘 프레임
         std::vector<float> thumbRestClearCm;   // 쉬는 엄지 뼈대(MCP/IP/끝) 최저점의 흰 건반 윗면 위 높이 (cm)
-        for (int f = 5; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
-        float prevAngles[5][3][3] = {}; bool havePrev = false;         // 인접 프레임 관절 각도 변화
+        float prevAngles[5][3][3] = {};        // 인접 프레임 관절 각도 변화
         float maxAngleStepDeg = 0.0f; long angleStepsOver20 = 0;
         float wristXMin = 1e9f, wristXMax = -1e9f, yawMin = 1e9f, yawMax = -1e9f, rollMin = 1e9f, rollMax = -1e9f;
+    };
+
+    // 양손 관절 각도와 손목 자세를 30 FPS CSV로 저장한다 (형식: IK_Handoff_Format.md).
+    // 오른손 -> jointsPath / wristPath (뼈 이름 _r), 왼손 -> jointsPathL / wristPathL (뼈 이름 _l).
+    // 진단 통계는 손마다 낸다: 오른손 "[Export]", 왼손 "[Export L]".
+    void exportJointAnglesCsv(const std::string& jointsPath, const std::string& wristPath,
+                              const std::string& jointsPathL, const std::string& wristPathL, float fps = 30.0f) {
+        const float cmPerUnit = 1.0f / kIkUnitPerCm;          // IK 1 단위 = 5.11 cm
+        static const char* fingerNames[5] = { "thumb", "index", "middle", "ring", "pinky" };
+        static const char* jointSuffix[3] = { "01", "02", "03" };   // joints[0..2] -> _01_r, _02_r, _03_r
+
+        std::ofstream jf(jointsPath), wf(wristPath), jfL(jointsPathL), wfL(wristPathL);
+        if (!jf || !wf || !jfL || !wfL) { std::cerr << "[Export] cannot open output files" << std::endl; return; }
+        for (std::ofstream* o : { &jf, &jfL }) *o << "frame,time_ms,bone,flex_deg,abd_deg,twist_deg\n" << std::fixed << std::setprecision(4);
+        for (std::ofstream* o : { &wf, &wfL }) *o << "frame,time_ms,x_cm,y_cm,z_cm,yaw_deg,pitch_deg,roll_deg\n" << std::fixed << std::setprecision(4);
+
+        std::cout << "[Export] palm " << (gUsePalm ? "on" : "off") << ", wrist rotation " << (gUseWristRotation ? "on" : "off")
+                  << ", wrist depth gain " << kWristDepthGain << ", abd diff limit mode " << gAbdDiffMode
+                  << " [" << kAbdDiffMinDeg << ", " << kAbdDiffMaxDeg << "] deg"
+                  << ", wrist base height " << (kWristBaseY - kWhiteKeyTopY) / kIkUnitPerCm * 10.0f << " mm above white keys"
+                  << ", wrist reach " << kWristReachMargin / kIkUnitPerCm * 10.0f << " mm" << std::endl;
+        abdDiffFixCount = 0;
+
+        const float innerHz = 60.0f;                                   // 화면에서 보이는 움직임과 같은 갱신 속도
+        const int subSteps = static_cast<int>(innerHz / fps);          // 30 FPS 기록이면 2
+        const int frames = static_cast<int>(std::ceil(songLengthMs / 1000.0f * fps));
+        ExportDiag diag[2];                                            // [0] = 왼손, [1] = 오른손
+        for (int f = 0; f < 10; ++f) { ikSolveCount[f] = 0; ikFailCount[f] = 0; }
+        bool havePrev = false;
+
+        // 한 프레임의 손 h 진단 누적. b = 손가락 번호 시작(왼손 0, 오른손 5), zs = 새끼 쪽 z 부호(왼손 -1, 오른손 +1).
+        auto collect = [&](int h, ExportDiag& D, int frame, float timeMs) {
+            const int b = h * 5;
+            const float zs = (h == 1) ? 1.0f : -1.0f;
+            const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[h]));
+
+            // 손목 높이 진단: 손가락 관절(엄지 포함, 뿌리~끝) 중 가장 높은 점이 손목(hand_r / hand_l)보다 얼마나 위에 있나
+            {
+                float maxY = -1e9f; int maxF = 0, maxJ = 0;
+                for (int f = 0; f < 5; ++f)
+                    for (int j = 0; j < 4; ++j)
+                        if (hand[b + f].joints[j].pos.y > maxY) { maxY = hand[b + f].joints[j].pos.y; maxF = f; maxJ = j; }
+                const float over = (maxY - wristPos[h].y) * cmPerUnit;
+                D.wristOverCm.push_back(over);
+                if (over > 0.0f) ++D.wristOverAt[maxF][maxJ];
+                D.wristAboveKeyCmSum += (wristPos[h].y - (-0.5f)) * cmPerUnit;
+            }
+
+            // 엄지 젖힘 진단: MCP / IP 가 일자(0도)보다 손등 쪽으로 젖혀진 프레임 (누름 / 쉼). UE 에서 역으로 꺾여 보이는 자세
+            {
+                const int k = diagPressing[b] ? 0 : 1;
+                ++D.thumbHypN[k];
+                for (int j = 1; j <= 2; ++j) {
+                    const float flexDeg = -glm::degrees(hand[b].joints[j].angle.x);
+                    if (flexDeg < 0.0f) ++D.thumbHyp[k][j - 1];
+                    if (flexDeg < -10.0f) ++D.thumbHyp10[k][j - 1];
+                }
+            }
+
+            // 겹침 진단: 이웃(검지~소지) 중 한쪽만 누르는 프레임에서 (a) 손끝 좌우 순서 뒤집힘, (b) 뼈대 최소 거리 < 1.0 cm
+            for (int f = 1; f < 4; ++f) {
+                const int a = b + f, c = b + f + 1;
+                if (diagPressing[a] == diagPressing[c]) continue;
+                ++D.ovPairFrames[f - 1];
+                const float za = (Rt * (hand[a].joints[3].pos - wristPos[h])).z;
+                const float zc = (Rt * (hand[c].joints[3].pos - wristPos[h])).z;
+                const bool flipped = (za - zc) * (hand[a].rootOffset.z - hand[c].rootOffset.z) < 0.0f;
+                float dmin = 1e9f;
+                for (int i = 0; i < 3; ++i)
+                    for (int j = 0; j < 3; ++j)
+                        dmin = std::min(dmin, segmentDistance(hand[a].joints[i].pos, hand[a].joints[i + 1].pos,
+                                                              hand[c].joints[j].pos, hand[c].joints[j + 1].pos));
+                const float dminCm = dmin * cmPerUnit;
+                if (flipped) ++D.ovFlip[f - 1];
+                if (dminCm < 1.0f) ++D.ovClose[f - 1];
+                if (flipped || dminCm < 1.0f) ++D.ovAny[f - 1];
+            }
+
+            // 쉬는 손가락 진단: 손끝과 (a) IK가 이번 프레임에 쫓은 보간 목표, (b) 최종 대기 목표 사이 거리
+            for (int f = 0; f < 5; ++f) {
+                const int i = b + f;
+                if (diagPressing[i]) continue;
+                const glm::vec3 tip = hand[i].joints[3].pos;
+                const float eS = glm::distance(tip, diagSmoothed[i]) * cmPerUnit;
+                const float eD = glm::distance(tip, diagDesired[i]) * cmPerUnit;
+                ++D.restCount[f]; D.restErrS[f] += eS; D.restErrD[f] += eD;
+                if (eS >= 1.0f) ++D.restMissS[f];
+                if (eD >= 1.0f) ++D.restMissD[f];
+                D.restErrSamples[f].push_back(eS);
+                D.restTipAboveKeyCm[f].push_back((tip.y - (-0.5f)) * cmPerUnit);          // 손끝의 흰 건반 윗면 위 높이
+                if (f >= 1) {   // 쉬는 손가락 모양: 뿌리->손끝 / 손가락 길이(1 = 다 폄), 중지 손끝과의 좌우·앞뒤 차, 벌림 각도
+                    const float len = kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2];
+                    D.restReach[f].push_back(glm::distance(hand[i].joints[0].pos, tip) * cmPerUnit / len);
+                    const glm::vec3 d = Rt * (tip - hand[b + 2].joints[3].pos) * cmPerUnit;   // 중지 손끝 기준
+                    D.restVsMiddle[f].push_back(glm::vec2(d.x, std::abs(d.z)));
+                    if (!diagPressing[b + 2]) D.restVsMiddleBoth[f].push_back(glm::vec2(d.x, std::abs(d.z)));   // 중지도 쉬는 프레임
+                    D.restAbd[f] += zs * glm::degrees(hand[i].joints[0].angle.y);     // + = 엄지 쪽 (양손 같은 뜻)
+                }
+                D.restTipVsTargetYCm[f] += (tip.y - diagDesired[i].y) * cmPerUnit;        // 최종 대기 목표보다 위(+) / 아래(-)
+                for (int j = 0; j < 3; ++j) D.restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
+                if (f == 0) {
+                    float lowY = 1e9f;
+                    for (int j = 1; j <= 3; ++j) lowY = std::min(lowY, hand[i].joints[j].pos.y);
+                    D.thumbRestClearCm.push_back((lowY - (-0.5f)) * cmPerUnit);   // 흰 건반 윗면 y = -0.5
+                }
+            }
+
+            // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
+            for (const auto& note : getActiveNotesForCurrentTime(frame / fps)) {
+                if (note.hand != h || note.finger < 1 || note.finger > 5) continue;
+                if (std::fmod(timeMs, songLengthMs) - note.time_ms < 150.0f) continue;
+                const int f = note.finger - 1;
+                const int i = b + f;
+                const float errCm = glm::distance(hand[i].joints[3].pos, pressTarget[i]) * cmPerUnit;   // 이번 프레임 타건 지점
+                {   // 고른 타건 깊이 분포 (건반 앞 끝 기준 cm)
+                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
+                    D.pxSum[f][c] += (pressTarget[i].x - (c ? kBlackKeyFrontX : kWhiteKeyFrontX)) * cmPerUnit; ++D.pxCnt[f][c];
+                }
+                {   // 누르는 손가락 진단: 손 좌표계 오차 성분(손끝 - 목표, 옆 + = 새끼 쪽), 뿌리->목표 거리 / 손가락 길이(1 이상이면 닿을 수 없음)
+                    glm::vec3 d = Rt * (hand[i].joints[3].pos - pressTarget[i]) * cmPerUnit;
+                    d.z *= zs;
+                    D.pressErrVec[f] += glm::dvec3(d);
+                    const float len = (kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2]);
+                    const float need = glm::distance(hand[i].joints[0].pos, pressTarget[i]) * cmPerUnit / len;
+                    D.pressNeedSum[f] += need;
+                    if (need > 0.95f) ++D.pressNeedOver[f];
+                    for (int j = 0; j < 3; ++j) D.pressAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
+                }
+                ++D.pressCount[f];
+                if (errCm >= 1.0f) ++D.missCount[f];
+                D.errSumCm[f] += errCm;
+                D.errMaxCm = std::max(D.errMaxCm, (double)errCm);
+                if (f == 0 && getKeyLayout(note.pitch).isBlack) { ++D.thumbBlackCount; D.thumbBlackErrSumCm += errCm; }
+                {   // 손가락 x 건반 색 별 도달률 (0 = 흰, 1 = 검은)
+                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
+                    ++D.kcCount[f][c]; D.kcErr[f][c] += errCm;
+                    if (errCm < 1.0f) ++D.kcHit[f][c];
+                    if (errCm < 0.5f) ++D.kcHitHalf[f][c];
+                }
+            }
+        };
+
+        // 한 프레임의 손 h CSV 행. IK 왼손은 오른손을 z 로 뒤집은 거울상이다: 굽힘(z축 회전)은 부호가 같고
+        // 벌림(y축)·비틀림(x축)은 반대다. 그래서 왼손은 둘을 뒤집어 오른손 CSV 와 같은 해부학 부호(abd + = 엄지 쪽)로 쓴다.
+        // 손목 yaw / roll 은 wristRotation() 이 이미 손마다 해부학 부호로 다루므로 그대로, 위치는 양손 모두 IK 축 그대로.
+        auto writeRows = [&](int h, ExportDiag& D, std::ofstream& jo, std::ofstream& wo, int frame, float timeMs) {
+            const int b = h * 5;
+            const float zs = (h == 1) ? 1.0f : -1.0f;
+            const char* side = (h == 1) ? "_r," : "_l,";
+            for (int f = 0; f < 5; ++f) {
+                const Finger& finger = hand[b + f];            // 엄지 -> 소지
+                for (int j = 0; j < 3; ++j) {                  // joints[3] 은 손가락 끝이라 각도가 없다
+                    const glm::vec3& a = finger.joints[j].angle;   // 라디안
+                    // MetaHuman 기준 자세 대비 변화량으로 쓴다 (임포터: UE 각도 = 기준 자세 + CSV 각도)
+                    const float deg[3] = { -glm::degrees(a.x) - finger.refFlexDeg[j],   // IK 는 굴곡을 음수로 저장 -> 닫힘이 + 가 되게 부호 반전
+                                           zs * (glm::degrees(a.y) - (j == 0 ? finger.refAbdDeg : 0.0f)),
+                                           zs * glm::degrees(a.z) };
+                    jo << frame << ',' << timeMs << ',' << fingerNames[f] << '_' << jointSuffix[j] << side
+                       << deg[0] << ',' << deg[1] << ',' << deg[2] << '\n';
+                    for (int k = 0; k < 3; ++k) {
+                        if (havePrev) {
+                            const float step = std::abs(deg[k] - D.prevAngles[f][j][k]);
+                            D.maxAngleStepDeg = std::max(D.maxAngleStepDeg, step);
+                            if (step > 20.0f) ++D.angleStepsOver20;
+                        }
+                        D.prevAngles[f][j][k] = deg[k];
+                    }
+                }
+            }
+            // 손목: 진짜 손목 위치와 회전. 회전은 운지법과 같은 해부학 부호(yaw + = 새끼 쪽, roll + = 엄지 쪽 들림),
+            // pitch 는 아직 없다. IK 축(x 앞뒤, y 높이, z 좌우) 그대로이며 UE 축 변환은 임포터 몫이다.
+            const glm::vec3& w = wristPos[h];
+            wo << frame << ',' << timeMs << ','
+               << w.x * cmPerUnit << ','
+               << w.y * cmPerUnit << ','
+               << w.z * cmPerUnit << ','
+               << wristYawDeg[h] << ",0," << wristRollDeg[h] << '\n';
+            D.wristXMin = std::min(D.wristXMin, w.x); D.wristXMax = std::max(D.wristXMax, w.x);
+            D.yawMin = std::min(D.yawMin, wristYawDeg[h]); D.yawMax = std::max(D.yawMax, wristYawDeg[h]);
+            D.rollMin = std::min(D.rollMin, wristRollDeg[h]); D.rollMax = std::max(D.rollMax, wristRollDeg[h]);
+        };
+
         std::cout << "[Export] start: " << frames + 1 << " frames (Debug build is slow, use Release)" << std::endl;
         for (int frame = 0; frame <= frames; ++frame) {
             if (frame % 30 == 0) glfwPollEvents();                     // 계산 중에도 창이 "응답 없음"이 되지 않게 한다
@@ -2645,270 +2805,140 @@ private:
                 updateJacobianKinematics(t, getActiveNotesForCurrentTime(t));
             }
             const float timeMs = frame * 1000.0f / fps;
-
-            // 손목 높이 진단: 오른손 손가락 관절(엄지 포함, 뿌리~끝) 중 가장 높은 점이 손목(hand_r)보다 얼마나 위에 있나
-            {
-                float maxY = -1e9f; int maxF = 0, maxJ = 0;
-                for (int f = 0; f < 5; ++f)
-                    for (int j = 0; j < 4; ++j)
-                        if (hand[5 + f].joints[j].pos.y > maxY) { maxY = hand[5 + f].joints[j].pos.y; maxF = f; maxJ = j; }
-                const float over = (maxY - wristPos[1].y) * cmPerUnit;
-                wristOverCm.push_back(over);
-                if (over > 0.0f) ++wristOverAt[maxF][maxJ];
-                wristAboveKeyCmSum += (wristPos[1].y - (-0.5f)) * cmPerUnit;
-            }
-
-            // 엄지 젖힘 진단: MCP / IP 가 일자(0도)보다 손등 쪽으로 젖혀진 프레임 (누름 / 쉼). UE 에서 역으로 꺾여 보이는 자세
-            {
-                const int k = diagPressing[5] ? 0 : 1;
-                ++thumbHypN[k];
-                for (int j = 1; j <= 2; ++j) {
-                    const float flexDeg = -glm::degrees(hand[5].joints[j].angle.x);
-                    if (flexDeg < 0.0f) ++thumbHyp[k][j - 1];
-                    if (flexDeg < -10.0f) ++thumbHyp10[k][j - 1];
-                }
-            }
-
-            // 겹침 진단: 이웃(검지~소지) 중 한쪽만 누르는 프레임에서 (a) 손끝 좌우 순서 뒤집힘, (b) 뼈대 최소 거리 < 1.0 cm
-            for (int f = 1; f < 4; ++f) {
-                const int a = 5 + f, b = 5 + f + 1;
-                if (diagPressing[a] == diagPressing[b]) continue;
-                ++ovPairFrames[f - 1];
-                const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
-                const float za = (Rt * (hand[a].joints[3].pos - wristPos[1])).z;
-                const float zb = (Rt * (hand[b].joints[3].pos - wristPos[1])).z;
-                const bool flipped = (za - zb) * (hand[a].rootOffset.z - hand[b].rootOffset.z) < 0.0f;
-                float dmin = 1e9f;
-                for (int i = 0; i < 3; ++i)
-                    for (int j = 0; j < 3; ++j)
-                        dmin = std::min(dmin, segmentDistance(hand[a].joints[i].pos, hand[a].joints[i + 1].pos,
-                                                              hand[b].joints[j].pos, hand[b].joints[j + 1].pos));
-                const float dminCm = dmin * cmPerUnit;
-                if (flipped) ++ovFlip[f - 1];
-                if (dminCm < 1.0f) ++ovClose[f - 1];
-                if (flipped || dminCm < 1.0f) ++ovAny[f - 1];
-            }
-
-            // 쉬는 손가락 진단: 손끝과 (a) IK가 이번 프레임에 쫓은 보간 목표, (b) 최종 대기 목표 사이 거리
-            for (int f = 0; f < 5; ++f) {
-                const int i = 5 + f;
-                if (diagPressing[i]) continue;
-                const glm::vec3 tip = hand[i].joints[3].pos;
-                const float eS = glm::distance(tip, diagSmoothed[i]) * cmPerUnit;
-                const float eD = glm::distance(tip, diagDesired[i]) * cmPerUnit;
-                ++restCount[f]; restErrS[f] += eS; restErrD[f] += eD;
-                if (eS >= 1.0f) ++restMissS[f];
-                if (eD >= 1.0f) ++restMissD[f];
-                restErrSamples[f].push_back(eS);
-                restTipAboveKeyCm[f].push_back((tip.y - (-0.5f)) * cmPerUnit);          // 손끝의 흰 건반 윗면 위 높이
-                if (f >= 1) {   // 쉬는 손가락 모양: 뿌리->손끝 / 손가락 길이(1 = 다 폄), 중지 손끝과의 좌우·앞뒤 차, 벌림 각도
-                    const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
-                    const float len = kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2];
-                    restReach[f].push_back(glm::distance(hand[i].joints[0].pos, tip) * cmPerUnit / len);
-                    const glm::vec3 d = Rt * (tip - hand[7].joints[3].pos) * cmPerUnit;   // 중지 손끝 기준
-                    restVsMiddle[f].push_back(glm::vec2(d.x, std::abs(d.z)));
-                    if (!diagPressing[7]) restVsMiddleBoth[f].push_back(glm::vec2(d.x, std::abs(d.z)));   // 중지도 쉬는 프레임
-                    restAbd[f] += glm::degrees(hand[i].joints[0].angle.y);
-                }
-                restTipVsTargetYCm[f] += (tip.y - diagDesired[i].y) * cmPerUnit;        // 최종 대기 목표보다 위(+) / 아래(-)
-                for (int j = 0; j < 3; ++j) restAngSum[f][j] += -glm::degrees(hand[i].joints[j].angle.x);
-                if (f == 0) {
-                    float lowY = 1e9f;
-                    for (int j = 1; j <= 3; ++j) lowY = std::min(lowY, hand[i].joints[j].pos.y);
-                    thumbRestClearCm.push_back((lowY - (-0.5f)) * cmPerUnit);   // 흰 건반 윗면 y = -0.5
-                }
-            }
-
-            // 손끝 정확도 집계: 누른 지 150 ms 이후(손가락이 도착할 시간)의 손끝-타건 지점 거리
-            for (const auto& note : getActiveNotesForCurrentTime(frame / fps)) {
-                if (note.hand != 1 || note.finger < 1 || note.finger > 5) continue;
-                if (std::fmod(timeMs, songLengthMs) - note.time_ms < 150.0f) continue;
-                const int f = note.finger - 1;
-                const float errCm = glm::distance(hand[5 + f].joints[3].pos, pressTarget[5 + f]) * cmPerUnit;   // 이번 프레임 타건 지점
-                {   // 고른 타건 깊이 분포 (건반 앞 끝 기준 cm)
-                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
-                    pxSum[f][c] += (pressTarget[5 + f].x - (c ? kBlackKeyFrontX : kWhiteKeyFrontX)) * cmPerUnit; ++pxCnt[f][c];
-                }
-                {   // 누르는 손가락 진단: 손 좌표계 오차 성분(손끝 - 목표), 뿌리->목표 거리 / 손가락 길이(1 이상이면 닿을 수 없음)
-                    const glm::mat3 Rt = glm::transpose(glm::mat3(wristRot[1]));
-                    const glm::vec3 d = Rt * (hand[5 + f].joints[3].pos - pressTarget[5 + f]) * cmPerUnit;
-                    pressErrVec[f] += glm::dvec3(d);
-                    const float len = (kSegmentCm[f][0] + kSegmentCm[f][1] + kSegmentCm[f][2]);
-                    const float need = glm::distance(hand[5 + f].joints[0].pos, pressTarget[5 + f]) * cmPerUnit / len;
-                    pressNeedSum[f] += need;
-                    if (need > 0.95f) ++pressNeedOver[f];
-                    for (int j = 0; j < 3; ++j) pressAngSum[f][j] += -glm::degrees(hand[5 + f].joints[j].angle.x);
-                }
-                ++pressCount[f];
-                if (errCm >= 1.0f) ++missCount[f];
-                errSumCm[f] += errCm;
-                errMaxCm = std::max(errMaxCm, (double)errCm);
-                if (f == 0 && getKeyLayout(note.pitch).isBlack) { ++thumbBlackCount; thumbBlackErrSumCm += errCm; }
-                {   // 손가락 x 건반 색 별 도달률 (0 = 흰, 1 = 검은)
-                    const int c = getKeyLayout(note.pitch).isBlack ? 1 : 0;
-                    ++kcCount[f][c]; kcErr[f][c] += errCm;
-                    if (errCm < 1.0f) ++kcHit[f][c];
-                    if (errCm < 0.5f) ++kcHitHalf[f][c];
-                }
-            }
-
-            for (int f = 0; f < 5; ++f) {
-                const Finger& finger = hand[5 + f];            // 5~9 = 오른손 (엄지 -> 소지)
-                for (int j = 0; j < 3; ++j) {                  // joints[3] 은 손가락 끝이라 각도가 없다
-                    const glm::vec3& a = finger.joints[j].angle;   // 라디안
-                    // MetaHuman 기준 자세 대비 변화량으로 쓴다 (임포터: UE 각도 = 기준 자세 + CSV 각도)
-                    const float deg[3] = { -glm::degrees(a.x) - finger.refFlexDeg[j],
-                                           glm::degrees(a.y) - (j == 0 ? finger.refAbdDeg : 0.0f),
-                                           glm::degrees(a.z) };
-                    jf << frame << ',' << timeMs << ',' << fingerNames[f] << '_' << jointSuffix[j] << "_r,"
-                       << deg[0] << ','                        // IK 는 굴곡을 음수로 저장 -> 닫힘이 + 가 되게 부호 반전
-                       << deg[1] << ','
-                       << deg[2] << '\n';
-                    for (int k = 0; k < 3; ++k) {
-                        if (havePrev) {
-                            const float step = std::abs(deg[k] - prevAngles[f][j][k]);
-                            maxAngleStepDeg = std::max(maxAngleStepDeg, step);
-                            if (step > 20.0f) ++angleStepsOver20;
-                        }
-                        prevAngles[f][j][k] = deg[k];
-                    }
-                }
-            }
+            for (int h = 1; h >= 0; --h) collect(h, diag[h], frame, timeMs);
+            writeRows(1, diag[1], jf, wf, frame, timeMs);
+            writeRows(0, diag[0], jfL, wfL, frame, timeMs);
             havePrev = true;
-
-            // 손목: 진짜 손목(hand_r) 위치와 회전. 회전은 운지법과 같은 해부학 부호(yaw + = 새끼 쪽, roll + = 엄지 쪽 들림),
-            // pitch 는 아직 없다. IK 축(x 앞뒤, y 높이, z 좌우) 그대로이며 UE 축 변환은 임포터 몫이다.
-            const glm::vec3& w = wristPos[1];
-            wf << frame << ',' << timeMs << ','
-               << w.x * cmPerUnit << ','
-               << w.y * cmPerUnit << ','
-               << w.z * cmPerUnit << ','
-               << wristYawDeg[1] << ",0," << wristRollDeg[1] << '\n';
-            wristXMin = std::min(wristXMin, w.x); wristXMax = std::max(wristXMax, w.x);
-            yawMin = std::min(yawMin, wristYawDeg[1]); yawMax = std::max(yawMax, wristYawDeg[1]);
-            rollMin = std::min(rollMin, wristRollDeg[1]); rollMax = std::max(rollMax, wristRollDeg[1]);
         }
-        std::cout << "[Export] wrote " << frames + 1 << " frames to " << jointsPath << std::endl;
+        std::cout << "[Export] wrote " << frames + 1 << " frames to " << jointsPath << " (right), " << jointsPathL << " (left)" << std::endl;
+        printExportDiag(diag[1], 1, cmPerUnit);
+        printExportDiag(diag[0], 0, cmPerUnit);
+    }
+
+    // 손 하나의 내보내기 진단 출력. 오른손 줄은 "[Export] ", 왼손 줄은 "[Export L] " 로 시작한다.
+    void printExportDiag(ExportDiag& D, int h, float cmPerUnit) {
+        static const char* fingerNames[5] = { "thumb", "index", "middle", "ring", "pinky" };
+        const char* P = (h == 1) ? "[Export] " : "[Export L] ";
         long pressAll = 0; double errAll = 0.0;
         for (int f = 0; f < 5; ++f) {
-            if (pressCount[f] == 0) continue;
-            pressAll += pressCount[f]; errAll += errSumCm[f];
-            std::cout << std::fixed << "[Export] " << fingerNames[f] << ": tip error >= 1 cm "
-                      << std::setprecision(1) << 100.0 * missCount[f] / pressCount[f] << "% , mean "
-                      << std::setprecision(2) << errSumCm[f] / pressCount[f] << " cm (" << pressCount[f] << " pressed frames)" << std::endl;
+            if (D.pressCount[f] == 0) continue;
+            pressAll += D.pressCount[f]; errAll += D.errSumCm[f];
+            std::cout << std::fixed << P << fingerNames[f] << ": tip error >= 1 cm "
+                      << std::setprecision(1) << 100.0 * D.missCount[f] / D.pressCount[f] << "% , mean "
+                      << std::setprecision(2) << D.errSumCm[f] / D.pressCount[f] << " cm (" << D.pressCount[f] << " pressed frames)" << std::endl;
         }
         for (int f = 0; f < 5; ++f) {
-            if (restCount[f] == 0) continue;
-            auto& v = restErrSamples[f];
+            if (D.restCount[f] == 0) continue;
+            auto& v = D.restErrSamples[f];
             std::sort(v.begin(), v.end());
-            std::cout << std::fixed << std::setprecision(2) << "[Export] REST " << fingerNames[f]
-                      << ": vs IK target mean " << restErrS[f] / restCount[f] << " cm, median " << v[v.size() / 2]
-                      << " cm, p90 " << v[v.size() * 9 / 10] << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissS[f] / restCount[f]
-                      << "% | vs final rest target mean " << std::setprecision(2) << restErrD[f] / restCount[f]
-                      << " cm, >=1cm " << std::setprecision(1) << 100.0 * restMissD[f] / restCount[f] << "% (" << restCount[f] << " frames)"
-                      << " | flex deg j0/j1/j2 " << restAngSum[f][0] / restCount[f] << " / " << restAngSum[f][1] / restCount[f]
-                      << " / " << restAngSum[f][2] / restCount[f] << std::endl;
+            std::cout << std::fixed << std::setprecision(2) << P << "REST " << fingerNames[f]
+                      << ": vs IK target mean " << D.restErrS[f] / D.restCount[f] << " cm, median " << v[v.size() / 2]
+                      << " cm, p90 " << v[v.size() * 9 / 10] << " cm, >=1cm " << std::setprecision(1) << 100.0 * D.restMissS[f] / D.restCount[f]
+                      << "% | vs final rest target mean " << std::setprecision(2) << D.restErrD[f] / D.restCount[f]
+                      << " cm, >=1cm " << std::setprecision(1) << 100.0 * D.restMissD[f] / D.restCount[f] << "% (" << D.restCount[f] << " frames)"
+                      << " | flex deg j0/j1/j2 " << D.restAngSum[f][0] / D.restCount[f] << " / " << D.restAngSum[f][1] / D.restCount[f]
+                      << " / " << D.restAngSum[f][2] / D.restCount[f] << std::endl;
         }
         for (int f = 0; f < 5; ++f) {
-            if (!restTipAboveKeyCm[f].empty()) {
-                auto v = restTipAboveKeyCm[f];
+            if (!D.restTipAboveKeyCm[f].empty()) {
+                auto v = D.restTipAboveKeyCm[f];
                 std::sort(v.begin(), v.end());
-                std::cout << std::fixed << std::setprecision(2) << "[Export] REST height " << fingerNames[f] << ": tip above white key top median "
+                std::cout << std::fixed << std::setprecision(2) << P << "REST height " << fingerNames[f] << ": tip above white key top median "
                           << v[v.size() / 2] << " cm, p10 " << v[v.size() / 10] << ", p90 " << v[v.size() * 9 / 10]
-                          << " | tip vs rest target height mean " << restTipVsTargetYCm[f] / v.size() << " cm" << std::endl;
+                          << " | tip vs rest target height mean " << D.restTipVsTargetYCm[f] / v.size() << " cm" << std::endl;
             }
-            if (!restReach[f].empty()) {
-                auto r = restReach[f];
+            if (!D.restReach[f].empty()) {
+                auto r = D.restReach[f];
                 std::sort(r.begin(), r.end());
                 std::vector<float> fx, sz;
-                for (const auto& v : restVsMiddle[f]) { fx.push_back(v.x); sz.push_back(v.y); }
+                for (const auto& v : D.restVsMiddle[f]) { fx.push_back(v.x); sz.push_back(v.y); }
                 std::sort(fx.begin(), fx.end()); std::sort(sz.begin(), sz.end());
                 long straight = 0; for (float x : r) if (x > 0.9f) ++straight;
                 const size_t n = r.size();
-                std::cout << std::fixed << std::setprecision(2) << "[Export] REST shape " << fingerNames[f] << ": root->tip / length median "
+                std::cout << std::fixed << std::setprecision(2) << P << "REST shape " << fingerNames[f] << ": root->tip / length median "
                           << r[n / 2] << ", p90 " << r[n * 9 / 10] << ", > 0.9 " << std::setprecision(1) << 100.0 * straight / n
                           << "% | vs middle tip: fwd median " << std::setprecision(2) << fx[n / 2] << " p90 " << fx[n * 9 / 10]
                           << " cm, side gap median " << sz[n / 2] << " p90 " << sz[n * 9 / 10] << " cm | abd mean "
-                          << std::setprecision(1) << restAbd[f] / n << " deg";
-                if (restVsMiddleBoth[f].size() > 10) {
-                    std::vector<float> g; for (const auto& v : restVsMiddleBoth[f]) g.push_back(v.y);
+                          << std::setprecision(1) << D.restAbd[f] / n << " deg";
+                if (D.restVsMiddleBoth[f].size() > 10) {
+                    std::vector<float> g; for (const auto& v : D.restVsMiddleBoth[f]) g.push_back(v.y);
                     std::sort(g.begin(), g.end());
                     std::cout << std::setprecision(2) << " | middle also resting (" << g.size() << "): side gap median " << g[g.size() / 2] << " p90 " << g[g.size() * 9 / 10] << " cm";
                 }
                 std::cout << std::endl;
             }
-            if (pressCount[f] > 0) {
-                const double n = pressCount[f];
-                std::cout << std::fixed << std::setprecision(2) << "[Export] PRESS " << fingerNames[f] << ": tip - target (hand frame) fwd "
-                          << pressErrVec[f].x / n << " / up " << pressErrVec[f].y / n << " / side " << pressErrVec[f].z / n
-                          << " cm | root->target / finger length mean " << pressNeedSum[f] / n << ", > 0.95 " << std::setprecision(1)
-                          << 100.0 * pressNeedOver[f] / n << "% | flex deg j0/j1/j2 " << pressAngSum[f][0] / n << " / "
-                          << pressAngSum[f][1] / n << " / " << pressAngSum[f][2] / n << std::endl;
+            if (D.pressCount[f] > 0) {
+                const double n = D.pressCount[f];
+                std::cout << std::fixed << std::setprecision(2) << P << "PRESS " << fingerNames[f] << ": tip - target (hand frame) fwd "
+                          << D.pressErrVec[f].x / n << " / up " << D.pressErrVec[f].y / n << " / side " << D.pressErrVec[f].z / n
+                          << " cm | root->target / finger length mean " << D.pressNeedSum[f] / n << ", > 0.95 " << std::setprecision(1)
+                          << 100.0 * D.pressNeedOver[f] / n << "% | flex deg j0/j1/j2 " << D.pressAngSum[f][0] / n << " / "
+                          << D.pressAngSum[f][1] / n << " / " << D.pressAngSum[f][2] / n << std::endl;
             }
         }
-        if (!wristOverCm.empty()) {
-            auto v = wristOverCm;
+        if (!D.wristOverCm.empty()) {
+            auto v = D.wristOverCm;
             std::sort(v.begin(), v.end());
             long over = 0; for (float c : v) if (c > 0.0f) ++over;
             int bf = 0, bj = 0;
-            for (int f = 0; f < 5; ++f) for (int j = 0; j < 4; ++j) if (wristOverAt[f][j] > wristOverAt[bf][bj]) { bf = f; bj = j; }
+            for (int f = 0; f < 5; ++f) for (int j = 0; j < 4; ++j) if (D.wristOverAt[f][j] > D.wristOverAt[bf][bj]) { bf = f; bj = j; }
             static const char* jointNames[4] = { "root", "joint1", "joint2", "tip" };
-            std::cout << std::fixed << std::setprecision(2) << "[Export] WRIST height: wrist above white key top mean "
-                      << wristAboveKeyCmSum / v.size() << " cm | highest finger point above wrist: median " << v[v.size() / 2]
+            std::cout << std::fixed << std::setprecision(2) << P << "WRIST height: wrist above white key top mean "
+                      << D.wristAboveKeyCmSum / v.size() << " cm | highest finger point above wrist: median " << v[v.size() / 2]
                       << " cm, p90 " << v[v.size() * 9 / 10] << ", max " << v.back() << " cm, frames above wrist "
                       << std::setprecision(1) << 100.0 * over / v.size() << "% (most often " << fingerNames[bf] << " " << jointNames[bj] << ")" << std::endl;
         }
         for (int k = 0; k < 2; ++k) {
-            const double n = std::max(1L, thumbHypN[k]);
-            std::cout << std::fixed << std::setprecision(1) << "[Export] THUMB hyperextension (" << (k ? "rest" : "press")
-                      << ", " << thumbHypN[k] << " frames): MCP < 0 " << 100.0 * thumbHyp[k][0] / n << "% (< -10 "
-                      << 100.0 * thumbHyp10[k][0] / n << "%), IP < 0 " << 100.0 * thumbHyp[k][1] / n << "% (< -10 "
-                      << 100.0 * thumbHyp10[k][1] / n << "%)" << std::endl;
+            const double n = std::max(1L, D.thumbHypN[k]);
+            std::cout << std::fixed << std::setprecision(1) << P << "THUMB hyperextension (" << (k ? "rest" : "press")
+                      << ", " << D.thumbHypN[k] << " frames): MCP < 0 " << 100.0 * D.thumbHyp[k][0] / n << "% (< -10 "
+                      << 100.0 * D.thumbHyp10[k][0] / n << "%), IP < 0 " << 100.0 * D.thumbHyp[k][1] / n << "% (< -10 "
+                      << 100.0 * D.thumbHyp10[k][1] / n << "%)" << std::endl;
         }
-        if (!thumbRestClearCm.empty()) {   // 스키닝 엄지 살 두께보다 낮으면 흰 건반 속으로 파묻혀 보인다
-            auto& v = thumbRestClearCm;
+        if (!D.thumbRestClearCm.empty()) {   // 스키닝 엄지 살 두께보다 낮으면 흰 건반 속으로 파묻혀 보인다
+            auto& v = D.thumbRestClearCm;
             std::sort(v.begin(), v.end());
             double sum = 0.0; long under = 0;
             for (float c : v) { sum += c; if (c < kThumbSkinCm) ++under; }
-            std::cout << std::fixed << std::setprecision(2) << "[Export] REST thumb clearance (lowest bone point above white key top): mean "
+            std::cout << std::fixed << std::setprecision(2) << P << "REST thumb clearance (lowest bone point above white key top): mean "
                       << sum / v.size() << " cm, min " << v.front() << ", p10 " << v[v.size() / 10] << ", median " << v[v.size() / 2]
                       << " cm, < skin " << kThumbSkinCm << " cm " << std::setprecision(1) << 100.0 * under / v.size() << "%" << std::endl;
         }
         for (int f = 0; f < 5; ++f)
             for (int c = 0; c < 2; ++c) {
-                if (kcCount[f][c] == 0) continue;
-                std::cout << std::fixed << "[Export] KEY " << fingerNames[f] << (c ? " black" : " white")
-                          << ": <1cm " << std::setprecision(1) << 100.0 * kcHit[f][c] / kcCount[f][c]
-                          << "%, <0.5cm " << 100.0 * kcHitHalf[f][c] / kcCount[f][c]
-                          << "%, mean " << std::setprecision(2) << kcErr[f][c] / kcCount[f][c]
-                          << " cm (" << kcCount[f][c] << " frames), press depth from key front "
-                          << (pxCnt[f][c] ? pxSum[f][c] / pxCnt[f][c] : 0.0) << " cm" << std::endl;
+                if (D.kcCount[f][c] == 0) continue;
+                std::cout << std::fixed << P << "KEY " << fingerNames[f] << (c ? " black" : " white")
+                          << ": <1cm " << std::setprecision(1) << 100.0 * D.kcHit[f][c] / D.kcCount[f][c]
+                          << "%, <0.5cm " << 100.0 * D.kcHitHalf[f][c] / D.kcCount[f][c]
+                          << "%, mean " << std::setprecision(2) << D.kcErr[f][c] / D.kcCount[f][c]
+                          << " cm (" << D.kcCount[f][c] << " frames), press depth from key front "
+                          << (D.pxCnt[f][c] ? D.pxSum[f][c] / D.pxCnt[f][c] : 0.0) << " cm" << std::endl;
             }
         {
             const char* pairNames[3] = { "index-middle", "middle-ring", "ring-pinky" };
             long pf = 0, pa = 0;
             for (int k = 0; k < 3; ++k) {
-                pf += ovPairFrames[k]; pa += ovAny[k];
-                std::cout << std::fixed << std::setprecision(1) << "[Export] OVERLAP " << pairNames[k]
-                          << " (one pressing): tips flipped " << 100.0 * ovFlip[k] / std::max(1L, ovPairFrames[k])
-                          << "%, bones < 1.0 cm " << 100.0 * ovClose[k] / std::max(1L, ovPairFrames[k])
-                          << "%, either " << 100.0 * ovAny[k] / std::max(1L, ovPairFrames[k]) << "% (" << ovPairFrames[k] << " frames)" << std::endl;
+                pf += D.ovPairFrames[k]; pa += D.ovAny[k];
+                std::cout << std::fixed << std::setprecision(1) << P << "OVERLAP " << pairNames[k]
+                          << " (one pressing): tips flipped " << 100.0 * D.ovFlip[k] / std::max(1L, D.ovPairFrames[k])
+                          << "%, bones < 1.0 cm " << 100.0 * D.ovClose[k] / std::max(1L, D.ovPairFrames[k])
+                          << "%, either " << 100.0 * D.ovAny[k] / std::max(1L, D.ovPairFrames[k]) << "% (" << D.ovPairFrames[k] << " frames)" << std::endl;
             }
-            std::cout << "[Export] OVERLAP total: " << std::setprecision(1) << 100.0 * pa / std::max(1L, pf) << "% of " << pf << " one-pressing neighbour frames" << std::endl;
+            std::cout << P << "OVERLAP total: " << std::setprecision(1) << 100.0 * pa / std::max(1L, pf) << "% of " << pf << " one-pressing neighbour frames" << std::endl;
         }
         long solves = 0, fails = 0;
-        for (int f = 5; f < 10; ++f) { solves += ikSolveCount[f]; fails += ikFailCount[f]; }
+        for (int f = h * 5; f < h * 5 + 5; ++f) { solves += ikSolveCount[f]; fails += ikFailCount[f]; }
         std::cout << std::fixed << std::setprecision(2)
-                  << "[Export] tip error all fingers: mean " << (pressAll ? errAll / pressAll : 0.0) << " cm, max " << errMaxCm << " cm\n"
-                  << "[Export] thumb on black key: mean " << (thumbBlackCount ? thumbBlackErrSumCm / thumbBlackCount : 0.0)
-                  << " cm (" << thumbBlackCount << " frames)\n"
-                  << "[Export] IK not converged in 40 iterations: " << std::setprecision(1) << (solves ? 100.0 * fails / solves : 0.0)
-                  << "% of " << solves << " right-hand solves\n"
-                  << "[Export] abd diff limit fixes (both hands, 60 Hz steps): " << abdDiffFixCount << "\n"
-                  << "[Export] max joint angle change between frames: " << maxAngleStepDeg << " deg (" << angleStepsOver20 << " steps > 20 deg)\n"
+                  << P << "tip error all fingers: mean " << (pressAll ? errAll / pressAll : 0.0) << " cm, max " << D.errMaxCm << " cm\n"
+                  << P << "thumb on black key: mean " << (D.thumbBlackCount ? D.thumbBlackErrSumCm / D.thumbBlackCount : 0.0)
+                  << " cm (" << D.thumbBlackCount << " frames)\n"
+                  << P << "IK not converged in 40 iterations: " << std::setprecision(1) << (solves ? 100.0 * fails / solves : 0.0)
+                  << "% of " << solves << (h == 1 ? " right-hand solves\n" : " left-hand solves\n");
+        if (h == 1) std::cout << P << "abd diff limit fixes (both hands, 60 Hz steps): " << abdDiffFixCount << "\n";
+        std::cout << P << "max joint angle change between frames: " << D.maxAngleStepDeg << " deg (" << D.angleStepsOver20 << " steps > 20 deg)\n"
                   << std::setprecision(2)
-                  << "[Export] wrist x (depth) range: " << wristXMin * cmPerUnit << " ~ " << wristXMax * cmPerUnit << " cm ("
-                  << (wristXMax - wristXMin) * cmPerUnit << " cm), yaw " << yawMin << " ~ " << yawMax << ", roll " << rollMin << " ~ " << rollMax << " deg"
+                  << P << "wrist x (depth) range: " << D.wristXMin * cmPerUnit << " ~ " << D.wristXMax * cmPerUnit << " cm ("
+                  << (D.wristXMax - D.wristXMin) * cmPerUnit << " cm), yaw " << D.yawMin << " ~ " << D.yawMax << ", roll " << D.rollMin << " ~ " << D.rollMax << " deg"
                   << std::endl;
     }
 
