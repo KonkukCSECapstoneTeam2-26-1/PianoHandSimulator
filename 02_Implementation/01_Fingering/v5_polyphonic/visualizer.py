@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 
 # 엔진 출력 파일명은 입력 MIDI 이름을 따른다 (예: "<곡명>_polyphonic_result.json")
-DEFAULT_RESULT = "Super Mario 64 - Medley_polyphonic_result.json"
+DEFAULT_RESULT = "deb_clai_polyphonic_result.json"
 
 def load_data(path=None):
     # 인자가 없으면 스크립트 위치 기준 기본 결과 파일을 사용

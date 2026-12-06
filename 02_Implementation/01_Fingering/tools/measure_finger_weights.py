@@ -125,7 +125,7 @@ import measure_finger_balance as mfb        # noqa: E402
 SKIP = {"test", "v2_test", "complex_test"}
 #: 실곡 정답이 있는 곡
 SCORE_PIECE = "deb_clai"
-QUICK = ("deb_clai", "cac_kbo_bar", "ref_06_position_shift")
+QUICK = ("deb_clai", "prelude-mi-mineur", "ref_06_position_shift")
 
 #: 기준값 = 현재 shared_constants.py 의 값. 2026-12-06 에 d5 3->0 ·
 #: bp 10->0 을 적용했다가 **되돌렸다** — 총합 일치율만 올랐고 정답

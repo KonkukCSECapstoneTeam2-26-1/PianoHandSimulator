@@ -54,7 +54,7 @@ RESULTS_DIR = os.path.join(FINGERING_DIR, "results")
 WHITE_KEY = shared_constants.WHITE_KEY_WIDTH_MM
 
 DEFAULT_SONGS = [
-    "deb_clai", "Super Mario 64 - Medley",
+    "deb_clai", "prelude-bwv-846", "prelude-mi-mineur", "sonate-k331-theme",
     "ref_01_five_finger", "ref_02_block_chords", "ref_03_alberti",
     "ref_04_pedal_arpeggio", "ref_05_sustained_bass", "ref_06_position_shift",
     "ref_07_inner_voice", "ref_08_scale",
