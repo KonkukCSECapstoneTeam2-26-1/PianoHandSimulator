@@ -32,18 +32,36 @@
     편차      손가락 사용 분포가 악보와 어긋난 최대 폭(pp) — 낮을수록 좋다
     간격      3음 이상 화음의 간격 배분 어긋남 비율 — 올라가면 악화
 
-## '실곡' 열로 설정을 고르지 말 것
+## 주 지표는 '최저층' 이다 — '실곡'(총합) 으로 고르지 말 것
 
-2026-12-06 에 이 도구로 고른 설정을 적용한 뒤, 같은 838음을 **음 단위로**
-다시 비교했다.
+2026-12-06 에 이 도구로 `d5=0 bp=0` 을 고르고 적용했다가 **되돌렸다.**
+총합 열이 가린 것이 두 개 있었다.
+
+**(1) 총합의 변화는 잡음이었다.** 같은 838음을 음 단위로 비교하면
 
     운지가 바뀐 음   171 (채점 음표의 20.4%)
       틀림 -> 맞음    60
       맞음 -> 틀림    52
       순증감          +8     단측 이항검정 p = 0.25
 
-**순증감 +0.9pp 는 잡음과 구분되지 않았다.** 이 격자에서 실곡 열의 전 범위
-(43.6~44.5%)가 그 폭 안에 들어간다. 즉 일치율은 설정을 가르는 지표가 못 된다.
+이 격자에서 실곡 열의 전 범위(43.6~44.5%)가 그 폭 안에 들어간다.
+
+**(2) 그런데 '잡음' 도 아니었다 — 층별 교환이 상쇄된 것이었다.** 정답
+손가락별로 가르면
+
+    정답 1번(217음)  53.9% -> 55.3%
+    정답 2번(202음)  36.6% -> 33.7%
+    정답 3번(145음)  56.6% -> 52.4%
+    정답 4번(116음)  30.2% -> 15.5%   (-14.7pp)  4번을 5번으로: 24 -> 51음
+    정답 5번(158음)  36.1% -> 57.6%   (+21.5pp)
+
+소지 +34음과 약지 -17음이 거의 상쇄돼 총합이 +8 로 보였다. 3개 층이
+나빠지고 1개 층만 좋아진 변경이다. 그래서 **'최저층'**(다섯 층 중 가장 낮은
+정확도)을 주 지표로 쓴다. 되돌린 값에서 30.2%, 적용했던 값에서 15.5% 였다.
+
+**d5 x bp 격자 16개 어디에서도 4번과 5번이 동시에 오르지 않는다.** 프론티어가
+직선이다 — 스칼라 벌점은 "포지션의 가장 바깥 음(5번)과 그 다음(4번)" 을
+구분할 정보를 갖고 있지 않다. 이 축은 고갈됐다.
 
 '간격' 열도 마찬가지다. 그것도 총량이고, 사람이 14.9% 이므로 낮을수록 좋은
 지표가 아니다. 화음 단위로 재면 악보와의 일치가 80.6% -> 79.1% 로 제자리다
@@ -108,9 +126,10 @@ SKIP = {"test", "v2_test", "complex_test"}
 SCORE_PIECE = "deb_clai"
 QUICK = ("deb_clai", "cac_kbo_bar", "ref_06_position_shift")
 
-#: 기준값. 2026-12-06 스윕으로 d5 3->0 · bp 10->0 적용 후의 값이다.
-#: (변경 전은 d3=0, d4=6, d5=3, bt=25, bp=10)
-BASE = dict(d3=0, d4=6, d5=0, bt=25, bp=0)
+#: 기준값 = 현재 shared_constants.py 의 값. 2026-12-06 에 d5 3->0 ·
+#: bp 10->0 을 적용했다가 **되돌렸다** — 총합 일치율만 올랐고 정답
+#: 약지 층이 30.2% -> 15.5% 로 무너졌다. 아래 "최저층" 절 참고.
+BASE = dict(d3=0, d4=6, d5=3, bt=25, bp=10)
 
 #: 약지 축. d5 를 0 으로 내린 뒤 약지가 -6.4pp 로 비어서 뒤늦게 추가했다.
 #: 처음 스윕에서 d4=6 을 고정해 둔 것이 빠진 구멍이었다.
@@ -243,7 +262,13 @@ def run_ref_mgen(cfg, work):
 
 
 def score_match(result_path, nmap, notes_midi):
-    """실곡 일치율과 손가락 분포 어긋남."""
+    """실곡 일치율 · 분포 어긋남 · **정답 손가락별(층별) 정확도**.
+
+    총합만 보면 안 된다. 2026-12-06 에 총합 43.6% -> 44.5% 를 개선으로 읽고
+    적용했다가 되돌렸다 — 층별로는 정답 4번이 30.2% -> 15.5% 로 무너지고
+    정답 5번만 36.1% -> 57.6% 로 오른 **교환**이었다. 총합 +0.9pp 는 그 둘이
+    거의 상쇄된 결과였다. 그래서 층별 최저값('최저층')을 함께 낸다.
+    """
     import json
     with open(result_path, encoding="utf-8") as fh:
         res = json.load(fh)
@@ -251,6 +276,8 @@ def score_match(result_path, nmap, notes_midi):
     tot = signed = 0
     gcnt = collections.Counter()
     ecnt = collections.Counter()
+    layer_n = collections.Counter()
+    layer_ok = collections.Counter()
     for key, g in nmap["notes"].items():
         mi = int(key)
         if mi not in idx:
@@ -260,11 +287,16 @@ def score_match(result_path, nmap, notes_midi):
         tot += 1
         gcnt[gf] += 1
         ecnt[e["finger"]] += 1
+        layer_n[gf] += 1
         if gf * (1 if gh == "Right" else -1) == \
                 e["finger"] * (1 if e["hand"] == "Right" else -1):
             signed += 1
+            layer_ok[gf] += 1
     worst = max(abs(ecnt[f] / tot - gcnt[f] / tot) * 100 for f in range(1, 6))
-    return signed / tot, worst, tot
+    layers = {f: (layer_ok[f] / layer_n[f] if layer_n[f] else None)
+              for f in range(1, 6)}
+    floor = min(v for v in layers.values() if v is not None)
+    return signed / tot, worst, tot, floor, layers
 
 
 def sweep(configs, files, nmap, notes_midi):
@@ -280,17 +312,19 @@ def sweep(configs, files, nmap, notes_midi):
           + _pad("d5", 5) + _pad("흑엄", 6)
           + _pad("흑소", 6) + _pad("음표", 8) + _pad("하드", 6)
           + _pad("B14", 8) + _pad("Mgen", 8) + _pad("실곡", 8)
-          + _pad("편차", 8) + _pad("간격", 8) + "판정")
+          + _pad("편차", 8) + _pad("간격", 8)
+          + _pad("최저층", 9) + "판정")
     print("-" * 108)
     try:
         base = None
         for label, cfg in configs:
             agg = run_corpus(cfg, files, work)
             mgen = run_ref_mgen(cfg, work)
-            sm, worst, tot = score_match(agg["score_path"], nmap, notes_midi)
+            sm, worst, tot, floor, layers = score_match(
+                agg["score_path"], nmap, notes_midi)
             if base is None:
                 base = dict(notes=agg["notes"], mgen=mgen, sm=sm,
-                            split=agg["split"], worst=worst,
+                            split=agg["split"], worst=worst, floor=floor,
                             uneven=agg["uneven"] / max(agg["chords"], 1))
             flags = []
             if agg["hard"]:
@@ -305,6 +339,8 @@ def sweep(configs, files, nmap, notes_midi):
             unev = agg["uneven"] / max(agg["chords"], 1)
             if unev > base["uneven"] + 1e-9:
                 flags.append(f"간격+{(unev - base['uneven']) * 100:.2f}pp")
+            if floor < base["floor"] - 1e-9:
+                flags.append(f"최저층-{(base['floor'] - floor) * 100:.1f}pp")
             if sm > base["sm"] + 1e-9:
                 # 순증감이다. 개선의 증거가 아니다 — 아래 안내문 참고
                 flags.append(f"(실곡{(sm - base['sm']) * 100:+.1f}pp)")
@@ -317,10 +353,12 @@ def sweep(configs, files, nmap, notes_midi):
                   + _pad(f"{sm * 100:.1f}%", 8)
                   + _pad(f"{worst:.1f}pp", 8)
                   + _pad(f"{unev * 100:.2f}%", 8)
+                  + _pad(f"{floor * 100:.1f}%", 9)
                   + (" · ".join(flags) if flags else "변화없음"))
             for msg in agg["failed"]:
                 print(f"    [실패] {msg}")
-            rows.append((label, cfg, agg, mgen, sm, worst, unev))
+            rows.append((label, cfg, agg, mgen, sm, worst, unev,
+                         floor, layers))
     finally:
         engine.FINGER_DIFFICULTY.clear()
         engine.FINGER_DIFFICULTY.update(base_diff)
@@ -330,6 +368,10 @@ def sweep(configs, files, nmap, notes_midi):
     print("-" * 108)
     print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
     print()
+    print(" ※ '최저층' 이 주 지표다 — 정답 손가락 다섯 층 중 가장 낮은 정확도.")
+    print("   총합이 평평해도 층별로는 교환이 일어난다. 2026-12-06 에 총합")
+    print("   43.6%->44.5% 를 보고 적용했다가, 정답 4번 30.2%->15.5% ·")
+    print("   정답 5번 36.1%->57.6% 의 교환임을 알고 되돌렸다.")
     print(" ※ '실곡' 열의 차이로 설정을 고르지 말 것. 2026-12-06 스윕에서 이 열의")
     print("   전 범위(43.6~44.5%)가 잡음 폭 안이었다 — 운지가 바뀐 음 171개 중")
     print("   60음 개선 · 52음 악화로 순증감 +8, 단측 이항검정 p = 0.25.")
