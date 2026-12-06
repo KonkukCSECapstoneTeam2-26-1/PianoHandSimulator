@@ -97,13 +97,34 @@ void APianoLightingRig::ResetPresetsToDefaults()
 	Day.Name = TEXT("Day (original)");
 	Presets.Add(Day);
 
+	// 12-06 (user reference: a home-studio piano video): a room lit from the ceiling - one broad soft source above and in
+	// front of the player, the room's ambient light filling the shadows, low contrast. The back of the hand gets a wide,
+	// gentle highlight instead of a hot spot, so its relief and sheen stay readable. Start preset.
+	FPianoLightPreset Room;
+	Room.Name = TEXT("Room (soft ceiling)");
+	Room.SunScale = 0.0f;
+	Room.SkyScale = 0.6f;
+	Room.Key = MakeLight(4.0f, 5000.0f, FVector(-55.0, -10.0, 110.0), 60.0f, 30.0f);
+	Room.Fill = MakeLight(2.0f, 5800.0f, FVector(-60.0, 30.0, 55.0), 150.0f, 30.0f);
+	Room.Rim = MakeLight(3.0f, 5200.0f, FVector(60.0, 10.0, 60.0), 10.0f, 30.0f);
+	Room.Vignette = 0.25f;
+	Room.Bloom = 0.4f;
+	Room.Contrast = 0.98f;
+	Room.Saturation = 0.95f;
+	Room.WhiteTemp = 6200.0f;
+	Room.FilmGrain = 0.0f;
+	Room.DofFstop = 5.6f;
+	Presets.Add(Room);
+
 	FPianoLightPreset Concert;               // dark hall, warm spot from above the player, cool rim from behind
 	Concert.Name = TEXT("Concert");
 	Concert.SunScale = 0.0f;
 	Concert.SkyScale = 0.03f;
-	Concert.Key = MakeLight(14.0f, 3200.0f, FVector(-45.0, -15.0, 95.0), 6.0f, 22.0f);
-	Concert.Fill = MakeLight(0.8f, 4200.0f, FVector(-60.0, 50.0, 15.0), 60.0f, 30.0f);
-	Concert.Rim = MakeLight(22.0f, 5200.0f, FVector(60.0, 20.0, 55.0), 3.0f, 25.0f);
+	// 12-06: key 14 -> 7 cd, source 6 -> 20 cm, moved toward the player and lower: from straight above, a small hard
+	// spot blew the back of the hand out to white
+	Concert.Key = MakeLight(7.0f, 3200.0f, FVector(-65.0, -15.0, 80.0), 20.0f, 22.0f);
+	Concert.Fill = MakeLight(1.2f, 4200.0f, FVector(-60.0, 50.0, 15.0), 60.0f, 30.0f);
+	Concert.Rim = MakeLight(12.0f, 5200.0f, FVector(60.0, 20.0, 55.0), 3.0f, 25.0f);
 	Concert.Vignette = 0.65f;
 	Concert.Bloom = 0.9f;
 	Concert.Contrast = 1.12f;
@@ -117,9 +138,9 @@ void APianoLightingRig::ResetPresetsToDefaults()
 	Film.Name = TEXT("Film (three-point)");
 	Film.SunScale = 0.0f;
 	Film.SkyScale = 0.08f;
-	Film.Key = MakeLight(10.0f, 5200.0f, FVector(-50.0, -55.0, 60.0), 18.0f, 35.0f);
+	Film.Key = MakeLight(6.0f, 5200.0f, FVector(-50.0, -55.0, 60.0), 30.0f, 35.0f);   // 12-06: 10 -> 6 cd, softer
 	Film.Fill = MakeLight(3.0f, 6500.0f, FVector(-45.0, 65.0, 25.0), 60.0f, 30.0f);
-	Film.Rim = MakeLight(12.0f, 5600.0f, FVector(60.0, 10.0, 50.0), 4.0f, 30.0f);
+	Film.Rim = MakeLight(7.0f, 5600.0f, FVector(60.0, 10.0, 50.0), 4.0f, 30.0f);
 	Film.Vignette = 0.35f;
 	Film.Bloom = 0.7f;
 	Film.Contrast = 1.05f;

@@ -6,8 +6,9 @@
 // (+ KeyboardPaddingCm), with a soft edge (KeyboardConeMarginDeg). Off: the lights follow TargetBone on the right hand.
 //
 // Place one in the lighting sublevel (Scripts/add_lighting_rig.py). In Play, PresetKey (default L) cycles the presets.
-// Default presets: 0 Day (the level as it was), 1 Concert (dark hall, warm spot from above, rim from behind),
-// 2 Film (soft three-point light), 3 Warm Side (one low warm side light, like a concert photo). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
+// Default presets: 0 Day (the level as it was), 1 Room (soft ceiling light, the start preset), 2 Concert (dark hall, warm
+// spot from above, rim from behind), 3 Film (soft three-point light), 4 Warm Side (one low warm side light, like a concert
+// photo). Edit the Presets array on the actor to tune them (Play to see sun / sky changes).
 //
 // The hands and keyboard are found at runtime (the first APianoKeyboardActor, its HandActor and LeftHandActor), because
 // the rig lives in a sublevel and actors cannot reference actors of another level. Light offsets are in the keyboard
@@ -174,7 +175,7 @@ public:
 	UFUNCTION(BlueprintPure, Category = "PianoLighting")
 	int32 GetPreset() const { return Current; }
 
-	/** Fill Presets with the three defaults (Day / Concert / Film). Editor button. */
+	/** Fill Presets with the defaults (Day / Room / Concert / Film / Warm Side). Editor button. */
 	UFUNCTION(CallInEditor, Category = "PianoLighting")
 	void ResetPresetsToDefaults();
 
