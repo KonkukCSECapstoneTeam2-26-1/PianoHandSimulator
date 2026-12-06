@@ -233,6 +233,21 @@ def _pad(t, n):
     return str(t) + " " * max(0, n - _w(t))
 
 
+#: 연속 손 모양(ss) x 약지 벌점(d4) 2차원.
+#:
+#: 한쪽만 움직이면 과거와 같은 층별 교환이 반복된다. 사람은 약지·소지 벌점을
+#: 엔진보다 더 지불하므로(1,152 대 1,065점) 벌점이 과대해 보이지만, "왜 감수
+#: 하는가" 를 재는 항이 없으면 벌점만 내린 2026-12-06 시도처럼 소지가 정답
+#: 자리와 오답 자리에 똑같이 뿌려진다. ss 가 그 이유 쪽이다.
+#: 근거: shared_constants.SEQ_SHAPE_WEIGHT 주석
+STAGE_SS = (
+    ("기준 ss=0", BASE),
+) + tuple(
+    ("ss=%g d4=%g" % (ss, d4), dict(BASE, ss=ss, d4=d4))
+    for ss in (1.0, 2.0, 3.0, 4.0, 6.0)
+    for d4 in (6,)
+)
+
 def apply_cfg(cfg):
     engine.FINGER_DIFFICULTY[3] = cfg["d3"]
     engine.FINGER_DIFFICULTY[4] = cfg.get("d4", 6)
@@ -251,6 +266,8 @@ def apply_cfg(cfg):
         "pr", shared_constants.POSITION_REACH_WEIGHT)
     engine.POSITION_MOVE_WEIGHT = cfg.get(
         "pm", shared_constants.POSITION_MOVE_WEIGHT)
+    engine.SEQ_SHAPE_WEIGHT = cfg.get(
+        "ss", shared_constants.SEQ_SHAPE_WEIGHT)
 
 
 def midi_files(quick=False):
@@ -417,24 +434,26 @@ def sweep(configs, files, nmap, notes_midi):
     base_at = engine.ANCHOR_MOVE_THRESHOLD
     base_sf = engine.SAME_FINGER_REPEAT_PENALTY
     base_pb = engine.POSITION_BAND
+    base_ss = engine.SEQ_SHAPE_WEIGHT
     base_pr = engine.POSITION_REACH_WEIGHT
     base_pm = engine.POSITION_MOVE_WEIGHT
     rows = []
-    print("=" * 108)
+    print("=" * 116)
     print(f" 손가락 가중치 스윕 — {len(files)}곡 · 실곡 정답 {SCORE_PIECE}")
-    print("=" * 108)
+    print("=" * 116)
     print(_pad("설정", 12) + _pad("d3", 5) + _pad("d4", 5)
           + _pad("d5", 5) + _pad("흑엄", 6)
           + _pad("흑소", 6) + _pad("기준점", 8) + _pad("감면", 6)
           + _pad("임계", 6) + _pad("반복", 6)
           + _pad("띠", 5) + _pad("머묾", 6) + _pad("이동", 6)
+          + _pad("손모양", 7)
           + _pad("음표", 8) + _pad("하드", 6)
           + _pad("B14", 8) + _pad("B9", 7)
           + _pad("Mgen", 8) + _pad("최저손", 9) + _pad("왼손", 8)
           + _pad("실곡", 8)
           + _pad("편차", 8) + _pad("간격", 8)
           + _pad("최저층", 9) + "판정")
-    print("-" * 108)
+    print("-" * 116)
     try:
         base = None
         for label, cfg in configs:
@@ -486,6 +505,7 @@ def sweep(configs, files, nmap, notes_midi):
                   + _pad(cfg.get("pb", 2.0), 5)
                   + _pad(cfg.get("pr", 0.0), 6)
                   + _pad(cfg.get("pm", 0.0), 6)
+                  + _pad(cfg.get("ss", 0.0), 7)
                   + _pad(agg["notes"], 8) + _pad(agg["hard"], 6)
                   + _pad(agg["split"], 8)
                   + _pad(agg["b9"], 7)
@@ -515,8 +535,9 @@ def sweep(configs, files, nmap, notes_midi):
         engine.POSITION_BAND = base_pb
         engine.POSITION_REACH_WEIGHT = base_pr
         engine.POSITION_MOVE_WEIGHT = base_pm
+        engine.SEQ_SHAPE_WEIGHT = base_ss
         shutil.rmtree(work, ignore_errors=True)
-    print("-" * 108)
+    print("-" * 116)
     print(" 하드 0 · 유실 없음 · Mgen 하락 없음 · B14 악화 없음 은 타협 불가 조건이다.")
     print()
     print(" ※ '최저층' 이 주 지표다 — 정답 손가락 다섯 층 중 가장 낮은 정확도.")
@@ -556,7 +577,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description="손가락 가중치 스윕")
     ap.add_argument("--stage",
                     choices=("1d", "grid", "d4", "am", "am2", "at", "sf",
-                             "pos", "pb"),
+                             "pos", "pb", "ss"),
                     default="1d")
     ap.add_argument("--quick", action="store_true")
     args = ap.parse_args(argv)
@@ -569,7 +590,8 @@ def main(argv):
     notes_midi = msm.midi_order(os.path.join(MIDI_DIR, nmap["midi"]))
     configs = ({"1d": STAGE_1D, "d4": STAGE_D4, "am": STAGE_AM,
                 "am2": STAGE_AM2, "at": STAGE_AT, "sf": STAGE_SF,
-                "pos": STAGE_POS, "pb": STAGE_PB}
+                "pos": STAGE_POS, "pb": STAGE_PB,
+                "ss": STAGE_SS}
                .get(args.stage) or grid_configs())
     sweep(configs, files, nmap, notes_midi)
     return 0

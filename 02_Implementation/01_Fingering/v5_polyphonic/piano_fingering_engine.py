@@ -68,6 +68,7 @@ POSITION_MOVE_WEIGHT = shared_constants.POSITION_MOVE_WEIGHT
 
 # ── 피아노 교육학 기반 손가락 비용 ───────────────────────────────
 FINGER_DIFFICULTY = shared_constants.FINGER_DIFFICULTY
+SEQ_SHAPE_WEIGHT = shared_constants.SEQ_SHAPE_WEIGHT
 BLACK_KEY_THUMB_PENALTY = shared_constants.BLACK_KEY_THUMB_PENALTY
 BLACK_KEY_PINKY_PENALTY = shared_constants.BLACK_KEY_PINKY_PENALTY
 
@@ -1231,6 +1232,17 @@ def solve_fingering_chord_dp(chord_sequence, hand_id):
                         natural = 1 if ((hand_id == 1) == (pitch_dir > 0)) else -1
                         if c_f - p_f == natural:
                             link -= 20
+
+                    # 연속 손 모양 — |실제 간격 - 자연 간격|.
+                    # hand_shape_cost 와 같은 셈을 시간축에 적용한 것이다.
+                    # 같은 손가락은 간격 개념이 없으므로 제외한다
+                    # (그쪽은 SAME_FINGER_REPEAT_PENALTY 가 본다).
+                    # 연결 항이므로 아래에서 decay 가 곱해진다 — 쉼표로 끊긴 뒤
+                    # 손을 들어 옮기는 데는 손 모양 제약이 없다.
+                    # 근거: shared_constants.SEQ_SHAPE_WEIGHT 주석
+                    if SEQ_SHAPE_WEIGHT and p_f != c_f:
+                        nat = NATURAL_GAP[(p_f, c_f) if p_f < c_f else (c_f, p_f)]
+                        link += SEQ_SHAPE_WEIGHT * abs(abs(pitch_dir) - nat)
 
         # 4. Wrist & Crossing (Standard V4 logic updated for LH)
         p_diff = curr_notes[0].pitch - prev_notes[-1].pitch
