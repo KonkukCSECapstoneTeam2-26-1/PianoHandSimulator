@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 900" width="1210" height="900" font-family="-apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4B5563"/></marker></defs>
+<rect width="1210" height="900" fill="#FFFFFF"/>
+<text x="40" y="34" font-size="20" font-weight="700" fill="#111827">PianoHand 스키닝 파이프라인 — 데이터가 흐르는 길</text>
+<rect x="400" y="50" width="400" height="572" rx="14" fill="#F5F9FF" stroke="#BCD3F5" stroke-dasharray="6 4"/>
+<text x="416" y="74" font-size="13" font-weight="700" fill="#2F5FB3">매 프레임 · GPU 디포머 (컴퓨트 셰이더)</text>
+<rect x="400" y="660" width="400" height="112" rx="14" fill="#FAF5FE" stroke="#D9C2EE" stroke-dasharray="6 4"/>
+<text x="416" y="683" font-size="13" font-weight="700" fill="#7A3FB0">매 프레임 · 픽셀 (재질)</text>
+<rect x="860" y="50" width="310" height="722" rx="14" fill="#F4FBF5" stroke="#BFE3C7" stroke-dasharray="6 4"/>
+<text x="876" y="74" font-size="13" font-weight="700" fill="#2E7D46">미리 구워 두는 맵 (실행 전 한 번)</text>
+<rect x="420" y="90" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="122" r="14" fill="#4A86E8"/>
+<text x="446" y="127" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="470" y="117" font-size="16" font-weight="700" fill="#111827">스키닝 (DQS)</text>
+<text x="470" y="138" font-size="12.5" fill="#4B5563">본 회전으로 정점을 옮김</text>
+<line x1="600" y1="154" x2="600" y2="179" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="171" font-size="12" fill="#374151" text-anchor="start">정점 위치</text>
+<rect x="420" y="180" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="212" r="14" fill="#4A86E8"/>
+<text x="446" y="217" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="470" y="207" font-size="16" font-weight="700" fill="#111827">접촉 · 부피 보정 (Implicit)</text>
+<text x="470" y="228" font-size="12.5" fill="#4B5563">접히는 곳이 서로 파고들지 않게 밀어냄</text>
+<line x1="600" y1="244" x2="600" y2="269" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="261" font-size="12" fill="#374151" text-anchor="start">보정된 위치</text>
+<rect x="420" y="270" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="302" r="14" fill="#4A86E8"/>
+<text x="446" y="307" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="470" y="297" font-size="16" font-weight="700" fill="#111827">텐션 계산  → 텐션맵</text>
+<text x="470" y="318" font-size="12.5" fill="#4B5563">늘어난 곳 · 눌린 곳을 정점마다 측정</text>
+<line x1="600" y1="334" x2="600" y2="359" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="351" font-size="12" fill="#374151" text-anchor="start">위치 + 텐션맵 (정점 색)</text>
+<rect x="420" y="360" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="392" r="14" fill="#4A86E8"/>
+<text x="446" y="397" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="470" y="387" font-size="16" font-weight="700" fill="#111827">살 보정 (Chaos Flesh)</text>
+<text x="470" y="408" font-size="12.5" fill="#4B5563">접힘부에 살이 밀려 나오는 모양을 더함</text>
+<line x1="600" y1="424" x2="600" y2="449" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="441" font-size="12" fill="#374151" text-anchor="start">위치 + 텐션맵</text>
+<rect x="420" y="450" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="482" r="14" fill="#4A86E8"/>
+<text x="446" y="487" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="470" y="477" font-size="16" font-weight="700" fill="#111827">디테일 변위</text>
+<text x="470" y="498" font-size="12.5" fill="#4B5563">주름 · 힘줄 높이만큼 정점을 올리고 내림</text>
+<line x1="600" y1="514" x2="600" y2="539" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="531" font-size="12" fill="#374151" text-anchor="start">최종 위치</text>
+<rect x="420" y="540" width="360" height="64" rx="10" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<circle cx="446" cy="572" r="14" fill="#4A86E8"/>
+<text x="446" y="577" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="470" y="567" font-size="16" font-weight="700" fill="#111827">노멀 재계산</text>
+<text x="470" y="588" font-size="12.5" fill="#4B5563">바뀐 표면에 맞춰 빛 받는 방향을 다시 구함</text>
+<line x1="600" y1="604" x2="600" y2="693" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="646" font-size="12" fill="#374151" text-anchor="start">위치 · 노멀 · 텐션맵 (정점 색)</text>
+<rect x="420" y="694" width="360" height="64" rx="10" fill="#F1E6FB" stroke="#9B59D0" stroke-width="1.5"/>
+<circle cx="446" cy="726" r="14" fill="#9B59D0"/>
+<text x="446" y="731" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="470" y="721" font-size="16" font-weight="700" fill="#111827">피부 재질</text>
+<text x="470" y="742" font-size="12.5" fill="#4B5563">잔주름 · 색 변화 · 피부 속 빛 번짐을 그림</text>
+<line x1="600" y1="758" x2="600" y2="807" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="612" y="788" font-size="12" fill="#374151" text-anchor="start">픽셀 색</text>
+<rect x="420" y="808" width="360" height="60" rx="10" fill="#2D3440"/>
+<text x="600" y="834" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">화면</text>
+<text x="600" y="854" font-size="12.5" fill="#D1D5DB" text-anchor="middle">접힌 주름 · 올라온 힘줄 · 눌린 살이 보이는 손</text>
+<rect x="40" y="90" width="280" height="64" rx="10" fill="#FFF1DD" stroke="#E8963A" stroke-width="1.5"/>
+<text x="56" y="117" font-size="16" font-weight="700" fill="#111827">IK 애니메이션</text>
+<text x="56" y="138" font-size="12.5" fill="#4B5563">프레임마다 손가락 본의 회전값</text>
+<line x1="320" y1="122" x2="419" y2="122" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="370" y="114" font-size="12" fill="#374151" text-anchor="middle">본 행렬</text>
+<rect x="40" y="360" width="280" height="64" rx="10" fill="#FFF1DD" stroke="#E8963A" stroke-width="1.5"/>
+<text x="56" y="387" font-size="16" font-weight="700" fill="#111827">Chaos Flesh 시뮬레이션</text>
+<text x="56" y="408" font-size="12.5" fill="#4B5563">살 덩어리(사면체)의 표면 위치</text>
+<line x1="320" y1="392" x2="419" y2="392" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="370" y="384" font-size="12" fill="#374151" text-anchor="middle">살 표면</text>
+<text x="40" y="200" font-size="12.5" fill="#6B7280">입력은 두 가지뿐:</text>
+<text x="40" y="220" font-size="12.5" fill="#6B7280">본이 어떻게 돌았는지,</text>
+<text x="40" y="240" font-size="12.5" fill="#6B7280">살이 어떻게 밀렸는지.</text>
+<rect x="875" y="92" width="280" height="40" rx="10" fill="#FFFFFF" stroke="#3FA463" stroke-width="1.5"/>
+<text x="1015" y="117" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">손 메시 · 본 (리그)</text>
+<line x1="1015" y1="132" x2="1015" y2="178" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="1027" y="160" font-size="12" fill="#374151">Python 베이크</text>
+<rect x="875" y="372" width="280" height="40" rx="10" fill="#FFFFFF" stroke="#3FA463" stroke-width="1.5"/>
+<text x="1015" y="397" font-size="14" font-weight="700" fill="#111827" text-anchor="middle">구매한 손 스캔</text>
+<line x1="1015" y1="412" x2="1015" y2="448" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="1027" y="435" font-size="12" fill="#374151">Python 베이크</text>
+<rect x="875" y="180" width="280" height="64" rx="10" fill="#E6F6EA" stroke="#3FA463" stroke-width="1.5"/>
+<circle cx="901" cy="212" r="14" fill="#3FA463"/>
+<text x="901" y="217" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">A</text>
+<text x="925" y="207" font-size="16" font-weight="700" fill="#111827">주름 마스크</text>
+<text x="925" y="228" font-size="12.5" fill="#4B5563">관절 위치 · 종류 · 손등/손바닥</text>
+<rect x="875" y="270" width="280" height="64" rx="10" fill="#E6F6EA" stroke="#3FA463" stroke-width="1.5"/>
+<circle cx="901" cy="302" r="14" fill="#3FA463"/>
+<text x="901" y="307" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">B</text>
+<text x="925" y="297" font-size="16" font-weight="700" fill="#111827">주름 그래프</text>
+<text x="925" y="318" font-size="12.5" fill="#4B5563">주름이 지나가는 길</text>
+<rect x="875" y="450" width="280" height="64" rx="10" fill="#E6F6EA" stroke="#3FA463" stroke-width="1.5"/>
+<circle cx="901" cy="482" r="14" fill="#3FA463"/>
+<text x="901" y="487" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">C</text>
+<text x="925" y="477" font-size="16" font-weight="700" fill="#111827">스캔 높이맵</text>
+<text x="925" y="498" font-size="12.5" fill="#4B5563">주름 · 힘줄 · 핏줄의 높이</text>
+<rect x="875" y="694" width="280" height="64" rx="10" fill="#E6F6EA" stroke="#3FA463" stroke-width="1.5"/>
+<circle cx="901" cy="726" r="14" fill="#3FA463"/>
+<text x="901" y="731" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">D</text>
+<text x="925" y="721" font-size="16" font-weight="700" fill="#111827">노멀맵 묶음</text>
+<text x="925" y="742" font-size="12.5" fill="#4B5563">피부 요철 · 핏줄 · 지문 · 스캔 잔여</text>
+<line x1="875" y1="482" x2="781" y2="482" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="828" y="474" font-size="12" fill="#374151" text-anchor="middle">A · C</text>
+<line x1="875" y1="726" x2="781" y2="726" stroke="#4B5563" stroke-width="1.8" marker-end="url(#ah)"/>
+<text x="828" y="718" font-size="12" fill="#374151" text-anchor="middle">A · B · D</text>
+<text x="876" y="560" font-size="12.5" fill="#6B7280">정점을 움직이는 데는 A · C,</text>
+<text x="876" y="580" font-size="12.5" fill="#6B7280">픽셀을 칠하는 데는 A · B · D 를 읽음.</text>
+<rect x="40" y="770" width="18" height="18" rx="4" fill="#FFF1DD" stroke="#E8963A" stroke-width="1.5"/>
+<text x="66" y="784" font-size="12.5" fill="#374151">입력</text>
+<rect x="40" y="796" width="18" height="18" rx="4" fill="#E8F1FD" stroke="#4A86E8" stroke-width="1.5"/>
+<text x="66" y="810" font-size="12.5" fill="#374151">GPU 단계 (정점)</text>
+<rect x="40" y="822" width="18" height="18" rx="4" fill="#F1E6FB" stroke="#9B59D0" stroke-width="1.5"/>
+<text x="66" y="836" font-size="12.5" fill="#374151">재질 (픽셀)</text>
+<rect x="40" y="848" width="18" height="18" rx="4" fill="#E6F6EA" stroke="#3FA463" stroke-width="1.5"/>
+<text x="66" y="862" font-size="12.5" fill="#374151">구운 맵</text>
+</svg>
