@@ -5,7 +5,7 @@ GUI 없이 파일로 저장합니다.
 
 생성 이미지:
   report_imgs/fig1_pipeline.png        — 전체 파이프라인 다이어그램
-  report_imgs/fig2_finger_dist.png     — 손가락 사용 분포 (드뷔시 vs 마리오)
+  report_imgs/fig2_finger_dist.png     — 손가락 사용 분포 (드뷔시 vs 바흐)
   report_imgs/fig3_piano_roll.png      — 피아노 롤 시각화 (드뷔시 첫 60초)
   report_imgs/fig4_wrist_yaw.png       — 손목 Yaw 분포
   report_imgs/fig5_role_dist.png       — 성부 역할 분포
@@ -98,9 +98,9 @@ def fig1_pipeline():
 
 # ── Fig 2: 손가락 사용 분포 비교 ──────────────────────────────────────
 def fig2_finger_dist():
-    debussy, _  = load("deb_clai_fingering.json")
-    mario,   _  = load("Super Mario 64*_fingering.json")
-    if not debussy or not mario:
+    debussy, _  = load("deb_clai_polyphonic_result.json")
+    other,   _  = load("prelude-bwv-846_polyphonic_result.json")
+    if not debussy or not other:
         print("  [skip] fig2: 데이터 없음")
         return
 
@@ -114,14 +114,14 @@ def fig2_finger_dist():
         return [sum(1 for n in data if n["finger"] == f) / total * 100 for f in range(1, 6)]
 
     d_pct = pct(debussy)
-    m_pct = pct(mario)
+    m_pct = pct(other)
 
     fig, ax = plt.subplots(figsize=(10, 5), facecolor="#111")
     ax.set_facecolor("#1a1a1a")
 
     bars1 = ax.bar(x - width/2, d_pct, width, label="드뷔시 Clair de Lune",
                    color=[c + "CC" for c in colors], edgecolor="white", linewidth=0.5)
-    bars2 = ax.bar(x + width/2, m_pct, width, label="Super Mario 64 Medley",
+    bars2 = ax.bar(x + width/2, m_pct, width, label="바흐 Prelude BWV 846",
                    color=colors, edgecolor="white", linewidth=0.5, alpha=0.7)
 
     for bar in bars1:
@@ -153,7 +153,7 @@ def fig2_finger_dist():
 
 # ── Fig 3: 피아노 롤 (드뷔시 첫 60초) ────────────────────────────────
 def fig3_piano_roll():
-    data, _ = load("deb_clai_fingering.json")
+    data, _ = load("deb_clai_polyphonic_result.json")
     if not data:
         print("  [skip] fig3: 데이터 없음")
         return
@@ -206,14 +206,14 @@ def fig3_piano_roll():
 
 # ── Fig 4: 손목 Yaw 분포 ──────────────────────────────────────────────
 def fig4_wrist_yaw():
-    debussy, _ = load("deb_clai_fingering.json")
-    mario,   _ = load("Super Mario 64*_fingering.json")
-    if not debussy or not mario:
+    debussy, _ = load("deb_clai_polyphonic_result.json")
+    other,   _ = load("prelude-bwv-846_polyphonic_result.json")
+    if not debussy or not other:
         print("  [skip] fig4: 데이터 없음")
         return
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4), facecolor="#111")
-    datasets = [(debussy, "드뷔시 Clair de Lune"), (mario, "Super Mario 64 Medley")]
+    datasets = [(debussy, "드뷔시 Clair de Lune"), (other, "바흐 Prelude BWV 846")]
     colors   = ["#4B89FF", "#FF4B4B"]
 
     for ax, (data, title), color in zip(axes, datasets, colors):
@@ -243,9 +243,9 @@ def fig4_wrist_yaw():
 
 # ── Fig 5: 성부 역할 분포 파이차트 ────────────────────────────────────
 def fig5_role_dist():
-    debussy, _ = load("deb_clai_fingering.json")
-    mario,   _ = load("Super Mario 64*_fingering.json")
-    if not debussy or not mario:
+    debussy, _ = load("deb_clai_polyphonic_result.json")
+    other,   _ = load("prelude-bwv-846_polyphonic_result.json")
+    if not debussy or not other:
         print("  [skip] fig5: 데이터 없음")
         return
 
@@ -253,8 +253,8 @@ def fig5_role_dist():
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 4), facecolor="#111")
     for ax, data, title in zip(axes,
-                                [debussy, mario],
-                                ["드뷔시 Clair de Lune", "Super Mario 64 Medley"]):
+                                [debussy, other],
+                                ["드뷔시 Clair de Lune", "바흐 Prelude BWV 846"]):
         ax.set_facecolor("#111")
         from collections import Counter
         cnt = Counter(n["role"] for n in data)

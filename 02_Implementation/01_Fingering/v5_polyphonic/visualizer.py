@@ -76,13 +76,31 @@ def visualize_fingering_with_roles(data, start_ms, end_ms, output_name="viz_poly
     print(f"Visualization saved to: {save_path}")
 
 def main():
-    # 사용법: python visualizer.py [결과JSON경로]
-    data = load_data(sys.argv[1] if len(sys.argv) > 1 else None)
-    if data:
-        # 곡의 앞부분(0~10초) 시각화
-        visualize_fingering_with_roles(data, 0, 10000, "mario_v5_0_10s.png")
-        # 특정 하이라이트 구간 시각화
-        visualize_fingering_with_roles(data, 30000, 40000, "mario_v5_30_40s.png")
+    # 사용법: python visualizer.py [결과JSON경로] [시작ms 끝ms]
+    path = sys.argv[1] if len(sys.argv) > 1 else None
+    data = load_data(path)
+    if not data:
+        return
+    # 파일명은 **입력 곡 이름**을 따른다. 2026-12-07 까지 "mario_v5_*" 로
+    # 하드코딩돼 있어서, 활성 코퍼스가 바뀐 뒤에도 달빛 그림이 마리오
+    # 이름으로 저장되고 있었다. 보고서가 참조하는 그림이라 혼동을 준다.
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    if path is None:
+        path = os.path.abspath(os.path.join(base_dir, "../results",
+                                            DEFAULT_RESULT))
+    stem = os.path.basename(path)
+    for suffix in ("_polyphonic_result.json", ".json"):
+        if stem.endswith(suffix):
+            stem = stem[: -len(suffix)]
+            break
+    if len(sys.argv) > 3:
+        spans = [(int(sys.argv[2]), int(sys.argv[3]))]
+    else:
+        spans = [(0, 10000), (30000, 40000)]
+    for start, end in spans:
+        visualize_fingering_with_roles(
+            data, start, end,
+            "%s_%d_%ds.png" % (stem, start // 1000, end // 1000))
 
 if __name__ == "__main__":
     main()
