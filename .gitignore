@@ -60,3 +60,8 @@ NotForCommit/
 # 렌더링한 WAV 음원. tools/render_audio.py 로 결과 JSON 에서 언제든 재생성된다.
 # 4곡만 96MB 라 저장소에 둘 물건이 아니다 (GitHub 권고 저장소 크기 1GB).
 02_Implementation/01_Fingering/assets/audio/
+
+# Node (pptx 생성 도구)
+node_modules/
+package.json
+package-lock.json
