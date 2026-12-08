@@ -1,12 +1,84 @@
-# PianoHandSimulator — 피아노 연주 시뮬레이션 및 고정밀 렌더링 시스템
+# PianoHandSimulator
 
-건국대학교 컴퓨터공학부 2026 졸업프로젝트 2팀의 저장소입니다.
-MIDI 파일 하나를 넣으면 다음 순서로 처리해 Unreal Engine 5.6에서 두 손이 피아노를 치는 장면을 실시간으로 재생합니다.
+<p align="center">
+  <img src="docs/readme/hero.jpg" width="100%" alt="MIDI 한 개로 생성한 양손 피아노 연주 장면" />
+</p>
 
-1. 운지법을 계산합니다.
-2. 양손 IK 모션을 만듭니다.
-3. 음원을 합성합니다.
-4. 커스텀 GPU 스키닝과 Chaos Flesh로 피부를 표현합니다.
+<p align="center">
+  <b>MIDI 파일 하나를 넣으면, 두 손이 그 곡을 칩니다.</b><br/>
+  운지법 결정 → 양손 IK → 음원 합성 → 커스텀 GPU 스키닝 , Chaos Flesh → 실시간 재생
+</p>
+
+<p align="center">
+  건국대학교 컴퓨터공학부 2026 졸업프로젝트 2팀 &nbsp;|&nbsp;
+  Unreal Engine 5.6 &nbsp;|&nbsp; Python / C++ / HLSL
+</p>
+
+---
+
+## 한 장으로 보는 결과
+
+| | |
+|---|---|
+| **조작** | MIDI 하나를 고르면 재생까지 자동. 4분 길이 곡 기준 약 10~12초 |
+| **운지** | 하드 제약 위반 **0건**. 교재 운지 **72.5%**, 출판 악보 **52.9%** 일치 |
+| **IK** | 손끝 평균 오차 오른손 **0.29 cm**, 왼손 **0.51 cm** |
+| **스키닝** | 마디 접힘부 오차 **17% 감소**. 한 손 프레임 70 ms → **16.6 ms** |
+| **최종 장면** | 양손 + 음원 + 조명에서 Frame **14.9 ms (약 67 FPS)** |
+
+---
+
+## 파이프라인
+
+```mermaid
+flowchart LR
+    A[MIDI 파일] --> B[운지법 결정<br/>Python, 다성 빔 DP]
+    B --> C[양손 IK<br/>C++, Weighted DLS]
+    B --> D[음원 합성<br/>배음 6개]
+    C --> E[UE5 임포트<br/>AnimSequence, 곡 에셋]
+    D --> E
+    E --> F[커스텀 GPU 스키닝<br/>RDG 컴퓨트 7패스]
+    E --> G[Chaos Flesh<br/>사면체 연체 솔버]
+    F --> H[실시간 재생]
+    G --> H
+```
+
+---
+
+## 네 개의 모듈
+
+| ① 운지법 결정 — `02_Implementation/01_Fingering` | ② 양손 IK — `02_Implementation/02_IK` |
+|---|---|
+| ![피아노 롤로 나타낸 운지 결정 결과](docs/readme/01_fingering.jpg) | ![IK 확인용 Vulkan 뷰어의 화음 타건과 선율 타건](docs/readme/02_ik.jpg) |
+| MIDI 를 손별 화음 열로 쪼갠 뒤 빔 폭 120 의 DP 로 손가락을 정합니다. 손 범위와 손가락 충돌 같은 하드 제약은 화음이 아니라 **시간 구간이 겹치는 순간** 단위로 검사합니다. 위 그림은 성부와 손가락에 따라 색을 달리한 결과입니다. | 운지 CSV 를 읽어 곡 전체를 60 Hz 로 시뮬레이션하고 30 FPS 로 관절각과 손목 경로를 씁니다. 관절 한계 근접도를 가중치로 쓰는 Weighted DLS 에 9-DOF 전체 스텝 제한을 걸었습니다. 위는 화음, 아래는 선율 타건입니다. |
+
+| ③ 커스텀 GPU 스키닝 — `Source/.../Skinning` | ④ Chaos Flesh 연동 — `Source/.../Flesh` |
+|---|---|
+| ![텐션 주름과 스캔 요철이 적용된 손 클로즈업](docs/readme/03_skinning.jpg) | ![스켈레탈 메시에서 생성한 사면체 볼륨과 Flesh 시뮬레이션 결과](docs/readme/04_flesh.jpg) |
+| LBS/DQS 를 컴퓨트 셰이더로 직접 구현하고 그 위에 Implicit Skinning 으로 관절 접촉을 풉니다. 정점마다 변형 텐서를 구해 주름 방향을 정하고, 사진측량 스캔 주름맵을 메시 변위로 올립니다. | 손 메시에서 사면체 볼륨을 만들어 Chaos Flesh 로 풀고, 그 결과를 **접힘부의 저주파 변형으로만** 스키닝 결과에 섞습니다. 마디 기준 거리 오차가 17% 줄었습니다. |
+
+<p align="center">
+  <img src="docs/readme/tension_strip.jpg" width="92%" alt="편 손과 쥔 손의 텐션맵 비교" /><br/>
+  <sub>같은 손의 편 자세와 쥔 자세. 마디 등 쪽은 늘어나고(신장) 접힌 안쪽은 눌립니다(압축).</sub>
+</p>
+
+---
+
+## 실행 화면
+
+| | | |
+|---|---|---|
+| ![기본 카메라에서 본 88건반 전체와 두 손](docs/readme/play_1.jpg) | ![Concert 조명 프리셋을 적용한 측면 시점](docs/readme/play_2.jpg) | ![손등 주름과 힘줄이 보이는 근접 시점](docs/readme/play_3.jpg) |
+| 기본 카메라 (`1`) | 조명 프리셋 Concert (`L`) | 근접 — 주름과 힘줄 |
+
+<p align="center">
+  <img src="docs/readme/ui_songlist.jpg" width="340" alt="Tab 키로 연 곡 목록" /><br/>
+  <sub>재생 중 <code>Tab</code> 으로 연 곡 목록. 곡을 고르면 장면 전체가 그 곡으로 다시 시작합니다.</sub>
+</p>
+
+---
+
+## 저장소 구성
 
 | 폴더 | 내용 | 담당 |
 |---|---|---|
@@ -15,6 +87,13 @@ MIDI 파일 하나를 넣으면 다음 순서로 처리해 Unreal Engine 5.6에�
 | `06_Project/pianohand_simulator/Source/.../Skinning`, `Shaders` | 커스텀 GPU 스키닝·텐션맵·주름 셰이딩 | 이수민 |
 | `06_Project/pianohand_simulator/Source/.../Flesh`, `Piano`, `Motion`, `Song`, `Lighting`, `Camera`, `Scripts/song_pipeline` | Chaos Flesh 연동, UE 통합·재생, 곡 파이프라인 | 곽경민 |
 | `01_Design`, `03_Reports` | 설계 문서, 보고서 | 공통 |
+
+## 문서
+
+- **[최종 보고서](03_Reports/2학기_최종발표/2학기_최종보고서.md)** — 요구사항, 컴포넌트별 설계, 실행 화면, 통합 시험, 결론
+- [설계 문서 모음](01_Design) — 인터페이스, 좌표 확정안, 운지 평가 지표 정의, 손가락 균형 분석
+- [IK 내보내기 설명서](02_Implementation/02_IK/IK_Export_Manual.md) — `PH_*` 환경 변수 목록
+- 아래 **부록 1, 2** 에 사용자 설명서와 설치, 실행 설명서가 있습니다.
 
 ---
 
