@@ -5,6 +5,7 @@
   건국대학교 컴퓨터공학부 졸업프로젝트 결과물
 </p>
 
+---
 
 <p align="center">
   <img src="docs/readme/hero.jpg" width="100%" alt="MIDI 한 개로 생성한 양손 피아노 연주 장면" />
